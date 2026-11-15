@@ -115,7 +115,7 @@ End Module
 Public Class UniDyn
     Dim rs As New Resizer                           'For Form auto Resize
 
-    Dim WithEvents COMport As New SerialPort
+    Friend WithEvents COMport As New SerialPort
     Private WithEvents Ftune As New FTune                           'Tuning Screen
     Private WithEvents dispsel As New DispSel                       'Channel Display form
     Private WithEvents GearRatio As New GearRatio                   'Set Pull RPM factor
@@ -142,7 +142,7 @@ Public Class UniDyn
     Public OBDisLab(20) As Label
 
     Dim gage(50), grf(50), grafovr As PictureBox             'Grf is the actual "picture" of data
-    Dim gtype(50), Gch(50) As Integer        '1=Gage, 2=line, 3=LED, 4= Vert Bar, 5=Horz Bar, 6=Number, and Channel number (Analog data)
+    Public gtype(50), Gch(50) As Integer        '1=Gage, 2=line, 3=LED, 4= Vert Bar, 5=Horz Bar, 6=Number, and Channel number (Analog data)
     Dim GLOfx(50), GLOfy(50) As Single                                'Offset in X and Y for Label
     Dim RXtxt As String
     Dim i, j, k, oh, ow As Integer
@@ -154,7 +154,7 @@ Public Class UniDyn
     Dim l(50), n(50) As Label                                         'Labels and Numbers for Indicators
     Dim tfont As Font
     Public amin(50), a1(50), a2(50), amax(50), aof(50), Afact(50), afilt(50) As Double                  'Min, Max and various steps inbetween  a(50)
-    Dim amajtix(50), amintix(50) As Integer                             'Major and minot tix for graph
+    Public amajtix(50), amintix(50) As Integer                             'Major and minot tix for graph
     Public alab(50), auni(50), adec(50) As String
     Dim gpi As Integer
     Dim gdat(40, 300), gcnt(40), Grafind, GIT As Double                                       'Graph Data
@@ -171,14 +171,15 @@ Public Class UniDyn
     Dim logo, loadMode, pGrafAnaCh As Integer
     Dim pullcom(10, 4), sendcmd, ann As String
     Dim peng2 As Single
-    Dim DataPath, runfile As String
+    Friend DataPath, runfile As String
     Dim lastcal, comstr, CPStr, serports, rundatafile As String
     ' Dim sCHT, sCHP, sCHR As String
     Dim saetemp, saepress, saeRH, SAEcf As Single                                             'Comp Factor
     Dim saeauto, saecomp, metric As Boolean
     Dim vehID, ver, mode As String
     Dim powmax, speedAF As Single
-    Dim run, pullmode, ppr1, ppr2, savecnt, plm As Integer
+    Friend run As Integer
+    Dim pullmode, ppr1, ppr2, savecnt, plm As Integer
     Dim disL(50), disT(50), disW(50), disH(50), disG(50) As Integer ' Display Items Location, Size and Gage Type
     Dim ghide(50), gSUdone, runsave As Boolean        'Hidden gage (for deleating)
     Dim os1, os2, load, torqraw, torqd, torqe, ai(8), acell, TorqTot As Single      'Input parameters
@@ -198,7 +199,8 @@ Public Class UniDyn
     Public dic, Alarm As Integer                          'Data index Counter (for pulls data), Alarm
     Dim frictoft, speed1avgt, ietemp As Single
 
-    Dim tempstr2, ShopName, ShopCont As String
+    Dim tempstr2 As String
+    Friend ShopName, ShopCont As String
     Public FACon As Boolean
     'Dim frictofft As Double   'Frictional offset and Temporary value
     ' Dim Fauto(2, 10001) As Double        'Frictional spin down (rpm, frict) for Auto Cal
@@ -572,30 +574,34 @@ Public Class UniDyn
 
         If COMport.IsOpen Then COMport.Close()
         Try
-            COMport.Open()
-            Sleep(100)
-            COMport.Write("V")                     'Enable Verbose data streaming
-            Sleep(50)
-            COMport.Write("M0")                    'Set to ZERO load 
-        Catch ex As Exception                       'This only allows 1 retry!!!
-
-            serports = ""
-            For Each sp As String In My.Computer.Ports.SerialPortNames      'This gives the names of available com ports
-                serports = serports + sp + ", "
-            Next
-            CPStr = InputBox(comstr + " Does Not Exist." + Chr(13) + "Available Ports: (0 = offline), " + serports, "Enter New Com Port #", 1, 5, 5)
-            If CPStr <> "" Then
-                compt = Val(CPStr)
-                comstr = "COM" + LTrim(Str(compt))
-                '     If PortIsAvailable(comstr) Then
-                COMport.PortName = comstr    'OPen Dyno Controller Com Port: NOTE Can use USB com ports just like internal ones!
-                CPStr = InputBox("Baud Rate: " + Str(comBR) + Chr(13) + "Typically 9600 or 115200" + Chr(13) + "Enter Dyno Controller Com Baud Rate ", , Str(comBR))
-                If CPStr <> "" Then comBR = Val(CPStr)
-                COMport.BaudRate = comBR
-                If compt <> 0 Then COMport.Open() '0 for offline (and Simulation)
-            Else
-                End     'If they cancel, it's cuase they dont wanna run. 
+            ' [DEV BYPASS / OFFLINE HANDLING]
+            ' When compt = 0 (Offline/Simulation mode) or during UI development, do not crash on "COM0" or block with popups.
+            ' [RESTORE IN FINAL] In final production release, the first-time setup prompt can be re-enabled.
+            If compt <> 0 Then
+                COMport.Open()
+                Sleep(100)
+                COMport.Write("V")                     'Enable Verbose data streaming
+                Sleep(50)
+                COMport.Write("M0")                    'Set to ZERO load 
             End If
+        Catch ex As Exception                       'This only allows 1 retry in production
+            ' [DEV BYPASS - TEMPORARILY DISABLED INPUTBOX POPUPS FOR DEVELOPMENT]
+            ' serports = ""
+            ' For Each sp As String In My.Computer.Ports.SerialPortNames
+            '     serports = serports + sp + ", "
+            ' Next
+            ' CPStr = InputBox(comstr + " Does Not Exist." + Chr(13) + "Available Ports: (0 = offline), " + serports, "Enter New Com Port #", 1, 5, 5)
+            ' If CPStr <> "" Then
+            '     compt = Val(CPStr)
+            '     comstr = "COM" + LTrim(Str(compt))
+            '     COMport.PortName = comstr
+            '     CPStr = InputBox("Baud Rate: " + Str(comBR) + Chr(13) + "Typically 9600 or 115200" + Chr(13) + "Enter Dyno Controller Com Baud Rate ", , Str(comBR))
+            '     If CPStr <> "" Then comBR = Val(CPStr)
+            '     COMport.BaudRate = comBR
+            '     If compt <> 0 Then COMport.Open()
+            ' Else
+            '     End
+            ' End If
         End Try
 
         If COMport.IsOpen Then COMport.WriteLine("M0") 'Set to ZERO load 
@@ -641,6 +647,7 @@ Public Class UniDyn
             If wpfDash Is Nothing OrElse Not wpfDash.IsLoaded Then
                 wpfDash = New DynoDashboard()
             End If
+            System.Windows.Forms.Integration.ElementHost.EnableModelessKeyboardInterop(wpfDash)
             wpfDash.Show()
         Catch ex As Exception
         End Try
@@ -1063,6 +1070,8 @@ Public Class UniDyn
                     If Comp.Visible Then
                         Comp.xmark = Comp.xmark - 0.005
                         Call Comp.Chrt1stats(Nothing)
+                    ElseIf DynoGraphWindow.Instance IsNot Nothing AndAlso DynoGraphWindow.Instance.IsVisible Then
+                        DynoGraphWindow.Instance.Dispatcher.Invoke(Sub() DynoGraphWindow.Instance.NudgeCursor(-0.005))
                     Else
                         Select Case loadMode
                             Case 1 : Call ButtManDn(Nothing, Nothing)               'MAN
@@ -1078,6 +1087,8 @@ Public Class UniDyn
                     If Comp.Visible Then
                         Comp.xmark = Comp.xmark + 0.005
                         Call Comp.Chrt1stats(Nothing)
+                    ElseIf DynoGraphWindow.Instance IsNot Nothing AndAlso DynoGraphWindow.Instance.IsVisible Then
+                        DynoGraphWindow.Instance.Dispatcher.Invoke(Sub() DynoGraphWindow.Instance.NudgeCursor(0.005))
                     Else
                         Select Case loadMode
                             Case 1 : Call ButTManup(Nothing, Nothing)               'MAN
@@ -1094,6 +1105,8 @@ Public Class UniDyn
                     If remoff = True Then
                         If Comp.Visible Then
                             Comp.BGrafEx.PerformClick()
+                        ElseIf DynoGraphWindow.Instance IsNot Nothing AndAlso DynoGraphWindow.Instance.IsVisible Then
+                            DynoGraphWindow.Instance.Dispatcher.Invoke(Sub() DynoGraphWindow.Instance.Hide())
                         Else
                             'If AutoSave = True Then
                             '    AutoSave = False
@@ -1199,7 +1212,7 @@ Public Class UniDyn
         End If
         '================================= PULL LOADING  ================================== PULL LOADING  ===========    PULL LOADING  ===========
 
-        If (CB2Point.Checked = True Or CBAcel.Checked = True) And Not (GearRatio.Visible) Then   'Only PULL if in either 2-point, or Acell, and GR is OFF 
+        If (CB2Point.Checked = True Or CBAcel.Checked = True) And Not (GearRatio.Visible) AndAlso Not (wpfDash IsNot Nothing AndAlso wpfDash.IsGearRatioModalOpen) Then   'Only PULL if in either 2-point, or Acell, and GR is OFF 
             pspeed = a(1)                             'Dyno Speed
             prpm1 = rpm1
             prpm2 = rpm2
@@ -1403,6 +1416,12 @@ Public Class UniDyn
                             Comp.Lcont.Text = ShopCont
                             Comp.LShop.Text = ShopName
                             If Comp.Visible = False Then Comp.Show() 'If it isn't on allready, then turn it on
+                            If wpfDash IsNot Nothing Then
+                                Try
+                                    wpfDash.Dispatcher.Invoke(Sub() wpfDash.ShowGraphWindow())
+                                Catch ex As Exception
+                                End Try
+                            End If
                         End If
 
                     End If
@@ -3294,16 +3313,39 @@ Public Class UniDyn
             If PB Is n(i) Then Call gageclick(gage(i), e) 'Gen index of the "gage"
         Next
     End Sub
-    Private Sub setgr() Handles GearRatio.setgr             'Gets the "calibrated" gear ratio from the GR setting form when SET is hit
-        GR = Int(GearRatio.grs * 100) / 100                 'Truncate a bit
-        'SHOULD RE_DO ALL ENG RPM REFERENCE NUMBERS
+    Public ReadOnly Property ActiveGearRatio As Single
+        Get
+            Return GR
+        End Get
+    End Property
+
+    Public Sub ApplyGearRatio(ByVal newGrs As Double)
+        Me.GR = CSng(Int(newGrs * 100) / 100)
+        DefineGlobals.gr = Me.GR
         If rpmode = 2 Or rpmode = 3 Then
-            dGR = GR
+            dGR = Me.GR
             TBrpmSP.Text = Str(Int(RPMload * dGR))
             Tbrpm1.Text = Str(Int(rpm1 * dGR))
             TBRPM2.Text = Str(Int(rpm2 * dGR))
-            'TBAcel.Text = Str(Int(Acel * dGR))
         End If
+        If Cals IsNot Nothing Then
+            Cals.TBgr.Text = Me.GR.ToString()
+            Cals.LEngInertEquiv.Text = (Int(1000 * Val(Cals.TBEngInert.Text) * (Me.GR ^ 2)) / 1000).ToString()
+        End If
+        Try
+            ButGR.Text = ratios(lang) + Me.GR.ToString("N1")
+        Catch
+        End Try
+        If wpfDash IsNot Nothing Then
+            Try
+                wpfDash.BtnRatio.Content = "RATIO: " & Me.GR.ToString("0.00")
+            Catch
+            End Try
+        End If
+    End Sub
+
+    Private Sub setgr() Handles GearRatio.setgr             'Gets the "calibrated" gear ratio from the GR setting form when SET is hit
+        ApplyGearRatio(GearRatio.grs)
     End Sub
     Private Sub setDataCh() Handles dispsel.setsel
         Dim gotone As Boolean
@@ -3715,12 +3757,16 @@ Public Class UniDyn
     End Sub
 
     Private Sub Button2_Click(ByVal sender As System.Object, ByVal e As System.EventArgs) Handles ButGR.Click
-        If GearRatio.Visible Then
+        If wpfDash IsNot Nothing AndAlso wpfDash.IsLoaded AndAlso wpfDash.IsVisible Then
+            wpfDash.Dispatcher.Invoke(Sub() wpfDash.OpenGearRatioModal())
         Else
-            GearRatio.RadioButton4.Checked = True
-            If speed2 > 500 And Speed1 > 50 Then GearRatio.RadioButton7.Checked = True 'Set to RPM2 for Fast SET
-            GearRatio.TBFact.Text = Str(GR)
-            GearRatio.Show()
+            If GearRatio.Visible Then
+            Else
+                GearRatio.RadioButton4.Checked = True
+                If speed2 > 500 And Speed1 > 50 Then GearRatio.RadioButton7.Checked = True 'Set to RPM2 for Fast SET
+                GearRatio.TBFact.Text = Str(GR)
+                GearRatio.Show()
+            End If
         End If
     End Sub
     Private Sub Z_EngInert() Handles Cals.EIchanged
@@ -3945,6 +3991,12 @@ Public Class UniDyn
             Comp.Lsec.Text = timelaps.ToString("F1")
             Comp.ButFile.Text = "Click to load file"           'This text is refferred to in FComp, if you change it here, change it there
             Comp.Show()
+            If wpfDash IsNot Nothing Then
+                Try
+                    wpfDash.Dispatcher.Invoke(Sub() wpfDash.ShowGraphWindow())
+                Catch ex As Exception
+                End Try
+            End If
         End If
     End Sub
 

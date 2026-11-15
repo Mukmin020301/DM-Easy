@@ -20,12 +20,35 @@ Partial Public Class DynoDashboard
     Private _chartMaxHp As Double = 60.0
     Private _chartMaxNm As Double = 50.0
 
+    Private _fontGaugeNumbers As New FontFamily(New Uri("pack://application:,,,/"), "./Fonts/#Orbitron, Orbitron, Consolas, Segoe UI")
+
+    Private _darkDialRadialBrush As RadialGradientBrush = Nothing
+    Private _darkHubRadialBrush As RadialGradientBrush = Nothing
+    Private _themeInitialized As Boolean = False
+
+    Public Property Dial1Channel As Integer = 2    ' Saluran Tolok Kiri (Lalai: Channel 2 - Engine RPM)
+    Public Property Dial2Channel As Integer = 15   ' Saluran Tolok Kanan (Lalai: Channel 15 - Linear Speed)
+
     Public Sub New()
         InitializeComponent()
         AddHandler Loaded, AddressOf DynoDashboard_Loaded
+        AddHandler Closed, AddressOf DynoDashboard_Closed
+    End Sub
+
+    Private Sub DynoDashboard_Closed(ByVal sender As Object, ByVal e As EventArgs)
+        RemoveHandler ThemeManager.ThemeChanged, AddressOf OnThemeChanged
     End Sub
 
     Private Sub DynoDashboard_Loaded(ByVal sender As Object, ByVal e As RoutedEventArgs)
+        InitThemeBrushes()
+        AddHandler ThemeManager.ThemeChanged, AddressOf OnThemeChanged
+
+        If UniDyn.Instance IsNot Nothing Then
+            If UniDyn.Instance.Gch(1) > 0 Then Dial1Channel = UniDyn.Instance.Gch(1)
+            If UniDyn.Instance.Gch(2) > 0 Then Dial2Channel = UniDyn.Instance.Gch(2)
+        End If
+
+        ApplyTheme(ThemeManager.IsLightMode)
         BuildRpmDial()
         BuildSpeedDial()
         BuildChartScale()
@@ -42,6 +65,274 @@ Partial Public Class DynoDashboard
 
         UpdateOnlineStatus()
         UpdateTelemetry(0)
+
+        Dim curGr As Double = If(UniDyn.Instance IsNot Nothing AndAlso UniDyn.Instance.ActiveGearRatio > 0, UniDyn.Instance.ActiveGearRatio, DefineGlobals.gr)
+        If curGr <= 0 Then curGr = 4.0
+        BtnRatio.Content = "RATIO: " & curGr.ToString("0.00")
+    End Sub
+
+    Private Sub InitThemeBrushes()
+        If _themeInitialized Then Return
+        _themeInitialized = True
+        If DialLeftBezel IsNot Nothing Then
+            _darkDialRadialBrush = TryCast(DialLeftBezel.Fill, RadialGradientBrush)
+        End If
+        If DialLeftHubBg IsNot Nothing Then
+            _darkHubRadialBrush = TryCast(DialLeftHubBg.Fill, RadialGradientBrush)
+        End If
+    End Sub
+
+    Private Sub OnThemeChanged(ByVal isLight As Boolean)
+        Dispatcher.Invoke(Sub() ApplyTheme(isLight))
+    End Sub
+
+    Public Sub BtnTheme_Click(ByVal sender As Object, ByVal e As RoutedEventArgs)
+        ThemeManager.ToggleTheme()
+    End Sub
+
+    ''' <summary>
+    ''' Mengaplikasikan Tema Antara Muka (Dark Motorsport vs Classic DynoMAS Teal Light)
+    ''' </summary>
+    Public Sub ApplyTheme(ByVal isLight As Boolean)
+        InitThemeBrushes()
+
+        If BtnTheme IsNot Nothing Then
+            BtnTheme.Content = If(isLight, ChrW(&H263E) & " DARK", ChrW(&H2600) & " LIGHT")
+            BtnTheme.ToolTip = If(isLight, "Switch to Dark Motorsport Theme", "Switch to Classic DynoMAS Teal Light Theme")
+        End If
+
+        If isLight Then
+            ' ===== CLASSIC DYNOMAS TEAL LIGHT MODE (OPTION B) =====
+            Me.Background = New SolidColorBrush(Color.FromRgb(0, 160, 160))
+            If MainOuterFrame IsNot Nothing Then
+                MainOuterFrame.Background = New SolidColorBrush(Color.FromRgb(0, 196, 196)) ' Iconic DynoMAS v25 Teal (#00C4C4)
+                MainOuterFrame.BorderBrush = New SolidColorBrush(Color.FromRgb(0, 120, 120))
+            End If
+
+            ' Themed Button & Box Dynamic Brushes
+            Resources("ThemeDynoBtnBg") = New SolidColorBrush(Color.FromRgb(255, 255, 255))
+            Resources("ThemeDynoBtnFg") = New SolidColorBrush(Color.FromRgb(0, 60, 68))
+            Resources("ThemeDynoBtnBorder") = New SolidColorBrush(Color.FromRgb(0, 136, 136))
+
+            Resources("ThemeActiveBtnBg") = New SolidColorBrush(Color.FromRgb(0, 136, 136))
+            Resources("ThemeActiveBtnFg") = New SolidColorBrush(Color.FromRgb(255, 255, 255))
+            Resources("ThemeActiveBtnBorder") = New SolidColorBrush(Color.FromRgb(0, 92, 92))
+
+            Resources("ThemeRedBtnBg") = New SolidColorBrush(Color.FromRgb(255, 240, 240))
+            Resources("ThemeRedBtnFg") = New SolidColorBrush(Color.FromRgb(180, 20, 30))
+            Resources("ThemeRedBtnBorder") = New SolidColorBrush(Color.FromRgb(204, 0, 0))
+
+            Resources("ThemeYellowBtnBg") = New SolidColorBrush(Color.FromRgb(255, 252, 235))
+            Resources("ThemeYellowBtnFg") = New SolidColorBrush(Color.FromRgb(128, 90, 0))
+            Resources("ThemeYellowBtnBorder") = New SolidColorBrush(Color.FromRgb(212, 160, 0))
+
+            Resources("ThemeRedBoxBg") = New SolidColorBrush(Color.FromRgb(255, 255, 255))
+            Resources("ThemeRedBoxBorder") = New SolidColorBrush(Color.FromRgb(204, 0, 0))
+
+            Resources("ThemeYellowBoxBg") = New SolidColorBrush(Color.FromRgb(255, 255, 255))
+            Resources("ThemeYellowBoxBorder") = New SolidColorBrush(Color.FromRgb(212, 160, 0))
+
+            ' Dials: White Dial Faces with Black Ticks/Numbers (Classic DynoMAS v25 Style)
+            If DialLeftOuterRing IsNot Nothing Then DialLeftOuterRing.Stroke = New SolidColorBrush(Color.FromRgb(204, 0, 0))
+            If DialRightOuterRing IsNot Nothing Then DialRightOuterRing.Stroke = New SolidColorBrush(Color.FromRgb(204, 0, 0))
+
+            If DialLeftBezel IsNot Nothing Then
+                DialLeftBezel.Stroke = New SolidColorBrush(Color.FromRgb(0, 140, 140))
+                DialLeftBezel.Fill = New SolidColorBrush(Color.FromRgb(255, 255, 255))
+            End If
+            If DialRightBezel IsNot Nothing Then
+                DialRightBezel.Stroke = New SolidColorBrush(Color.FromRgb(0, 140, 140))
+                DialRightBezel.Fill = New SolidColorBrush(Color.FromRgb(255, 255, 255))
+            End If
+
+            If DialLeftChamfer IsNot Nothing Then DialLeftChamfer.Stroke = New SolidColorBrush(Color.FromRgb(215, 235, 240))
+            If DialRightChamfer IsNot Nothing Then DialRightChamfer.Stroke = New SolidColorBrush(Color.FromRgb(215, 235, 240))
+
+            If DialLeftHubBg IsNot Nothing Then
+                DialLeftHubBg.Fill = New SolidColorBrush(Color.FromRgb(255, 255, 255))
+                DialLeftHubBg.Stroke = New SolidColorBrush(Color.FromRgb(204, 0, 0))
+            End If
+            If DialRightHubBg IsNot Nothing Then
+                DialRightHubBg.Fill = New SolidColorBrush(Color.FromRgb(255, 255, 255))
+                DialRightHubBg.Stroke = New SolidColorBrush(Color.FromRgb(204, 0, 0))
+            End If
+
+            If DialLeftHubRing IsNot Nothing Then DialLeftHubRing.Stroke = New SolidColorBrush(Color.FromRgb(0, 180, 180))
+            If DialRightHubRing IsNot Nothing Then DialRightHubRing.Stroke = New SolidColorBrush(Color.FromRgb(0, 180, 180))
+
+            If TxtDigitalRpm IsNot Nothing Then TxtDigitalRpm.Foreground = New SolidColorBrush(Color.FromRgb(15, 23, 42))
+            If TxtDigitalSpeed IsNot Nothing Then TxtDigitalSpeed.Foreground = New SolidColorBrush(Color.FromRgb(15, 23, 42))
+
+            If TxtDial1Name IsNot Nothing Then TxtDial1Name.Foreground = New SolidColorBrush(Color.FromRgb(0, 80, 95))
+            If TxtDial2Name IsNot Nothing Then TxtDial2Name.Foreground = New SolidColorBrush(Color.FromRgb(0, 80, 95))
+            If TxtDial1Unit IsNot Nothing Then TxtDial1Unit.Foreground = New SolidColorBrush(Color.FromRgb(100, 120, 130))
+            If TxtDial2Unit IsNot Nothing Then TxtDial2Unit.Foreground = New SolidColorBrush(Color.FromRgb(100, 120, 130))
+
+            ' Center Stack Telemetry Numbers (High contrast on white cards)
+            If TxtTopHp IsNot Nothing Then TxtTopHp.Foreground = New SolidColorBrush(Color.FromRgb(204, 0, 0))
+            If TxtTopRpmDyno IsNot Nothing Then TxtTopRpmDyno.Foreground = New SolidColorBrush(Color.FromRgb(204, 0, 0))
+            If TxtTorq IsNot Nothing Then TxtTorq.Foreground = New SolidColorBrush(Color.FromRgb(204, 0, 0))
+            If TxtMaxHp IsNot Nothing Then TxtMaxHp.Foreground = New SolidColorBrush(Color.FromRgb(204, 0, 0))
+            If TxtMaxNm IsNot Nothing Then TxtMaxNm.Foreground = New SolidColorBrush(Color.FromRgb(204, 0, 0))
+            If TxtLoad IsNot Nothing Then TxtLoad.Foreground = New SolidColorBrush(Color.FromRgb(180, 120, 0))
+
+            If TxtTps IsNot Nothing Then TxtTps.Foreground = New SolidColorBrush(Color.FromRgb(15, 23, 42))
+            If TxtTemp IsNot Nothing Then TxtTemp.Foreground = New SolidColorBrush(Color.FromRgb(15, 23, 42))
+            If TxtIat IsNot Nothing Then TxtIat.Foreground = New SolidColorBrush(Color.FromRgb(15, 23, 42))
+            If TxtMap IsNot Nothing Then TxtMap.Foreground = New SolidColorBrush(Color.FromRgb(15, 23, 42))
+            If TxtVolt IsNot Nothing Then TxtVolt.Foreground = New SolidColorBrush(Color.FromRgb(15, 23, 42))
+
+            ' Micro Chart
+            If BorderChart IsNot Nothing Then
+                BorderChart.Background = Brushes.White
+                BorderChart.BorderBrush = New SolidColorBrush(Color.FromRgb(0, 140, 140))
+            End If
+            If PolylineHp IsNot Nothing Then PolylineHp.Stroke = New SolidColorBrush(Color.FromRgb(0, 102, 204))
+            If PolylineTorque IsNot Nothing Then PolylineTorque.Stroke = New SolidColorBrush(Color.FromRgb(204, 0, 0))
+
+            ' Bottom Deck & Cards
+            If BorderLoadModeCard IsNot Nothing Then
+                BorderLoadModeCard.Background = Brushes.White
+                BorderLoadModeCard.BorderBrush = New SolidColorBrush(Color.FromRgb(0, 140, 140))
+            End If
+            If BorderFilePath IsNot Nothing Then
+                BorderFilePath.Background = Brushes.White
+                BorderFilePath.BorderBrush = New SolidColorBrush(Color.FromRgb(0, 140, 140))
+            End If
+            If TxtFilePath IsNot Nothing Then TxtFilePath.Foreground = New SolidColorBrush(Color.FromRgb(15, 23, 42))
+            If BorderAtpsControl IsNot Nothing Then
+                BorderAtpsControl.Background = Brushes.White
+                BorderAtpsControl.BorderBrush = New SolidColorBrush(Color.FromRgb(0, 140, 140))
+            End If
+
+            If CardGearRatio IsNot Nothing Then
+                CardGearRatio.Background = Brushes.White
+                CardGearRatio.BorderBrush = New SolidColorBrush(Color.FromRgb(0, 160, 160))
+            End If
+
+            If TxtTargetRpmLabel IsNot Nothing Then TxtTargetRpmLabel.Foreground = New SolidColorBrush(Color.FromRgb(204, 0, 0))
+            If BorderTargetRpm IsNot Nothing Then
+                BorderTargetRpm.Background = Brushes.White
+                BorderTargetRpm.BorderBrush = New SolidColorBrush(Color.FromRgb(204, 0, 0))
+            End If
+            If TxtTargetRpm IsNot Nothing Then TxtTargetRpm.Foreground = New SolidColorBrush(Color.FromRgb(204, 0, 0))
+        Else
+            ' ===== MODERN DARK MOTORSPORT THEME =====
+            Me.Background = New SolidColorBrush(Color.FromRgb(0, 2, 4))
+            If MainOuterFrame IsNot Nothing Then
+                Dim patBrush As Brush = TryCast(FindResource("PerforatedBackground"), Brush)
+                If patBrush IsNot Nothing Then MainOuterFrame.Background = patBrush
+                MainOuterFrame.BorderBrush = New SolidColorBrush(Color.FromRgb(0, 240, 255))
+            End If
+
+            Resources("ThemeDynoBtnBg") = New SolidColorBrush(Color.FromRgb(4, 13, 20))
+            Resources("ThemeDynoBtnFg") = New SolidColorBrush(Color.FromRgb(255, 255, 255))
+            Resources("ThemeDynoBtnBorder") = New SolidColorBrush(Color.FromRgb(0, 168, 184))
+
+            Resources("ThemeActiveBtnBg") = New SolidColorBrush(Color.FromRgb(0, 53, 66))
+            Resources("ThemeActiveBtnFg") = New SolidColorBrush(Color.FromRgb(0, 240, 255))
+            Resources("ThemeActiveBtnBorder") = New SolidColorBrush(Color.FromRgb(0, 240, 255))
+
+            Resources("ThemeRedBtnBg") = New SolidColorBrush(Color.FromRgb(18, 3, 4))
+            Resources("ThemeRedBtnFg") = New SolidColorBrush(Color.FromRgb(255, 77, 94))
+            Resources("ThemeRedBtnBorder") = New SolidColorBrush(Color.FromRgb(255, 34, 51))
+
+            Resources("ThemeYellowBtnBg") = New SolidColorBrush(Color.FromRgb(14, 12, 3))
+            Resources("ThemeYellowBtnFg") = New SolidColorBrush(Color.FromRgb(255, 229, 0))
+            Resources("ThemeYellowBtnBorder") = New SolidColorBrush(Color.FromRgb(255, 229, 0))
+
+            Resources("ThemeRedBoxBg") = New SolidColorBrush(Color.FromRgb(10, 2, 2))
+            Resources("ThemeRedBoxBorder") = New SolidColorBrush(Color.FromRgb(255, 34, 34))
+
+            Resources("ThemeYellowBoxBg") = New SolidColorBrush(Color.FromRgb(8, 8, 2))
+            Resources("ThemeYellowBoxBorder") = New SolidColorBrush(Color.FromRgb(255, 229, 0))
+
+            If DialLeftOuterRing IsNot Nothing Then DialLeftOuterRing.Stroke = New SolidColorBrush(Color.FromRgb(255, 23, 23))
+            If DialRightOuterRing IsNot Nothing Then DialRightOuterRing.Stroke = New SolidColorBrush(Color.FromRgb(255, 23, 23))
+
+            If DialLeftBezel IsNot Nothing Then
+                DialLeftBezel.Stroke = New SolidColorBrush(Color.FromRgb(0, 240, 255))
+                If _darkDialRadialBrush IsNot Nothing Then DialLeftBezel.Fill = _darkDialRadialBrush
+            End If
+            If DialRightBezel IsNot Nothing Then
+                DialRightBezel.Stroke = New SolidColorBrush(Color.FromRgb(0, 240, 255))
+                If _darkDialRadialBrush IsNot Nothing Then DialRightBezel.Fill = _darkDialRadialBrush
+            End If
+
+            If DialLeftChamfer IsNot Nothing Then DialLeftChamfer.Stroke = New SolidColorBrush(Color.FromRgb(36, 52, 61))
+            If DialRightChamfer IsNot Nothing Then DialRightChamfer.Stroke = New SolidColorBrush(Color.FromRgb(36, 52, 61))
+
+            If DialLeftHubBg IsNot Nothing Then
+                If _darkHubRadialBrush IsNot Nothing Then DialLeftHubBg.Fill = _darkHubRadialBrush
+                DialLeftHubBg.Stroke = New SolidColorBrush(Color.FromRgb(255, 23, 23))
+            End If
+            If DialRightHubBg IsNot Nothing Then
+                If _darkHubRadialBrush IsNot Nothing Then DialRightHubBg.Fill = _darkHubRadialBrush
+                DialRightHubBg.Stroke = New SolidColorBrush(Color.FromRgb(255, 23, 23))
+            End If
+
+            If DialLeftHubRing IsNot Nothing Then DialLeftHubRing.Stroke = New SolidColorBrush(Color.FromRgb(0, 240, 255))
+            If DialRightHubRing IsNot Nothing Then DialRightHubRing.Stroke = New SolidColorBrush(Color.FromRgb(0, 240, 255))
+
+            If TxtDigitalRpm IsNot Nothing Then TxtDigitalRpm.Foreground = Brushes.White
+            If TxtDigitalSpeed IsNot Nothing Then TxtDigitalSpeed.Foreground = Brushes.White
+
+            If TxtDial1Name IsNot Nothing Then TxtDial1Name.Foreground = Brushes.White
+            If TxtDial2Name IsNot Nothing Then TxtDial2Name.Foreground = Brushes.White
+            If TxtDial1Unit IsNot Nothing Then TxtDial1Unit.Foreground = New SolidColorBrush(Color.FromRgb(221, 221, 221))
+            If TxtDial2Unit IsNot Nothing Then TxtDial2Unit.Foreground = New SolidColorBrush(Color.FromRgb(221, 221, 221))
+
+            If TxtTopHp IsNot Nothing Then TxtTopHp.Foreground = Brushes.White
+            If TxtTopRpmDyno IsNot Nothing Then TxtTopRpmDyno.Foreground = Brushes.White
+            If TxtTorq IsNot Nothing Then TxtTorq.Foreground = Brushes.White
+            If TxtMaxHp IsNot Nothing Then TxtMaxHp.Foreground = Brushes.White
+            If TxtMaxNm IsNot Nothing Then TxtMaxNm.Foreground = Brushes.White
+            If TxtLoad IsNot Nothing Then TxtLoad.Foreground = Brushes.White
+
+            If TxtTps IsNot Nothing Then TxtTps.Foreground = Brushes.White
+            If TxtTemp IsNot Nothing Then TxtTemp.Foreground = Brushes.White
+            If TxtIat IsNot Nothing Then TxtIat.Foreground = Brushes.White
+            If TxtMap IsNot Nothing Then TxtMap.Foreground = Brushes.White
+            If TxtVolt IsNot Nothing Then TxtVolt.Foreground = Brushes.White
+
+            If BorderChart IsNot Nothing Then
+                BorderChart.Background = New SolidColorBrush(Color.FromRgb(2, 20, 23))
+                BorderChart.BorderBrush = New SolidColorBrush(Color.FromRgb(0, 240, 255))
+            End If
+            If PolylineHp IsNot Nothing Then PolylineHp.Stroke = New SolidColorBrush(Color.FromRgb(0, 240, 255))
+            If PolylineTorque IsNot Nothing Then PolylineTorque.Stroke = New SolidColorBrush(Color.FromRgb(255, 60, 60))
+
+            If BorderLoadModeCard IsNot Nothing Then
+                BorderLoadModeCard.Background = New SolidColorBrush(Color.FromRgb(2, 14, 19))
+                BorderLoadModeCard.BorderBrush = New SolidColorBrush(Color.FromRgb(0, 240, 255))
+            End If
+            If BorderFilePath IsNot Nothing Then
+                BorderFilePath.Background = New SolidColorBrush(Color.FromRgb(3, 9, 11))
+                BorderFilePath.BorderBrush = New SolidColorBrush(Color.FromRgb(0, 240, 255))
+            End If
+            If TxtFilePath IsNot Nothing Then TxtFilePath.Foreground = Brushes.White
+            If BorderAtpsControl IsNot Nothing Then
+                BorderAtpsControl.Background = New SolidColorBrush(Color.FromRgb(3, 8, 10))
+                BorderAtpsControl.BorderBrush = New SolidColorBrush(Color.FromRgb(0, 240, 255))
+            End If
+
+            If CardGearRatio IsNot Nothing Then
+                CardGearRatio.Background = New SolidColorBrush(Color.FromRgb(6, 18, 26))
+                CardGearRatio.BorderBrush = New SolidColorBrush(Color.FromRgb(0, 240, 255))
+            End If
+
+            If TxtTargetRpmLabel IsNot Nothing Then TxtTargetRpmLabel.Foreground = Brushes.White
+            If BorderTargetRpm IsNot Nothing Then
+                BorderTargetRpm.Background = New SolidColorBrush(Color.FromRgb(10, 2, 2))
+                BorderTargetRpm.BorderBrush = New SolidColorBrush(Color.FromRgb(255, 34, 34))
+            End If
+            If TxtTargetRpm IsNot Nothing Then TxtTargetRpm.Foreground = Brushes.White
+        End If
+
+        ' Redraw Dials and Chart Scale
+        BuildRpmDial()
+        BuildSpeedDial()
+        BuildChartScale()
     End Sub
 
     Private Sub ChartGrid_SizeChanged(ByVal sender As Object, ByVal e As SizeChangedEventArgs)
@@ -49,10 +340,60 @@ Partial Public Class DynoDashboard
     End Sub
 
     ''' <summary>
-    ''' Melukis senggatan dan nombor untuk tolok Tachometer RPM Utama (0 hingga 15,000 RPM)
+    ''' Membina semula semua tolok (Kiri & Kanan) berasaskan konfigurasi saluran terkini
+    ''' </summary>
+    Public Sub RebuildAllDials()
+        BuildRpmDial()
+        BuildSpeedDial()
+        UpdateTelemetry(0)
+    End Sub
+
+    ''' <summary>
+    ''' Melukis senggatan dan nombor untuk tolok Bulat Kiri (Dial 1)
     ''' </summary>
     Private Sub BuildRpmDial()
-        CanvasRpmDial.Children.Clear()
+        BuildDial(CanvasRpmDial, Dial1Channel, True)
+    End Sub
+
+    ''' <summary>
+    ''' Melukis senggatan dan nombor untuk tolok Bulat Kanan (Dial 2)
+    ''' </summary>
+    Private Sub BuildSpeedDial()
+        BuildDial(CanvasSpeedDial, Dial2Channel, False)
+    End Sub
+
+    ''' <summary>
+    ''' Fungsi generik melukis muka tolok analog berasaskan parameter saluran UniDyn:
+    ''' Min, Max, Major Tix, Minor Tix, A1 (Redline/Alarm), Name, Units & Decimals
+    ''' </summary>
+    Private Sub BuildDial(ByVal canvas As Canvas, ByVal ch As Integer, ByVal isLeftDial As Boolean)
+        canvas.Children.Clear()
+
+        Dim minVal As Double = 0.0
+        Dim maxVal As Double = If(isLeftDial, 15000.0, 240.0)
+        Dim majorTicks As Integer = If(isLeftDial, 15, 12)
+        Dim minorTicks As Integer = 2
+        Dim redline As Double = If(isLeftDial, 10000.0, 120.0)
+        Dim chName As String = If(isLeftDial, "ENGINE", "SPEED")
+        Dim chUnit As String = If(isLeftDial, "RPM", "KM/H")
+        Dim chDec As String = "N0"
+
+        If UniDyn.Instance IsNot Nothing AndAlso ch >= 1 AndAlso ch <= 50 Then
+            If UniDyn.Instance.amin(ch) <> 0 OrElse UniDyn.Instance.amax(ch) <> 0 Then
+                minVal = UniDyn.Instance.amin(ch)
+                maxVal = UniDyn.Instance.amax(ch)
+            End If
+            If UniDyn.Instance.amajtix(ch) > 0 Then majorTicks = UniDyn.Instance.amajtix(ch)
+            If UniDyn.Instance.amintix(ch) > 0 Then minorTicks = UniDyn.Instance.amintix(ch)
+            redline = UniDyn.Instance.a1(ch)
+            If Not String.IsNullOrWhiteSpace(UniDyn.Instance.alab(ch)) Then chName = UniDyn.Instance.alab(ch)
+            If Not String.IsNullOrWhiteSpace(UniDyn.Instance.auni(ch)) Then chUnit = UniDyn.Instance.auni(ch)
+            If Not String.IsNullOrWhiteSpace(UniDyn.Instance.adec(ch)) Then chDec = UniDyn.Instance.adec(ch)
+        End If
+
+        If maxVal <= minVal Then maxVal = minVal + 100.0
+        If majorTicks <= 0 Then majorTicks = 10
+        If minorTicks < 1 Then minorTicks = 1
 
         Dim cx As Double = 200.0
         Dim cy As Double = 200.0
@@ -60,16 +401,21 @@ Partial Public Class DynoDashboard
         Dim rNums As Double = 148.0
         Dim startAngle As Double = 135.0
         Dim sweepAngle As Double = 270.0
-        Dim maxRpm As Integer = 15
+        Dim range As Double = maxVal - minVal
+        Dim stepVal As Double = range / CDbl(majorTicks)
 
-        For i As Integer = 0 To maxRpm
-            Dim frac As Double = i / maxRpm
+        Dim isRpmK As Boolean = (chUnit.ToUpper().Contains("RPM") AndAlso maxVal >= 1000.0 AndAlso stepVal >= 1000.0 AndAlso (Math.Abs(stepVal Mod 1000.0) < 0.01))
+
+        For i As Integer = 0 To majorTicks
+            Dim frac As Double = i / CDbl(majorTicks)
             Dim deg As Double = startAngle + (frac * sweepAngle)
             Dim rad As Double = (deg * Math.PI) / 180.0
+            Dim val As Double = minVal + (i * stepVal)
 
-            Dim isRedline As Boolean = (i >= 10)
-            Dim tickBrush As Brush = If(isRedline, New SolidColorBrush(Color.FromRgb(255, 34, 34)), New SolidColorBrush(Color.FromRgb(255, 255, 255)))
-            Dim numBrush As Brush = If(isRedline, New SolidColorBrush(Color.FromRgb(255, 34, 34)), New SolidColorBrush(Color.FromRgb(255, 255, 255)))
+            Dim isRedline As Boolean = (redline > minVal AndAlso val >= redline)
+            Dim isLight As Boolean = ThemeManager.IsLightMode
+            Dim tickBrush As Brush = If(isRedline, New SolidColorBrush(Color.FromRgb(204, 0, 0)), If(isLight, New SolidColorBrush(Color.FromRgb(20, 25, 30)), New SolidColorBrush(Color.FromRgb(255, 255, 255))))
+            Dim numBrush As Brush = If(isRedline, New SolidColorBrush(Color.FromRgb(204, 0, 0)), If(isLight, New SolidColorBrush(Color.FromRgb(15, 23, 42)), New SolidColorBrush(Color.FromRgb(255, 255, 255))))
 
             Dim tickLen As Double = 14.0
             Dim x1 As Double = cx + ((rTicks - tickLen) * Math.Cos(rad))
@@ -85,34 +431,54 @@ Partial Public Class DynoDashboard
                 .Stroke = tickBrush,
                 .StrokeThickness = 2.8
             }
-            CanvasRpmDial.Children.Add(line)
+            canvas.Children.Add(line)
 
             Dim nx As Double = cx + (rNums * Math.Cos(rad))
             Dim ny As Double = cy + (rNums * Math.Sin(rad))
 
+            Dim numStr As String = ""
+            If isRpmK Then
+                numStr = (val / 1000.0).ToString("0")
+            ElseIf stepVal >= 1.0 Then
+                numStr = Math.Round(val).ToString()
+            ElseIf stepVal >= 0.1 Then
+                numStr = val.ToString("0.0")
+            Else
+                numStr = val.ToString("0.00")
+            End If
+
+            Dim fSize As Double = If(numStr.Length <= 2, 14.5, If(numStr.Length = 3, 13.0, 11.0))
+            Dim boxW As Double = If(numStr.Length <= 2, 32.0, If(numStr.Length = 3, 38.0, 44.0))
+            Dim boxH As Double = 22.0
+
             Dim txt As New TextBlock() With {
-                .Text = i.ToString(),
+                .Text = numStr,
                 .Foreground = numBrush,
-                .FontSize = 15,
-                .FontWeight = FontWeights.Black,
+                .FontSize = fSize,
+                .FontWeight = FontWeights.Bold,
                 .FontStyle = FontStyles.Italic,
-                .Width = 30,
-                .Height = 24,
+                .FontFamily = _fontGaugeNumbers,
+                .Width = boxW,
+                .Height = boxH,
                 .TextAlignment = TextAlignment.Center
             }
-            Canvas.SetLeft(txt, nx - 15)
-            Canvas.SetTop(txt, ny - 12)
-            CanvasRpmDial.Children.Add(txt)
+            Canvas.SetLeft(txt, nx - (boxW / 2.0))
+            Canvas.SetTop(txt, ny - (boxH / 2.0))
+            canvas.Children.Add(txt)
 
-            If i < maxRpm Then
-                For subTick As Integer = 1 To 4
-                    Dim subFrac As Double = (i + (subTick * 0.2)) / maxRpm
+            If i < majorTicks AndAlso minorTicks > 1 Then
+                For subTick As Integer = 1 To minorTicks - 1
+                    Dim subFrac As Double = (i + (subTick / CDbl(minorTicks))) / CDbl(majorTicks)
                     Dim subDeg As Double = startAngle + (subFrac * sweepAngle)
                     Dim subRad As Double = (subDeg * Math.PI) / 180.0
+                    Dim subVal As Double = minVal + (subFrac * range)
 
-                    Dim isSubRed As Boolean = (i >= 10)
-                    Dim subBrush As Brush = If(isSubRed, New SolidColorBrush(Color.FromRgb(255, 60, 60)), New SolidColorBrush(Color.FromArgb(180, 0, 240, 255)))
-                    Dim subLen As Double = If(subTick = 2, 8.5, 5.0)
+                    Dim isSubRed As Boolean = (redline > minVal AndAlso subVal >= redline)
+                    Dim subBrush As Brush = If(isSubRed, New SolidColorBrush(Color.FromRgb(204, 0, 0)), If(isLight, New SolidColorBrush(Color.FromRgb(0, 140, 140)), New SolidColorBrush(Color.FromArgb(180, 0, 240, 255))))
+
+                    Dim isMid As Boolean = (minorTicks Mod 2 = 0 AndAlso subTick = (minorTicks \ 2))
+                    Dim subLen As Double = If(isMid, 8.5, 5.0)
+                    Dim subThick As Double = If(isMid, 1.8, 1.2)
 
                     Dim sx1 As Double = cx + ((rTicks - subLen) * Math.Cos(subRad))
                     Dim sy1 As Double = cy + ((rTicks - subLen) * Math.Sin(subRad))
@@ -125,96 +491,25 @@ Partial Public Class DynoDashboard
                         .X2 = sx2,
                         .Y2 = sy2,
                         .Stroke = subBrush,
-                        .StrokeThickness = If(subTick = 2, 1.8, 1.2)
+                        .StrokeThickness = subThick
                     }
-                    CanvasRpmDial.Children.Add(sline)
+                    canvas.Children.Add(sline)
                 Next
             End If
         Next
-    End Sub
 
-    ''' <summary>
-    ''' Melukis senggatan tolok Speedometer (0 hingga 240 KM/J)
-    ''' </summary>
-    Private Sub BuildSpeedDial()
-        CanvasSpeedDial.Children.Clear()
-
-        Dim cx As Double = 200.0
-        Dim cy As Double = 200.0
-        Dim rTicks As Double = 180.0
-        Dim rNums As Double = 148.0
-        Dim startAngle As Double = 135.0
-        Dim sweepAngle As Double = 270.0
-
-        ' Senggatan setiap 20 KM/J mengikut spesifikasi mockup rasmi DYNOMAS
-        Dim speeds As Integer() = {0, 20, 40, 60, 80, 100, 120, 140, 160, 180, 200, 220, 240}
-        Dim maxSpeed As Double = 240.0
-
-        For Each spd As Integer In speeds
-            Dim frac As Double = spd / maxSpeed
-            Dim deg As Double = startAngle + (frac * sweepAngle)
-            Dim rad As Double = (deg * Math.PI) / 180.0
-
-            Dim isRedline As Boolean = (spd >= 120)
-            Dim brush As Brush = If(isRedline, New SolidColorBrush(Color.FromRgb(255, 34, 34)), New SolidColorBrush(Color.FromRgb(255, 255, 255)))
-
-            Dim tickLen As Double = 14.0
-            Dim x1 As Double = cx + ((rTicks - tickLen) * Math.Cos(rad))
-            Dim y1 As Double = cy + ((rTicks - tickLen) * Math.Sin(rad))
-            Dim x2 As Double = cx + (rTicks * Math.Cos(rad))
-            Dim y2 As Double = cy + (rTicks * Math.Sin(rad))
-
-            Dim line As New Line() With {
-                .X1 = x1,
-                .Y1 = y1,
-                .X2 = x2,
-                .Y2 = y2,
-                .Stroke = brush,
-                .StrokeThickness = 2.8
-            }
-            CanvasSpeedDial.Children.Add(line)
-
-            Dim nx As Double = cx + (rNums * Math.Cos(rad))
-            Dim ny As Double = cy + (rNums * Math.Sin(rad))
-
-            Dim txt As New TextBlock() With {
-                .Text = spd.ToString(),
-                .Foreground = brush,
-                .FontSize = 13,
-                .FontWeight = FontWeights.Black,
-                .FontStyle = FontStyles.Italic,
-                .Width = 34,
-                .Height = 22,
-                .TextAlignment = TextAlignment.Center
-            }
-            Canvas.SetLeft(txt, nx - 17)
-            Canvas.SetTop(txt, ny - 11)
-            CanvasSpeedDial.Children.Add(txt)
-
-            If spd < 240 Then
-                ' Sub-tick pada pertengahan (+10 KM/J)
-                Dim subFrac As Double = (spd + 10.0) / maxSpeed
-                Dim subDeg As Double = startAngle + (subFrac * sweepAngle)
-                Dim subRad As Double = (subDeg * Math.PI) / 180.0
-                Dim isSubRed As Boolean = (spd >= 120)
-                Dim subBrush As Brush = If(isSubRed, New SolidColorBrush(Color.FromRgb(255, 60, 60)), New SolidColorBrush(Color.FromArgb(180, 0, 240, 255)))
-
-                Dim sx1 As Double = cx + ((rTicks - 7.0) * Math.Cos(subRad))
-                Dim sy1 As Double = cy + ((rTicks - 7.0) * Math.Sin(subRad))
-                Dim sx2 As Double = cx + (rTicks * Math.Cos(subRad))
-                Dim sy2 As Double = cy + (rTicks * Math.Sin(subRad))
-
-                Dim sline As New Line() With {
-                    .X1 = sx1,
-                    .Y1 = sy1,
-                    .X2 = sx2,
-                    .Y2 = sy2,
-                    .Stroke = subBrush,
-                    .StrokeThickness = 1.4
-                }
-                CanvasSpeedDial.Children.Add(sline)
+        ' Update Center Dial Labels
+        If isLeftDial Then
+            If TxtDial1Name IsNot Nothing Then TxtDial1Name.Text = chName.ToUpper()
+            If TxtDial1Unit IsNot Nothing Then
+                TxtDial1Unit.Text = If(isRpmK, String.Format("- {0} x1000 -", chUnit.ToUpper()), String.Format("- {0} -", chUnit.ToUpper()))
             End If
-        Next
+        Else
+            If TxtDial2Name IsNot Nothing Then TxtDial2Name.Text = chName.ToUpper()
+            If TxtDial2Unit IsNot Nothing Then
+                TxtDial2Unit.Text = If(isRpmK, String.Format("- {0} x1000 -", chUnit.ToUpper()), String.Format("- {0} -", chUnit.ToUpper()))
+            End If
+        End If
     End Sub
 
 '' <summary>
@@ -235,10 +530,11 @@ Partial Public Class DynoDashboard
         Dim plotH As Double = h - topMargin - bottomMargin
         If plotW <= 0 OrElse plotH <= 0 Then Return
 
-        Dim gridBrush As New SolidColorBrush(Color.FromArgb(50, 0, 240, 255))
-        Dim hpBrush As New SolidColorBrush(Color.FromRgb(0, 240, 255))
-        Dim torqBrush As New SolidColorBrush(Color.FromRgb(255, 60, 60))
-        Dim rpmBrush As New SolidColorBrush(Color.FromRgb(140, 180, 200))
+        Dim isLight As Boolean = ThemeManager.IsLightMode
+        Dim gridBrush As Brush = If(isLight, New SolidColorBrush(Color.FromRgb(215, 230, 235)), New SolidColorBrush(Color.FromArgb(50, 0, 240, 255)))
+        Dim hpBrush As Brush = If(isLight, New SolidColorBrush(Color.FromRgb(0, 102, 204)), New SolidColorBrush(Color.FromRgb(0, 240, 255)))
+        Dim torqBrush As Brush = If(isLight, New SolidColorBrush(Color.FromRgb(204, 0, 0)), New SolidColorBrush(Color.FromRgb(255, 60, 60)))
+        Dim rpmBrush As Brush = If(isLight, New SolidColorBrush(Color.FromRgb(70, 90, 105)), New SolidColorBrush(Color.FromRgb(140, 180, 200)))
 
         ' 1. Garisan grid mendatar (Horizontal Grid Lines - 4 langkah = 5 garisan)
         For stepIdx As Integer = 0 To 4
@@ -319,30 +615,14 @@ Partial Public Class DynoDashboard
     ''' Fungsi kemas kini pusingan jarum dan nombor digital asas
     ''' </summary>
     Public Sub UpdateTelemetry(ByVal rpm As Double)
-        Dim rpmFrac As Double = Math.Min(Math.Max(rpm / 15000.0, 0.0), 1.0)
-        Dim rpmAngle As Double = -135.0 + (rpmFrac * 270.0)
-        RpmNeedleTransform.Angle = rpmAngle
-        TxtDigitalRpm.Text = Math.Round(rpm).ToString()
-        TxtTopRpmDyno.Text = Math.Round(rpm).ToString()
-
         Dim speedKmh As Double = (rpm / 15000.0) * 215.0
-        Dim speedFrac As Double = Math.Min(Math.Max(speedKmh / 240.0, 0.0), 1.0)
-        Dim speedAngle As Double = -135.0 + (speedFrac * 270.0)
-        SpeedNeedleTransform.Angle = speedAngle
-        TxtDigitalSpeed.Text = Math.Round(speedKmh).ToString()
+        Dim hp As Double = If(rpm > 0, (rpm / 15000.0) * 48.0, 0.0)
+        Dim torq As Double = If(rpm > 0, Math.Round(30.0 + (Math.Sin(rpm / 2000.0) * 10.0), 1), 0.0)
+        Dim loadPct As Double = If(rpm > 0, Math.Round((rpm / 15000.0) * 80.0), 0.0)
+        Dim tps As Double = If(rpm > 0, Math.Round((rpm / 15000.0) * 100.0), 0.0)
+        Dim temp As Double = If(rpm > 0, Math.Round(38.0 + ((rpm / 15000.0) * 15.0)), 25.0)
 
-        If rpm > 0 Then
-            Dim hp As Double = (rpm / 15000.0) * 48.0
-            TxtTopHp.Text = Math.Round(hp, 1).ToString("F1")
-            TxtTorq.Text = Math.Round(30.0 + (Math.Sin(rpm / 2000.0) * 10.0), 1).ToString("F1")
-            TxtTps.Text = Math.Round((rpm / 15000.0) * 100.0).ToString()
-            TxtTemp.Text = Math.Round(38.0 + ((rpm / 15000.0) * 15.0)).ToString()
-        Else
-            TxtTopHp.Text = "0.0"
-            TxtTorq.Text = "0.0"
-            TxtTps.Text = "0"
-            TxtTemp.Text = "25"
-        End If
+        UpdateFromRealDyno(rpm, speedKmh, hp, torq, loadPct, tps, temp)
     End Sub
 
     ' ================= ATPS / SPEED CONTROLLER EVENT HANDLERS =================
@@ -415,13 +695,25 @@ Partial Public Class DynoDashboard
     End Sub
 
     Private Sub DynoDashboard_KeyDown(ByVal sender As Object, ByVal e As KeyEventArgs)
-        If e.Key = Key.F11 Then
+        If e.Key = Key.Escape Then
+            If ModalGearRatioOverlay.Visibility = Visibility.Visible Then
+                CloseGearRatioModal()
+                e.Handled = True
+            ElseIf ModalCalOverlay.Visibility = Visibility.Visible Then
+                ModalCalOverlay.Visibility = Visibility.Collapsed
+                e.Handled = True
+            ElseIf Me.WindowStyle = WindowStyle.None Then
+                Me.WindowStyle = WindowStyle.SingleBorderWindow
+                Me.WindowState = WindowState.Normal
+                e.Handled = True
+            End If
+        ElseIf e.Key = Key.Enter Then
+            If ModalGearRatioOverlay.Visibility = Visibility.Visible Then
+                BtnGrSet_Click(Nothing, Nothing)
+                e.Handled = True
+            End If
+        ElseIf e.Key = Key.F11 Then
             ToggleFullscreen()
-            e.Handled = True
-        ElseIf e.Key = Key.Escape AndAlso Me.WindowStyle = WindowStyle.None Then
-            ' Keluar dari mod Fullscreen Arcade
-            Me.WindowStyle = WindowStyle.SingleBorderWindow
-            Me.WindowState = WindowState.Normal
             e.Handled = True
         End If
     End Sub
@@ -445,7 +737,6 @@ Partial Public Class DynoDashboard
             TxtCalShopName.Text = UniDyn.Instance.Cals.TBShop.Text
             TxtCalContact.Text = UniDyn.Instance.Cals.TBCont.Text
             TxtCalGearRatio.Text = UniDyn.Instance.Cals.TBgr.Text
-            TxtCalMag.Text = UniDyn.Instance.Cals.TBMag.Text
             TxtCalKm.Text = UniDyn.Instance.Cals.Lkm.Text
 
             ' 2. Tab 2: Dyno Roller & Inertia
@@ -488,9 +779,13 @@ Partial Public Class DynoDashboard
                 _channelsInitialized = True
             End If
 
-            Dim selIdx As Integer = Math.Max(0, UniDyn.Instance.Cals.ComboBox1.SelectedIndex)
-            CmbChannels.SelectedIndex = selIdx
-            _currentChannelIndex = selIdx
+            Dim selIdx As Integer = Math.Max(0, Dial1Channel - 1)
+            If selIdx < CmbChannels.Items.Count Then
+                CmbChannels.SelectedIndex = selIdx
+            Else
+                CmbChannels.SelectedIndex = Math.Max(0, UniDyn.Instance.Cals.ComboBox1.SelectedIndex)
+            End If
+            _currentChannelIndex = CmbChannels.SelectedIndex
             LoadCurrentChannelInputs()
             _isSwitchingChannel = False
         End If
@@ -513,7 +808,6 @@ Partial Public Class DynoDashboard
             UniDyn.Instance.Cals.TBShop.Text = TxtCalShopName.Text
             UniDyn.Instance.Cals.TBCont.Text = TxtCalContact.Text
             UniDyn.Instance.Cals.TBgr.Text = TxtCalGearRatio.Text
-            UniDyn.Instance.Cals.TBMag.Text = TxtCalMag.Text
 
             ' Write Tab 2: Roller & Inertia
             UniDyn.Instance.Cals.TBDiam.Text = TxtCalRollerDiam.Text
@@ -551,6 +845,13 @@ Partial Public Class DynoDashboard
 
             ' Apply & Save calibrations in UniDyn
             UniDyn.Instance.ApplyCalsFromWpf()
+            If UniDyn.Instance IsNot Nothing Then
+                UniDyn.Instance.Gch(1) = Dial1Channel
+                UniDyn.Instance.Gch(2) = Dial2Channel
+            End If
+
+            ' Rebuild Dashboard Dials with new scale / ticks / redlines
+            RebuildAllDials()
 
             ' Update Dashboard shop banner
             TxtBannerTitle.Text = If(String.IsNullOrWhiteSpace(TxtCalTitle.Text), "YOUR NAME HERE", TxtCalTitle.Text)
@@ -676,18 +977,6 @@ Partial Public Class DynoDashboard
         End If
     End Sub
 
-    Private Sub BtnSkinColor_Click(ByVal sender As Object, ByVal e As RoutedEventArgs)
-        If UniDyn.Instance IsNot Nothing Then
-            UniDyn.Instance.Cals.Button5.PerformClick()
-        End If
-    End Sub
-
-    Private Sub BtnBgColor_Click(ByVal sender As Object, ByVal e As RoutedEventArgs)
-        If UniDyn.Instance IsNot Nothing Then
-            UniDyn.Instance.Cals.Button6.PerformClick()
-        End If
-    End Sub
-
     Protected Overrides Sub OnClosed(ByVal e As EventArgs)
         MyBase.OnClosed(e)
         Try
@@ -755,6 +1044,156 @@ Partial Public Class DynoDashboard
                                             End Sub, Nothing, 1200, System.Threading.Timeout.Infinite)
     End Sub
 
+    ' ================= MODERN GEAR RATIO MODAL =================
+    Private _gearRatioTimer As System.Windows.Threading.DispatcherTimer = Nothing
+
+    Public ReadOnly Property IsGearRatioModalOpen As Boolean
+        Get
+            Return ModalGearRatioOverlay IsNot Nothing AndAlso ModalGearRatioOverlay.Visibility = Visibility.Visible
+        End Get
+    End Property
+
+    Public Sub OpenGearRatioModal()
+        ' Initialize selection matching legacy UniDyn.vb line 3725-3727
+        RadGr4000.IsChecked = True
+        If DefineGlobals.speed2 > 500 And DefineGlobals.Speed1 > 50 Then
+            RadGrRpm2.IsChecked = True
+        End If
+        Dim curGr As Double = DefineGlobals.gr
+        If UniDyn.Instance IsNot Nothing AndAlso UniDyn.Instance.ActiveGearRatio > 0 Then curGr = UniDyn.Instance.ActiveGearRatio
+        If curGr <= 0 Then curGr = 4.0
+        TxtGrCustomRatio.Text = Math.Round(curGr, 2).ToString("0.00")
+
+        ModalGearRatioOverlay.Visibility = Visibility.Visible
+
+        If _gearRatioTimer Is Nothing Then
+            _gearRatioTimer = New System.Windows.Threading.DispatcherTimer()
+            _gearRatioTimer.Interval = TimeSpan.FromMilliseconds(50)
+            AddHandler _gearRatioTimer.Tick, AddressOf GearRatioTimer_Tick
+        End If
+        _gearRatioTimer.Start()
+        UpdateGearRatioTelemetry()
+    End Sub
+
+    Public Sub CloseGearRatioModal()
+        ModalGearRatioOverlay.Visibility = Visibility.Collapsed
+        If _gearRatioTimer IsNot Nothing Then
+            _gearRatioTimer.Stop()
+        End If
+    End Sub
+
+    Private Sub GearRatioTimer_Tick(ByVal sender As Object, ByVal e As EventArgs)
+        UpdateGearRatioTelemetry()
+    End Sub
+
+    Private Sub GrRadio_Checked(ByVal sender As Object, ByVal e As RoutedEventArgs)
+        UpdateGearRatioTelemetry()
+    End Sub
+
+    Private Sub TxtGrCustomRatio_TextChanged(ByVal sender As Object, ByVal e As TextChangedEventArgs)
+        UpdateGearRatioTelemetry()
+    End Sub
+
+    Private Sub BtnRatio_Click(ByVal sender As Object, ByVal e As RoutedEventArgs)
+        OpenGearRatioModal()
+    End Sub
+
+    Private Sub BtnCloseGearRatio_Click(ByVal sender As Object, ByVal e As RoutedEventArgs)
+        CloseGearRatioModal()
+    End Sub
+
+    Private Sub UpdateGearRatioTelemetry()
+        If ModalGearRatioOverlay Is Nothing OrElse ModalGearRatioOverlay.Visibility <> Visibility.Visible Then Return
+
+        Dim sp1 As Double = DefineGlobals.Speed1
+        Dim spC2 As Double = DefineGlobals.speedC2
+
+        ' 1. User Defined Custom Ratio -> Calculate RPM = speed1 * Val(TBFact.Text)
+        Dim customFact As Double = 0
+        If Double.TryParse(TxtGrCustomRatio.Text, System.Globalization.NumberStyles.Any, System.Globalization.CultureInfo.InvariantCulture, customFact) OrElse
+           Double.TryParse(TxtGrCustomRatio.Text, customFact) Then
+            TxtGrCalculatedRpm.Text = Math.Floor(sp1 * customFact).ToString("0")
+        Else
+            TxtGrCalculatedRpm.Text = "0"
+        End If
+
+        ' 2. Target Engine RPM -> Calculate Ratio: Int(TargetRPM * 100 / Speed1) / 100
+        If sp1 > 1 Then
+            Dim targetRpm As Double = 4000.0
+            If RadGr500.IsChecked = True Then targetRpm = 500.0
+            If RadGr1000.IsChecked = True Then targetRpm = 1000.0
+            If RadGr2000.IsChecked = True Then targetRpm = 2000.0
+            If RadGr4000.IsChecked = True Then targetRpm = 4000.0
+            If RadGr6000.IsChecked = True Then targetRpm = 6000.0
+            If RadGr8000.IsChecked = True Then targetRpm = 8000.0
+
+            Dim rat As Double = Math.Floor((targetRpm * 100.0) / sp1) / 100.0
+            TxtGrTargetRatio.Text = rat.ToString("0.00")
+        Else
+            TxtGrTargetRatio.Text = "0.00"
+        End If
+
+        ' 3. Current RPM2 -> live clamp RPM & ratio: Int(speedC2 * 100 / speed1) / 100
+        If spC2 <> 0 Then
+            TxtGrRpm2Val.Text = Math.Floor(spC2).ToString("0")
+            If sp1 <> 0 Then
+                Dim f2 As Double = Math.Floor((spC2 * 100.0) / sp1) / 100.0
+                TxtGrRpm2Ratio.Text = f2.ToString("0.00")
+            Else
+                TxtGrRpm2Ratio.Text = "0.00"
+            End If
+        Else
+            TxtGrRpm2Val.Text = "0"
+            TxtGrRpm2Ratio.Text = "0.00"
+        End If
+    End Sub
+
+    Private Sub BtnGrSet_Click(ByVal sender As Object, ByVal e As RoutedEventArgs)
+        Dim sp1 As Double = DefineGlobals.Speed1
+        If sp1 < 1 Then sp1 = 1
+
+        Dim selectedGr As Double = 1.0
+
+        If RadGr500.IsChecked = True Then selectedGr = 500.0 / sp1
+        If RadGr1000.IsChecked = True Then selectedGr = 1000.0 / sp1
+        If RadGr2000.IsChecked = True Then selectedGr = 2000.0 / sp1
+        If RadGr4000.IsChecked = True Then selectedGr = 4000.0 / sp1
+        If RadGr6000.IsChecked = True Then selectedGr = 6000.0 / sp1
+        If RadGr8000.IsChecked = True Then selectedGr = 8000.0 / sp1
+
+        If RadGrCustom.IsChecked = True Then
+            Dim customVal As Double = 0
+            If Double.TryParse(TxtGrCustomRatio.Text, System.Globalization.NumberStyles.Any, System.Globalization.CultureInfo.InvariantCulture, customVal) OrElse
+               Double.TryParse(TxtGrCustomRatio.Text, customVal) Then
+                selectedGr = customVal
+            End If
+        End If
+
+        If RadGrRpm2.IsChecked = True Then
+            Dim rpm2Val As Double = 0
+            If Double.TryParse(TxtGrRpm2Ratio.Text, System.Globalization.NumberStyles.Any, System.Globalization.CultureInfo.InvariantCulture, rpm2Val) OrElse
+               Double.TryParse(TxtGrRpm2Ratio.Text, rpm2Val) Then
+                selectedGr = rpm2Val
+            End If
+        End If
+
+        ' Legacy formula: GR = Int(grs * 100) / 100
+        Dim finalGr As Double = Math.Floor(selectedGr * 100.0) / 100.0
+
+        If UniDyn.Instance IsNot Nothing Then
+            UniDyn.Instance.ApplyGearRatio(finalGr)
+        Else
+            DefineGlobals.gr = finalGr
+        End If
+
+        If TxtCalGearRatio IsNot Nothing Then
+            TxtCalGearRatio.Text = finalGr.ToString("0.00")
+        End If
+
+        BtnRatio.Content = "RATIO: " & finalGr.ToString("0.00")
+        CloseGearRatioModal()
+    End Sub
+
     ' Fan Toggle Button
     Private Sub BtnFan_Click(ByVal sender As Object, ByVal e As RoutedEventArgs)
         If BtnFan.Content.ToString().Contains("ON") Then
@@ -771,18 +1210,26 @@ Partial Public Class DynoDashboard
     ''' Menerima data sebenar dari kabel USB/Serial mesin Dyno (daripada Sub main di UniDyn.vb)
     ''' </summary>
     Public Sub UpdateFromRealDyno(ByVal rpm As Double, ByVal speedKmh As Double, ByVal hp As Double, ByVal torq As Double, ByVal loadPct As Double, Optional ByVal tps As Double = 0, Optional ByVal temp As Double = 0, Optional ByVal afr1 As Double = 0, Optional ByVal afr2 As Double = 0)
-        ' 1. Needle RPM & Digital Readout
-        Dim rpmFrac As Double = Math.Min(Math.Max(rpm / 15000.0, 0.0), 1.0)
-        Dim rpmAngle As Double = -135.0 + (rpmFrac * 270.0)
-        RpmNeedleTransform.Angle = rpmAngle
-        TxtDigitalRpm.Text = Math.Round(rpm).ToString()
+        ' 1. Needle Dial 1 (Left)
+        Dim val1 As Double = GetLiveChannelValue(Dial1Channel, rpm, speedKmh, hp, torq, loadPct)
+        Dim min1 As Double = GetChannelMin(Dial1Channel, 0.0)
+        Dim max1 As Double = GetChannelMax(Dial1Channel, 15000.0)
+        Dim range1 As Double = Math.Max(1.0, max1 - min1)
+        Dim frac1 As Double = Math.Min(Math.Max((val1 - min1) / range1, 0.0), 1.0)
+        Dim angle1 As Double = -135.0 + (frac1 * 270.0)
+        RpmNeedleTransform.Angle = angle1
+        TxtDigitalRpm.Text = FormatChannelValue(val1, Dial1Channel)
         TxtTopRpmDyno.Text = Math.Round(rpm).ToString()
 
-        ' 2. Needle Speedometer & Digital Readout
-        Dim speedFrac As Double = Math.Min(Math.Max(speedKmh / 240.0, 0.0), 1.0)
-        Dim speedAngle As Double = -135.0 + (speedFrac * 270.0)
-        SpeedNeedleTransform.Angle = speedAngle
-        TxtDigitalSpeed.Text = Math.Round(speedKmh).ToString()
+        ' 2. Needle Dial 2 (Right)
+        Dim val2 As Double = GetLiveChannelValue(Dial2Channel, rpm, speedKmh, hp, torq, loadPct)
+        Dim min2 As Double = GetChannelMin(Dial2Channel, 0.0)
+        Dim max2 As Double = GetChannelMax(Dial2Channel, 240.0)
+        Dim range2 As Double = Math.Max(1.0, max2 - min2)
+        Dim frac2 As Double = Math.Min(Math.Max((val2 - min2) / range2, 0.0), 1.0)
+        Dim angle2 As Double = -135.0 + (frac2 * 270.0)
+        SpeedNeedleTransform.Angle = angle2
+        TxtDigitalSpeed.Text = FormatChannelValue(val2, Dial2Channel)
 
         ' 3. Telemetry HP, Torque, Load
         TxtTopHp.Text = Math.Round(hp, 1).ToString("F1")
@@ -824,7 +1271,162 @@ Partial Public Class DynoDashboard
                 TxtAfr2.Foreground = New SolidColorBrush(Color.FromRgb(0, 240, 255))
             End If
         End If
+
+        ' Update Gear Ratio modal telemetry if open
+        If ModalGearRatioOverlay IsNot Nothing AndAlso ModalGearRatioOverlay.Visibility = Visibility.Visible Then
+            UpdateGearRatioTelemetry()
+        End If
     End Sub
+
+    Private Function GetLiveChannelValue(ByVal ch As Integer, ByVal defRpm As Double, ByVal defSpeed As Double, ByVal defHp As Double, ByVal defTorq As Double, ByVal defLoad As Double) As Double
+        If ch >= 1 AndAlso ch <= 50 Then
+            Dim rawVal As Double = a(ch)
+            If rawVal <> 0.0 Then Return rawVal
+        End If
+
+        Select Case ch
+            Case 1, 2, 3
+                Return defRpm
+            Case 4, 5, 6
+                Return defTorq
+            Case 7, 8
+                Return defHp
+            Case 9
+                Return defLoad
+            Case 14, 15
+                Return defSpeed
+            Case Else
+                Return defRpm
+        End Select
+    End Function
+
+    Private Function GetChannelMin(ByVal ch As Integer, ByVal defaultMin As Double) As Double
+        If UniDyn.Instance IsNot Nothing AndAlso ch >= 1 AndAlso ch <= 50 Then
+            Return UniDyn.Instance.amin(ch)
+        End If
+        Return defaultMin
+    End Function
+
+    Private Function GetChannelMax(ByVal ch As Integer, ByVal defaultMax As Double) As Double
+        If UniDyn.Instance IsNot Nothing AndAlso ch >= 1 AndAlso ch <= 50 Then
+            Dim m As Double = UniDyn.Instance.amax(ch)
+            If m > UniDyn.Instance.amin(ch) Then Return m
+        End If
+        Return defaultMax
+    End Function
+
+    Private Function FormatChannelValue(ByVal val As Double, ByVal ch As Integer) As String
+        Dim dec As String = "N0"
+        If UniDyn.Instance IsNot Nothing AndAlso ch >= 1 AndAlso ch <= 50 Then
+            dec = UniDyn.Instance.adec(ch)
+        End If
+
+        If dec.StartsWith("N1", StringComparison.OrdinalIgnoreCase) OrElse dec.StartsWith("F1", StringComparison.OrdinalIgnoreCase) Then
+            Return val.ToString("F1")
+        ElseIf dec.StartsWith("N2", StringComparison.OrdinalIgnoreCase) OrElse dec.StartsWith("F2", StringComparison.OrdinalIgnoreCase) Then
+            Return val.ToString("F2")
+        Else
+            Return Math.Round(val).ToString()
+        End If
+    End Function
+
+    Private Sub Dial1_Click(ByVal sender As Object, ByVal e As MouseButtonEventArgs)
+        If MenuDial1 IsNot Nothing Then
+            PopulateDialMenu(MenuDial1, True)
+            MenuDial1.IsOpen = True
+        End If
+    End Sub
+
+    Private Sub Dial2_Click(ByVal sender As Object, ByVal e As MouseButtonEventArgs)
+        If MenuDial2 IsNot Nothing Then
+            PopulateDialMenu(MenuDial2, False)
+            MenuDial2.IsOpen = True
+        End If
+    End Sub
+
+    Private Sub PopulateDialMenu(ByVal menu As ContextMenu, ByVal isLeftDial As Boolean)
+        menu.Items.Clear()
+
+        Dim header As New MenuItem() With {
+            .Header = If(isLeftDial, "--- SELECT LEFT GAUGE CHANNEL ---", "--- SELECT RIGHT GAUGE CHANNEL ---"),
+            .IsEnabled = False,
+            .FontWeight = FontWeights.Bold,
+            .Foreground = New SolidColorBrush(Color.FromRgb(0, 240, 255))
+        }
+        menu.Items.Add(header)
+        menu.Items.Add(New Separator() With {.Background = New SolidColorBrush(Color.FromRgb(36, 52, 61))})
+
+        Dim activeCh As Integer = If(isLeftDial, Dial1Channel, Dial2Channel)
+        Dim channelCount As Integer = 15
+        If UniDyn.Instance IsNot Nothing AndAlso UniDyn.Instance.Cals.ComboBox1.Items.Count > 0 Then
+            channelCount = Math.Min(UniDyn.Instance.Cals.ComboBox1.Items.Count, 27)
+        End If
+
+        For i As Integer = 1 To channelCount
+            Dim chIdx As Integer = i
+            Dim chName As String = GetDefaultChannelName(chIdx)
+            Dim chUnit As String = ""
+
+            If UniDyn.Instance IsNot Nothing Then
+                If Not String.IsNullOrWhiteSpace(UniDyn.Instance.alab(chIdx)) Then chName = UniDyn.Instance.alab(chIdx)
+                chUnit = UniDyn.Instance.auni(chIdx)
+            End If
+
+            Dim displayTitle As String = String.Format("CH{0}: {1}{2}", chIdx, chName, If(String.IsNullOrWhiteSpace(chUnit), "", " (" & chUnit & ")"))
+            Dim item As New MenuItem() With {
+                .Header = If(chIdx = activeCh, "✓  " & displayTitle, "    " & displayTitle),
+                .FontWeight = If(chIdx = activeCh, FontWeights.Bold, FontWeights.Normal),
+                .Foreground = If(chIdx = activeCh, New SolidColorBrush(Color.FromRgb(0, 240, 255)), New SolidColorBrush(Colors.White)),
+                .Background = New SolidColorBrush(Color.FromRgb(10, 21, 28))
+            }
+
+            AddHandler item.Click, Sub()
+                If isLeftDial Then
+                    Dial1Channel = chIdx
+                    If UniDyn.Instance IsNot Nothing Then UniDyn.Instance.Gch(1) = Dial1Channel
+                    BuildRpmDial()
+                Else
+                    Dial2Channel = chIdx
+                    If UniDyn.Instance IsNot Nothing Then UniDyn.Instance.Gch(2) = Dial2Channel
+                    BuildSpeedDial()
+                End If
+                UpdateTelemetry(0)
+            End Sub
+
+            menu.Items.Add(item)
+        Next
+
+        menu.Items.Add(New Separator() With {.Background = New SolidColorBrush(Color.FromRgb(36, 52, 61))})
+        Dim calItem As New MenuItem() With {
+            .Header = "⚙  Open Full Calibrations...",
+            .Foreground = New SolidColorBrush(Color.FromRgb(255, 230, 0))
+        }
+        AddHandler calItem.Click, Sub()
+            ShowCalibrationModal()
+        End Sub
+        menu.Items.Add(calItem)
+    End Sub
+
+    Private Function GetDefaultChannelName(ByVal ch As Integer) As String
+        Select Case ch
+            Case 1 : Return "RPM1 - Dyno"
+            Case 2 : Return "RPM2 - Engine"
+            Case 3 : Return "Eng Calc RPM"
+            Case 4 : Return "Raw Dyno Torque"
+            Case 5 : Return "Total Dyno Torque"
+            Case 6 : Return "Engine Torque"
+            Case 7 : Return "Power (kW)"
+            Case 8 : Return "Power (hp)"
+            Case 9 : Return "Load (%)"
+            Case 10 : Return "AFR 1"
+            Case 11 : Return "AFR 2"
+            Case 12 : Return "Analog 3"
+            Case 13 : Return "Temp"
+            Case 14 : Return "Distance"
+            Case 15 : Return "Linear Speed"
+            Case Else : Return "Channel " & ch.ToString()
+        End Select
+    End Function
 
     ''' <summary>
     ''' Butang RUN FILE / RUN PULL: Memilih fail run CSV dan memainkan simulasi tarikan Dyno secara langsung (Playback Replay)
@@ -838,7 +1440,7 @@ Partial Public Class DynoDashboard
         Dim targetPath As String = TxtFilePath.Text
         Dim ofd As New Microsoft.Win32.OpenFileDialog()
         ofd.Filter = "Dyno Run CSV (*.csv)|*.csv|All Files (*.*)|*.*"
-        ofd.Title = "Pilih Fail Ujian Dyno (CSV)"
+        ofd.Title = "Select Dyno Test Run File (CSV)"
 
         If IO.File.Exists(targetPath) Then
             ofd.InitialDirectory = IO.Path.GetDirectoryName(targetPath)
@@ -854,12 +1456,12 @@ Partial Public Class DynoDashboard
     End Sub
 
     ''' <summary>
-    ''' Memulakan proses pembacaan baris demi baris CSV dengan selang masa 50ms (20Hz)
+    ''' Starts playback of CSV run line by line at 20Hz (50ms interval)
     ''' </summary>
     Public Sub StartPlayback(ByVal filePath As String)
         Try
             If Not IO.File.Exists(filePath) Then
-                MessageBox.Show("Fail CSV tidak dijumpai: " & filePath, "Ralat", MessageBoxButton.OK, MessageBoxImage.Warning)
+                MessageBox.Show("CSV file not found: " & filePath, "Error", MessageBoxButton.OK, MessageBoxImage.Warning)
                 Return
             End If
 
@@ -881,7 +1483,7 @@ Partial Public Class DynoDashboard
             Next
 
             If _csvDataLines.Count = 0 Then
-                MessageBox.Show("Tiada baris data ditemui dalam fail CSV ini.", "Makluman", MessageBoxButton.OK, MessageBoxImage.Information)
+                MessageBox.Show("No data rows found in this CSV file.", "Information", MessageBoxButton.OK, MessageBoxImage.Information)
                 Return
             End If
 
@@ -937,7 +1539,7 @@ Partial Public Class DynoDashboard
 
             _playbackTimer.Start()
         Catch ex As Exception
-            MessageBox.Show("Ralat membuka fail: " & ex.Message, "Ralat", MessageBoxButton.OK, MessageBoxImage.Error)
+            MessageBox.Show("Error opening file: " & ex.Message, "Error", MessageBoxButton.OK, MessageBoxImage.Error)
         End Try
     End Sub
 
@@ -1026,6 +1628,23 @@ Partial Public Class DynoDashboard
                 PolylineHp.Points.Add(New Windows.Point(xPos, yHpPos))
                 PolylineTorque.Points.Add(New Windows.Point(xPos, yTorqPos))
             End If
+        End If
+    End Sub
+
+    Private Sub BtnGraf_Click(ByVal sender As Object, ByVal e As RoutedEventArgs)
+        ShowGraphWindow()
+    End Sub
+
+    Public Sub ShowGraphWindow()
+        If DynoGraphWindow.Instance Is Nothing Then
+            Dim w As New DynoGraphWindow()
+            w.Show()
+        Else
+            DynoGraphWindow.Instance.UpdateHeader()
+            DynoGraphWindow.Instance.LoadCurrentPullData()
+            DynoGraphWindow.Instance.PlotAll()
+            DynoGraphWindow.Instance.Show()
+            DynoGraphWindow.Instance.Activate()
         End If
     End Sub
 

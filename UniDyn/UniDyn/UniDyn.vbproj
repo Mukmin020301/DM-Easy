@@ -14,6 +14,8 @@
     <FileAlignment>512</FileAlignment>
     <MyType>WindowsForms</MyType>
     <TargetFrameworkVersion>v4.8</TargetFrameworkVersion>
+    <ProjectTypeGuids>{60dc8134-eba5-43b8-bcc9-bb4bc16c2548};{F184B08F-C81C-45F6-A57F-5ABD9991F28F}</ProjectTypeGuids>
+    <DisableFastUpToDateCheck>true</DisableFastUpToDateCheck>
     <TargetFrameworkProfile>
     </TargetFrameworkProfile>
     <IsWebBootstrapper>false</IsWebBootstrapper>
@@ -102,6 +104,7 @@
     <Reference Include="PresentationCore" />
     <Reference Include="PresentationFramework" />
     <Reference Include="WindowsBase" />
+    <Reference Include="WindowsFormsIntegration" />
     <Reference Include="System.Xaml" />
   </ItemGroup>
   <ItemGroup>
@@ -121,8 +124,17 @@
       <Generator>MSBuild:Compile</Generator>
       <SubType>Designer</SubType>
     </Page>
+    <Compile Include="ThemeManager.vb" />
     <Compile Include="DynoDashboard.xaml.vb">
       <DependentUpon>DynoDashboard.xaml</DependentUpon>
+      <SubType>Code</SubType>
+    </Compile>
+    <Page Include="DynoGraphWindow.xaml">
+      <Generator>MSBuild:Compile</Generator>
+      <SubType>Designer</SubType>
+    </Page>
+    <Compile Include="DynoGraphWindow.xaml.vb">
+      <DependentUpon>DynoGraphWindow.xaml</DependentUpon>
       <SubType>Code</SubType>
     </Compile>
     <Compile Include="Fgraf.Designer.vb">
@@ -356,6 +368,8 @@
     <Resource Include="Resources\kzr_logo_dash.png" />
     <Resource Include="Resources\kzr logo 2024.png" />
     <Resource Include="Resources\Uni.ico" />
+    <Resource Include="Fonts\Orbitron.ttf" />
+    <Resource Include="Fonts\Michroma-Regular.ttf" />
   </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.VisualBasic.targets" />
   <!-- To modify your build process, add your task inside one of the targets below and uncomment it. 

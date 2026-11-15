@@ -41,16 +41,137 @@
             </DrawingBrush.Drawing>
         </DrawingBrush>
 
+        <!-- Standardized Modern Dynomas Typography System (Michroma + Orbitron) -->
+        <FontFamily x:Key="FontButtonLabels">pack://application:,,,/Fonts/#Michroma, ./Fonts/#Michroma, Michroma, Eurostile, Segoe UI</FontFamily>
+        <FontFamily x:Key="FontMainReading">pack://application:,,,/Fonts/#Orbitron, ./Fonts/#Orbitron, Orbitron, Consolas, Segoe UI</FontFamily>
+        <FontFamily x:Key="FontGaugeNumbers">pack://application:,,,/Fonts/#Orbitron, ./Fonts/#Orbitron, Orbitron, Consolas, Segoe UI</FontFamily>
+        <FontFamily x:Key="FontSecondaryReadings">pack://application:,,,/Fonts/#Michroma, ./Fonts/#Michroma, Michroma, Eurostile, Segoe UI</FontFamily>
+
+        <!-- Themed Dynamic Brushes for Buttons, Boxes and Chrome (Instant Dark/Light Mode Switching) -->
+        <SolidColorBrush x:Key="ThemeDynoBtnBg" Color="#040D14"/>
+        <SolidColorBrush x:Key="ThemeDynoBtnFg" Color="#FFFFFF"/>
+        <SolidColorBrush x:Key="ThemeDynoBtnBorder" Color="#00A8B8"/>
+
+        <SolidColorBrush x:Key="ThemeActiveBtnBg" Color="#003542"/>
+        <SolidColorBrush x:Key="ThemeActiveBtnFg" Color="#00F0FF"/>
+        <SolidColorBrush x:Key="ThemeActiveBtnBorder" Color="#00F0FF"/>
+
+        <SolidColorBrush x:Key="ThemeYellowBtnBg" Color="#0E0C03"/>
+        <SolidColorBrush x:Key="ThemeYellowBtnFg" Color="#FFE500"/>
+        <SolidColorBrush x:Key="ThemeYellowBtnBorder" Color="#FFE500"/>
+
+        <SolidColorBrush x:Key="ThemeRedBtnBg" Color="#120304"/>
+        <SolidColorBrush x:Key="ThemeRedBtnFg" Color="#FF4D5E"/>
+        <SolidColorBrush x:Key="ThemeRedBtnBorder" Color="#FF2233"/>
+
+        <SolidColorBrush x:Key="ThemeRedBoxBg" Color="#0A0202"/>
+        <SolidColorBrush x:Key="ThemeRedBoxBorder" Color="#FF2222"/>
+
+        <SolidColorBrush x:Key="ThemeYellowBoxBg" Color="#080802"/>
+        <SolidColorBrush x:Key="ThemeYellowBoxBorder" Color="#FFE500"/>
+
         <!-- Base Sci-Fi Button Style -->
         <Style x:Key="DynoButton" TargetType="Button">
-            <Setter Property="Background" Value="#03080A"/>
-            <Setter Property="Foreground" Value="#FFFFFF"/>
-            <Setter Property="BorderBrush" Value="#00F0FF"/>
+            <Setter Property="FontFamily" Value="{StaticResource FontButtonLabels}"/>
+            <Setter Property="Background" Value="{DynamicResource ThemeDynoBtnBg}"/>
+            <Setter Property="Foreground" Value="{DynamicResource ThemeDynoBtnFg}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource ThemeDynoBtnBorder}"/>
             <Setter Property="BorderThickness" Value="1.4"/>
-            <Setter Property="FontSize" Value="12.5"/>
+            <Setter Property="FontSize" Value="11"/>
             <Setter Property="FontWeight" Value="Bold"/>
             <Setter Property="FontStyle" Value="Italic"/>
-            <Setter Property="Padding" Value="8,4"/>
+            <Setter Property="Padding" Value="4,3"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="ForceCursor" Value="True"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="border"
+                                Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                CornerRadius="5"
+                                SnapsToDevicePixels="True"
+                                Cursor="Hand"
+                                ForceCursor="True">
+                            <ContentPresenter HorizontalAlignment="Center"
+                                              VerticalAlignment="Center"
+                                              Margin="{TemplateBinding Padding}"
+                                              RecognizesAccessKey="True"
+                                              Cursor="Hand"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="border" Property="Background" Value="#0E2E3D"/>
+                                <Setter TargetName="border" Property="BorderBrush" Value="#00F0FF"/>
+                                <Setter Property="Foreground" Value="#00F0FF"/>
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="border" Property="Background" Value="#005266"/>
+                                <Setter TargetName="border" Property="BorderBrush" Value="#55FFFF"/>
+                                <Setter Property="Foreground" Value="#FFFFFF"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- Active Cyan Filled Button Style -->
+        <Style x:Key="ActiveCyanButton" TargetType="Button">
+            <Setter Property="FontFamily" Value="{StaticResource FontButtonLabels}"/>
+            <Setter Property="Background" Value="{DynamicResource ThemeActiveBtnBg}"/>
+            <Setter Property="Foreground" Value="{DynamicResource ThemeActiveBtnFg}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource ThemeActiveBtnBorder}"/>
+            <Setter Property="BorderThickness" Value="1.6"/>
+            <Setter Property="FontSize" Value="11"/>
+            <Setter Property="FontWeight" Value="Bold"/>
+            <Setter Property="FontStyle" Value="Italic"/>
+            <Setter Property="Padding" Value="4,3"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="ForceCursor" Value="True"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="border"
+                                Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                CornerRadius="5"
+                                SnapsToDevicePixels="True">
+                            <ContentPresenter HorizontalAlignment="Center"
+                                              VerticalAlignment="Center"
+                                              Margin="{TemplateBinding Padding}"
+                                              RecognizesAccessKey="True"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="border" Property="Background" Value="#005A6E"/>
+                                <Setter TargetName="border" Property="BorderBrush" Value="#55FFFF"/>
+                                <Setter Property="Foreground" Value="#FFFFFF"/>
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="border" Property="Background" Value="#00222B"/>
+                                <Setter TargetName="border" Property="BorderBrush" Value="#00F0FF"/>
+                                <Setter Property="Foreground" Value="#00F0FF"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- Yellow Border Button Style -->
+        <Style x:Key="YellowBorderButton" TargetType="Button">
+            <Setter Property="FontFamily" Value="{StaticResource FontButtonLabels}"/>
+            <Setter Property="Background" Value="{DynamicResource ThemeYellowBtnBg}"/>
+            <Setter Property="Foreground" Value="{DynamicResource ThemeYellowBtnFg}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource ThemeYellowBtnBorder}"/>
+            <Setter Property="BorderThickness" Value="1.4"/>
+            <Setter Property="FontSize" Value="11"/>
+            <Setter Property="FontWeight" Value="Bold"/>
+            <Setter Property="FontStyle" Value="Italic"/>
+            <Setter Property="Padding" Value="4,3"/>
             <Setter Property="Cursor" Value="Hand"/>
             <Setter Property="Template">
                 <Setter.Value>
@@ -63,17 +184,18 @@
                                 SnapsToDevicePixels="True">
                             <ContentPresenter HorizontalAlignment="Center"
                                               VerticalAlignment="Center"
-                                              Margin="{TemplateBinding Padding}"/>
+                                              Margin="{TemplateBinding Padding}"
+                                              RecognizesAccessKey="True"/>
                         </Border>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="border" Property="Background" Value="#0D262C"/>
-                                <Setter TargetName="border" Property="BorderBrush" Value="#66F7FF"/>
-                                <Setter TargetName="border" Property="Effect" Value="{StaticResource CyanSoftGlow}"/>
+                                <Setter TargetName="border" Property="Background" Value="#292305"/>
+                                <Setter TargetName="border" Property="BorderBrush" Value="#FFEE33"/>
+                                <Setter Property="Foreground" Value="#FFFFFF"/>
                             </Trigger>
                             <Trigger Property="IsPressed" Value="True">
-                                <Setter TargetName="border" Property="Background" Value="#00F0FF"/>
-                                <Setter Property="Foreground" Value="#000000"/>
+                                <Setter TargetName="border" Property="Background" Value="#473C08"/>
+                                <Setter Property="Foreground" Value="#FFE500"/>
                             </Trigger>
                         </ControlTemplate.Triggers>
                     </ControlTemplate>
@@ -81,57 +203,332 @@
             </Setter>
         </Style>
 
-        <!-- Active Cyan Filled Button Style -->
-        <Style x:Key="ActiveCyanButton" TargetType="Button" BasedOn="{StaticResource DynoButton}">
-            <Setter Property="Background" Value="#00F0FF"/>
-            <Setter Property="Foreground" Value="#000000"/>
-            <Setter Property="BorderBrush" Value="#00F0FF"/>
-            <Setter Property="FontWeight" Value="Black"/>
-            <Setter Property="Effect" Value="{StaticResource CyanSoftGlow}"/>
-        </Style>
-
-        <!-- Yellow Border Button Style -->
-        <Style x:Key="YellowBorderButton" TargetType="Button" BasedOn="{StaticResource DynoButton}">
-            <Setter Property="BorderBrush" Value="#FFE500"/>
-            <Setter Property="Background" Value="#0A0902"/>
-        </Style>
-
         <!-- Red Border Button Style -->
-        <Style x:Key="RedBorderButton" TargetType="Button" BasedOn="{StaticResource DynoButton}">
-            <Setter Property="BorderBrush" Value="#FF2222"/>
-            <Setter Property="Background" Value="#0C0303"/>
+        <Style x:Key="RedBorderButton" TargetType="Button">
+            <Setter Property="FontFamily" Value="{StaticResource FontButtonLabels}"/>
+            <Setter Property="Background" Value="{DynamicResource ThemeRedBtnBg}"/>
+            <Setter Property="Foreground" Value="{DynamicResource ThemeRedBtnFg}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource ThemeRedBtnBorder}"/>
+            <Setter Property="BorderThickness" Value="1.4"/>
+            <Setter Property="FontSize" Value="11"/>
+            <Setter Property="FontWeight" Value="Bold"/>
+            <Setter Property="FontStyle" Value="Italic"/>
+            <Setter Property="Padding" Value="4,3"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="border"
+                                Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                CornerRadius="5"
+                                SnapsToDevicePixels="True">
+                            <ContentPresenter HorizontalAlignment="Center"
+                                              VerticalAlignment="Center"
+                                              Margin="{TemplateBinding Padding}"
+                                              RecognizesAccessKey="True"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="border" Property="Background" Value="#2E0A0D"/>
+                                <Setter TargetName="border" Property="BorderBrush" Value="#FF4D5E"/>
+                                <Setter Property="Foreground" Value="#FFFFFF"/>
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="border" Property="Background" Value="#4A0F14"/>
+                                <Setter Property="Foreground" Value="#FF6677"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- Sub Compact Button Style -->
+        <Style x:Key="SubCompactButton" TargetType="Button" BasedOn="{StaticResource DynoButton}">
+            <Setter Property="FontSize" Value="10"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="FontStyle" Value="Normal"/>
+            <Setter Property="Padding" Value="4,1"/>
+            <Setter Property="BorderThickness" Value="1.2"/>
+        </Style>
+
+        <!-- Sub Compact Active Button Style -->
+        <Style x:Key="SubCompactActiveButton" TargetType="Button" BasedOn="{StaticResource ActiveCyanButton}">
+            <Setter Property="FontSize" Value="10"/>
+            <Setter Property="FontWeight" Value="Bold"/>
+            <Setter Property="FontStyle" Value="Normal"/>
+            <Setter Property="Padding" Value="4,1"/>
+            <Setter Property="BorderThickness" Value="1.2"/>
         </Style>
 
         <!-- Red Telemetry Border -->
         <Style x:Key="RedTelemetryBox" TargetType="Border">
-            <Setter Property="BorderBrush" Value="#FF2222"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource ThemeRedBoxBorder}"/>
             <Setter Property="BorderThickness" Value="1.4"/>
             <Setter Property="CornerRadius" Value="5"/>
-            <Setter Property="Background" Value="#0A0202"/>
+            <Setter Property="Background" Value="{DynamicResource ThemeRedBoxBg}"/>
             <Setter Property="Padding" Value="6,2"/>
             <Setter Property="Margin" Value="2"/>
         </Style>
 
         <!-- Yellow Telemetry Border -->
         <Style x:Key="YellowTelemetryBox" TargetType="Border">
-            <Setter Property="BorderBrush" Value="#FFE500"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource ThemeYellowBoxBorder}"/>
             <Setter Property="BorderThickness" Value="1.4"/>
             <Setter Property="CornerRadius" Value="5"/>
-            <Setter Property="Background" Value="#080802"/>
+            <Setter Property="Background" Value="{DynamicResource ThemeYellowBoxBg}"/>
             <Setter Property="Padding" Value="4,2"/>
             <Setter Property="Margin" Value="2"/>
         </Style>
         <!-- Calibration Input Box Style -->
         <Style x:Key="CalInputBox" TargetType="TextBox">
-            <Setter Property="Background" Value="#091217"/>
+            <Setter Property="Background" Value="#071017"/>
             <Setter Property="Foreground" Value="#FFFFFF"/>
-            <Setter Property="BorderBrush" Value="#00F0FF"/>
+            <Setter Property="BorderBrush" Value="#1C3D4F"/>
             <Setter Property="BorderThickness" Value="1.2"/>
-            <Setter Property="FontSize" Value="13"/>
+            <Setter Property="CaretBrush" Value="#00F0FF"/>
+            <Setter Property="SelectionBrush" Value="#00F0FF"/>
+            <Setter Property="FontSize" Value="12.5"/>
             <Setter Property="FontWeight" Value="SemiBold"/>
-            <Setter Property="Padding" Value="6,1"/>
+            <Setter Property="Padding" Value="6,2"/>
             <Setter Property="VerticalContentAlignment" Value="Center"/>
             <Setter Property="Margin" Value="0"/>
+            <Style.Triggers>
+                <Trigger Property="IsMouseOver" Value="True">
+                    <Setter Property="BorderBrush" Value="#00D4E6"/>
+                </Trigger>
+                <Trigger Property="IsFocused" Value="True">
+                    <Setter Property="BorderBrush" Value="#00F0FF"/>
+                    <Setter Property="Background" Value="#0C1B26"/>
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+
+        <!-- Modern Cyberpunk ScrollBar Thumb Style -->
+        <Style x:Key="CyberpunkScrollThumb" TargetType="{x:Type Thumb}">
+            <Setter Property="OverridesDefaultStyle" Value="True"/>
+            <Setter Property="IsTabStop" Value="False"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="{x:Type Thumb}">
+                        <Border x:Name="ThumbBorder"
+                                Background="#00A8B8"
+                                CornerRadius="4"
+                                Margin="1.5,0"
+                                SnapsToDevicePixels="True"/>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="ThumbBorder" Property="Background" Value="#00F0FF"/>
+                            </Trigger>
+                            <Trigger Property="IsDragging" Value="True">
+                                <Setter TargetName="ThumbBorder" Property="Background" Value="#FFFFFF"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- Cyberpunk ScrollBar Vertical Template -->
+        <ControlTemplate x:Key="VerticalScrollBarTemplate" TargetType="{x:Type ScrollBar}">
+            <Grid Background="#060E13" SnapsToDevicePixels="True">
+                <Border BorderBrush="#142C38" BorderThickness="1,0,0,0" SnapsToDevicePixels="True"/>
+                <Track x:Name="PART_Track" IsDirectionReversed="True">
+                    <Track.DecreaseRepeatButton>
+                        <RepeatButton Command="{x:Static ScrollBar.PageUpCommand}" Focusable="False" Opacity="0"/>
+                    </Track.DecreaseRepeatButton>
+                    <Track.Thumb>
+                        <Thumb Style="{StaticResource CyberpunkScrollThumb}"/>
+                    </Track.Thumb>
+                    <Track.IncreaseRepeatButton>
+                        <RepeatButton Command="{x:Static ScrollBar.PageDownCommand}" Focusable="False" Opacity="0"/>
+                    </Track.IncreaseRepeatButton>
+                </Track>
+            </Grid>
+        </ControlTemplate>
+
+        <!-- Cyberpunk ScrollBar Horizontal Template -->
+        <ControlTemplate x:Key="HorizontalScrollBarTemplate" TargetType="{x:Type ScrollBar}">
+            <Grid Background="#060E13" SnapsToDevicePixels="True">
+                <Border BorderBrush="#142C38" BorderThickness="0,1,0,0" SnapsToDevicePixels="True"/>
+                <Track x:Name="PART_Track" IsDirectionReversed="False">
+                    <Track.DecreaseRepeatButton>
+                        <RepeatButton Command="{x:Static ScrollBar.PageLeftCommand}" Focusable="False" Opacity="0"/>
+                    </Track.DecreaseRepeatButton>
+                    <Track.Thumb>
+                        <Thumb Style="{StaticResource CyberpunkScrollThumb}"/>
+                    </Track.Thumb>
+                    <Track.IncreaseRepeatButton>
+                        <RepeatButton Command="{x:Static ScrollBar.PageRightCommand}" Focusable="False" Opacity="0"/>
+                    </Track.IncreaseRepeatButton>
+                </Track>
+            </Grid>
+        </ControlTemplate>
+
+        <!-- Cyberpunk ScrollBar Style -->
+        <Style x:Key="CyberpunkScrollBar" TargetType="{x:Type ScrollBar}">
+            <Setter Property="OverridesDefaultStyle" Value="True"/>
+            <Setter Property="SnapsToDevicePixels" Value="True"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template" Value="{StaticResource VerticalScrollBarTemplate}"/>
+            <Style.Triggers>
+                <Trigger Property="Orientation" Value="Vertical">
+                    <Setter Property="Width" Value="10"/>
+                    <Setter Property="MinWidth" Value="10"/>
+                    <Setter Property="Height" Value="Auto"/>
+                    <Setter Property="Template" Value="{StaticResource VerticalScrollBarTemplate}"/>
+                </Trigger>
+                <Trigger Property="Orientation" Value="Horizontal">
+                    <Setter Property="Height" Value="10"/>
+                    <Setter Property="MinHeight" Value="10"/>
+                    <Setter Property="Width" Value="Auto"/>
+                    <Setter Property="Template" Value="{StaticResource HorizontalScrollBarTemplate}"/>
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+
+        <!-- Default ScrollBar Style for the whole Window -->
+        <Style TargetType="{x:Type ScrollBar}" BasedOn="{StaticResource CyberpunkScrollBar}"/>
+
+        <!-- Cyberpunk Dark ComboBox Style (Native WPF Scrolling & Interaction Stability) -->
+        <Style x:Key="CyberpunkComboBox" TargetType="ComboBox">
+            <Setter Property="SnapsToDevicePixels" Value="True"/>
+            <Setter Property="OverridesDefaultStyle" Value="True"/>
+            <Setter Property="ScrollViewer.HorizontalScrollBarVisibility" Value="Disabled"/>
+            <Setter Property="ScrollViewer.VerticalScrollBarVisibility" Value="Auto"/>
+            <Setter Property="ScrollViewer.CanContentScroll" Value="True"/>
+            <Setter Property="Height" Value="28"/>
+            <Setter Property="Foreground" Value="#FFFFFF"/>
+            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="ItemsPanel">
+                <Setter.Value>
+                    <ItemsPanelTemplate>
+                        <VirtualizingStackPanel IsItemsHost="True"
+                                                VirtualizingPanel.IsVirtualizing="False"
+                                                VirtualizingPanel.VirtualizationMode="Standard"
+                                                KeyboardNavigation.DirectionalNavigation="Contained"/>
+                    </ItemsPanelTemplate>
+                </Setter.Value>
+            </Setter>
+            <Setter Property="ItemContainerStyle">
+                <Setter.Value>
+                    <Style TargetType="ComboBoxItem">
+                        <Setter Property="SnapsToDevicePixels" Value="True"/>
+                        <Setter Property="Foreground" Value="#D0E4EC"/>
+                        <Setter Property="Background" Value="#0A151D"/>
+                        <Setter Property="FontSize" Value="12"/>
+                        <Setter Property="FontWeight" Value="SemiBold"/>
+                        <Setter Property="Height" Value="26"/>
+                        <Setter Property="Padding" Value="10,0"/>
+                        <Setter Property="BorderThickness" Value="0"/>
+                        <Setter Property="Cursor" Value="Hand"/>
+                        <Setter Property="Template">
+                            <Setter.Value>
+                                <ControlTemplate TargetType="ComboBoxItem">
+                                    <Border x:Name="ItemBorder" Background="{TemplateBinding Background}"
+                                            BorderThickness="0" Padding="{TemplateBinding Padding}" SnapsToDevicePixels="True">
+                                        <ContentPresenter VerticalAlignment="Center"/>
+                                    </Border>
+                                    <ControlTemplate.Triggers>
+                                        <Trigger Property="IsHighlighted" Value="True">
+                                            <Setter TargetName="ItemBorder" Property="Background" Value="#00F0FF"/>
+                                            <Setter Property="Foreground" Value="#000000"/>
+                                        </Trigger>
+                                        <Trigger Property="IsSelected" Value="True">
+                                            <Setter TargetName="ItemBorder" Property="Background" Value="#163847"/>
+                                            <Setter Property="Foreground" Value="#00F0FF"/>
+                                        </Trigger>
+                                        <MultiTrigger>
+                                            <MultiTrigger.Conditions>
+                                                <Condition Property="IsSelected" Value="True"/>
+                                                <Condition Property="IsHighlighted" Value="True"/>
+                                            </MultiTrigger.Conditions>
+                                            <Setter TargetName="ItemBorder" Property="Background" Value="#00F0FF"/>
+                                            <Setter Property="Foreground" Value="#000000"/>
+                                        </MultiTrigger>
+                                    </ControlTemplate.Triggers>
+                                </ControlTemplate>
+                            </Setter.Value>
+                        </Setter>
+                    </Style>
+                </Setter.Value>
+            </Setter>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ComboBox">
+                        <Grid Cursor="Hand">
+                            <!-- Main Dropdown Box & Toggle Button -->
+                            <ToggleButton x:Name="ToggleButton" Focusable="false" ClickMode="Press" Cursor="Hand"
+                                          IsChecked="{Binding IsDropDownOpen, Mode=TwoWay, RelativeSource={RelativeSource TemplatedParent}}">
+                                <ToggleButton.Template>
+                                    <ControlTemplate TargetType="ToggleButton">
+                                        <Border x:Name="ToggleBorder" Background="#091217" BorderBrush="#00F0FF" BorderThickness="1.2" CornerRadius="4">
+                                            <Grid>
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="*"/>
+                                                    <ColumnDefinition Width="24"/>
+                                                </Grid.ColumnDefinitions>
+                                                <!-- Down Arrow Indicator -->
+                                                <Path Grid.Column="1" HorizontalAlignment="Center" VerticalAlignment="Center"
+                                                      Data="M 0 0 L 4 5 L 8 0 Z" Fill="#00F0FF"/>
+                                            </Grid>
+                                        </Border>
+                                        <ControlTemplate.Triggers>
+                                            <Trigger Property="IsMouseOver" Value="True">
+                                                <Setter TargetName="ToggleBorder" Property="BorderBrush" Value="#FFFFFF"/>
+                                                <Setter TargetName="ToggleBorder" Property="Background" Value="#0E1B24"/>
+                                            </Trigger>
+                                            <Trigger Property="IsChecked" Value="True">
+                                                <Setter TargetName="ToggleBorder" Property="BorderBrush" Value="#00F0FF"/>
+                                                <Setter TargetName="ToggleBorder" Property="Background" Value="#0E1B24"/>
+                                            </Trigger>
+                                        </ControlTemplate.Triggers>
+                                    </ControlTemplate>
+                                </ToggleButton.Template>
+                            </ToggleButton>
+
+                            <!-- Selected Item Content Display -->
+                            <ContentPresenter x:Name="ContentSite" IsHitTestVisible="False"
+                                              Content="{TemplateBinding SelectionBoxItem}"
+                                              ContentTemplate="{TemplateBinding SelectionBoxItemTemplate}"
+                                              ContentTemplateSelector="{TemplateBinding ItemTemplateSelector}"
+                                              Margin="8,3,26,3" VerticalAlignment="Center" HorizontalAlignment="Left"/>
+
+                            <!-- Dropdown Popup Menu (Solid Non-Layered HWND: Zero Transparency Leaks, Native Mouse Routing) -->
+                            <Popup x:Name="PART_Popup" Placement="Bottom"
+                                   IsOpen="{TemplateBinding IsDropDownOpen}"
+                                   AllowsTransparency="False" Focusable="False"
+                                   PopupAnimation="None">
+                                <Grid x:Name="DropDown" SnapsToDevicePixels="True"
+                                      Background="#0A151D" MinWidth="215" MaxHeight="280" Cursor="Hand">
+                                    <Border x:Name="DropDownBorder" Background="#0A151D"
+                                            BorderBrush="#00F0FF" BorderThickness="1.5"
+                                            Margin="0">
+                                        <ScrollViewer x:Name="DropDownScrollViewer" Focusable="False"
+                                                      SnapsToDevicePixels="True" Cursor="Hand"
+                                                      CanContentScroll="True" Margin="0"
+                                                      VerticalScrollBarVisibility="Auto"
+                                                      HorizontalScrollBarVisibility="Disabled">
+                                            <ItemsPresenter x:Name="ItemsPresenter" SnapsToDevicePixels="True"
+                                                            KeyboardNavigation.DirectionalNavigation="Contained"/>
+                                        </ScrollViewer>
+                                    </Border>
+                                </Grid>
+                            </Popup>
+                        </Grid>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="HasItems" Value="false">
+                                <Setter TargetName="DropDownBorder" Property="MinHeight" Value="50"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
         </Style>
 
         <!-- Calibration Section Header -->
@@ -145,17 +542,65 @@
 
         <!-- Compact Calibration Label Style -->
         <Style x:Key="CalLabel" TargetType="TextBlock">
-            <Setter Property="Foreground" Value="#D6E4EB"/>
-            <Setter Property="FontSize" Value="12.5"/>
+            <Setter Property="Foreground" Value="#B0C8D6"/>
+            <Setter Property="FontSize" Value="12"/>
             <Setter Property="FontWeight" Value="SemiBold"/>
             <Setter Property="VerticalAlignment" Value="Center"/>
+        </Style>
+
+        <Style x:Key="CalSectionHeader" TargetType="TextBlock">
+            <Setter Property="Foreground" Value="#00F0FF"/>
+            <Setter Property="FontSize" Value="11"/>
+            <Setter Property="FontWeight" Value="Black"/>
+            <Setter Property="VerticalAlignment" Value="Center"/>
+        </Style>
+
+        <!-- Cyberpunk Radio Button Style -->
+        <Style x:Key="CyberpunkRadioButton" TargetType="RadioButton">
+            <Setter Property="Foreground" Value="#D0E8F2"/>
+            <Setter Property="FontSize" Value="13"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="VerticalContentAlignment" Value="Center"/>
+            <Setter Property="Margin" Value="0,3"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="RadioButton">
+                        <Grid Background="Transparent">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+                            <Grid Grid.Column="0" Width="16" Height="16" VerticalAlignment="Center">
+                                <Ellipse x:Name="OuterRing" Stroke="#00A8B8" StrokeThickness="1.5" Fill="#050C12"/>
+                                <Ellipse x:Name="InnerDot" Width="8" Height="8" Fill="#00F0FF" Visibility="Collapsed"/>
+                            </Grid>
+                            <ContentPresenter Grid.Column="1" Margin="8,0,0,0" VerticalAlignment="Center" RecognizesAccessKey="True"/>
+                        </Grid>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsChecked" Value="True">
+                                <Setter TargetName="InnerDot" Property="Visibility" Value="Visible"/>
+                                <Setter TargetName="OuterRing" Property="Stroke" Value="#00F0FF"/>
+                            </Trigger>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="OuterRing" Property="Stroke" Value="#55FFFF"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+            <Style.Triggers>
+                <Trigger Property="IsChecked" Value="True">
+                    <Setter Property="Foreground" Value="#00F0FF"/>
+                </Trigger>
+            </Style.Triggers>
         </Style>
     </Window.Resources>
 
     <!-- Responsive Viewbox: Automatically fits any screen resolution without clipping -->
     <Viewbox Stretch="Uniform">
         <!-- Outer Perimeter Chamfered Frame (Matches Mockup PNG) -->
-        <Border Width="1620" Height="910" Margin="8,6" BorderBrush="#00F0FF" BorderThickness="1.8" CornerRadius="8"
+        <Border x:Name="MainOuterFrame" Width="1620" Height="910" Margin="8,6" BorderBrush="#00F0FF" BorderThickness="1.8" CornerRadius="8"
                 Background="{StaticResource PerforatedBackground}" SnapsToDevicePixels="True">
         <Grid Margin="10,8">
             <Grid.RowDefinitions>
@@ -168,9 +613,9 @@
             <!-- ================= 0. TOP BAR ================= -->
             <Grid Grid.Row="0">
                 <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="190"/>
+                    <ColumnDefinition Width="Auto"/>
                     <ColumnDefinition Width="*"/>
-                    <ColumnDefinition Width="190"/>
+                    <ColumnDefinition Width="Auto"/>
                 </Grid.ColumnDefinitions>
 
                 <!-- Left SETTING Button -->
@@ -190,9 +635,9 @@
 
                     <!-- ENG HP Pill Box -->
                     <StackPanel Grid.Column="0" VerticalAlignment="Center">
-                        <TextBlock Text="ENG HP" Foreground="#FF2222" FontSize="11" FontWeight="Black"
+                        <TextBlock x:Name="HeaderEngHp" Text="ENG HP" Foreground="#FF2222" FontSize="11" FontWeight="Black"
                                    FontStyle="Italic" HorizontalAlignment="Center"/>
-                        <Border Style="{StaticResource RedTelemetryBox}">
+                        <Border x:Name="BorderTopHp" Style="{StaticResource RedTelemetryBox}">
                             <TextBlock x:Name="TxtTopHp" Text="0.0" Foreground="White" FontSize="17"
                                        FontWeight="Black" HorizontalAlignment="Center"/>
                         </Border>
@@ -210,17 +655,20 @@
 
                     <!-- RPM DYNO Pill Box -->
                     <StackPanel Grid.Column="4" VerticalAlignment="Center">
-                        <TextBlock Text="RPM DYNO" Foreground="#FF2222" FontSize="11" FontWeight="Black"
+                        <TextBlock x:Name="HeaderRpmDyno" Text="RPM DYNO" Foreground="#FF2222" FontSize="11" FontWeight="Black"
                                    FontStyle="Italic" HorizontalAlignment="Center"/>
-                        <Border Style="{StaticResource RedTelemetryBox}">
+                        <Border x:Name="BorderTopRpmDyno" Style="{StaticResource RedTelemetryBox}">
                             <TextBlock x:Name="TxtTopRpmDyno" Text="0" Foreground="White" FontSize="17"
                                        FontWeight="Black" HorizontalAlignment="Center"/>
                         </Border>
                     </StackPanel>
                 </Grid>
 
-                <!-- Right Action Buttons: Fullscreen & ON-LINE -->
+                <!-- Right Action Buttons: Theme Toggle, Fullscreen & ON-LINE -->
                 <StackPanel Grid.Column="2" Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
+                    <Button x:Name="BtnTheme" Content="☀ LIGHT" Style="{StaticResource DynoButton}"
+                            Height="32" Width="96" Margin="0,0,6,0" Click="BtnTheme_Click"
+                            ToolTip="Switch between Dark Mode and Classic Teal Light Mode"/>
                     <Button x:Name="BtnFullscreen" Content="⛶ FULL" Style="{StaticResource DynoButton}"
                             Height="32" Width="72" Margin="0,0,6,0" Click="BtnFullscreen_Click"
                             ToolTip="Toggle Fullscreen / Windowed mode (or press F11)"/>
@@ -242,11 +690,11 @@
                 <!-- ================= LEFT GAUGE (ENGINE RPM TACHOMETER) ================= -->
                 <Grid Grid.Column="0" Width="400" Height="400" HorizontalAlignment="Center" VerticalAlignment="Center">
                     <!-- Outer Red Accent Ring -->
-                    <Ellipse Width="398" Height="398" Stroke="#FF1717" StrokeThickness="1.5"
+                    <Ellipse x:Name="DialLeftOuterRing" Width="398" Height="398" Stroke="#FF1717" StrokeThickness="1.5"
                              HorizontalAlignment="Center" VerticalAlignment="Center"/>
 
                     <!-- Main Cyan Glowing Bezel Ring -->
-                    <Ellipse Width="390" Height="390" Stroke="#00F0FF" StrokeThickness="6.5"
+                    <Ellipse x:Name="DialLeftBezel" Width="390" Height="390" Stroke="#00F0FF" StrokeThickness="6.5"
                              Effect="{StaticResource CyanGlow}" HorizontalAlignment="Center" VerticalAlignment="Center">
                         <Ellipse.Fill>
                             <RadialGradientBrush>
@@ -258,7 +706,7 @@
                     </Ellipse>
 
                     <!-- Inner Metallic Chamfer -->
-                    <Ellipse Width="298" Height="298" Stroke="#24343D" StrokeThickness="3.5"
+                    <Ellipse x:Name="DialLeftChamfer" Width="298" Height="298" Stroke="#24343D" StrokeThickness="3.5"
                              HorizontalAlignment="Center" VerticalAlignment="Center"/>
 
                     <!-- Vector Needles & Canvas for Ticks and Numbers -->
@@ -266,7 +714,7 @@
 
                     <!-- Tachometer Needle -->
                     <Canvas Width="400" Height="400" HorizontalAlignment="Center" VerticalAlignment="Center">
-                        <Path Data="M 197,200 L 199,28 L 201,28 L 203,200 Z" Fill="#FFE600"
+                        <Path x:Name="NeedleLeftPath" Data="M 197,200 L 199,28 L 201,28 L 203,200 Z" Fill="#FFE600"
                               Effect="{StaticResource YellowGlow}">
                             <Path.RenderTransform>
                                 <RotateTransform x:Name="RpmNeedleTransform" Angle="-135" CenterX="200" CenterY="200"/>
@@ -276,7 +724,7 @@
 
                     <!-- Center Red Carbon Fiber Hub (Layered ON TOP) -->
                     <Grid Width="214" Height="214" HorizontalAlignment="Center" VerticalAlignment="Center">
-                        <Ellipse Width="214" Height="214" Stroke="#FF1717" StrokeThickness="3.8">
+                        <Ellipse x:Name="DialLeftHubBg" Width="214" Height="214" Stroke="#FF1717" StrokeThickness="3.8">
                             <Ellipse.Fill>
                                 <RadialGradientBrush>
                                     <GradientStop Color="#2C0404" Offset="0"/>
@@ -285,18 +733,22 @@
                                 </RadialGradientBrush>
                             </Ellipse.Fill>
                         </Ellipse>
-                        <Ellipse Width="200" Height="200" Stroke="#00F0FF" StrokeThickness="1" Opacity="0.45"/>
+                        <Ellipse x:Name="DialLeftHubRing" Width="200" Height="200" Stroke="#00F0FF" StrokeThickness="1" Opacity="0.45"/>
 
                         <!-- Digital Readout & Subtitle -->
-                        <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">
-                            <TextBlock Text="DYNOMAS" Foreground="#FF2222" FontSize="15" FontWeight="Black"
-                                       FontStyle="Italic" HorizontalAlignment="Center" Effect="{StaticResource RedGlow}"/>
+                        <StackPanel x:Name="StackDial1Center" VerticalAlignment="Center" HorizontalAlignment="Center"
+                                    Cursor="Hand" ForceCursor="True" MouseLeftButtonUp="Dial1_Click" ToolTip="Click to select Left Gauge channel">
+                            <TextBlock x:Name="TxtDial1DynomasHeader" Text="DYNOMAS" Foreground="#FF2222" FontSize="14" FontWeight="Black"
+                                       FontStyle="Italic" FontFamily="{StaticResource FontButtonLabels}" HorizontalAlignment="Center" Effect="{StaticResource RedGlow}"/>
                             <TextBlock x:Name="TxtDigitalRpm" Text="0" Foreground="White" FontSize="56"
-                                       FontWeight="Black" HorizontalAlignment="Center" Margin="0,2,0,2"/>
-                            <TextBlock Text="ENGINE" Foreground="White" FontSize="17" FontWeight="Black"
-                                       FontStyle="Italic" HorizontalAlignment="Center"/>
-                            <TextBlock Text="- RPM -" Foreground="#DDDDDD" FontSize="12" FontWeight="Bold"
-                                       HorizontalAlignment="Center"/>
+                                       FontWeight="Bold" FontFamily="{StaticResource FontMainReading}" HorizontalAlignment="Center" Margin="0,2,0,2"/>
+                            <TextBlock x:Name="TxtDial1Name" Text="ENGINE" Foreground="White" FontSize="16" FontWeight="Black"
+                                       FontStyle="Italic" FontFamily="{StaticResource FontButtonLabels}" HorizontalAlignment="Center"/>
+                            <TextBlock x:Name="TxtDial1Unit" Text="- RPM -" Foreground="#DDDDDD" FontSize="11" FontWeight="Bold"
+                                       FontFamily="{StaticResource FontButtonLabels}" HorizontalAlignment="Center"/>
+                            <StackPanel.ContextMenu>
+                                <ContextMenu x:Name="MenuDial1" Background="#0A151C" BorderBrush="#00F0FF" BorderThickness="1.5"/>
+                            </StackPanel.ContextMenu>
                         </StackPanel>
                     </Grid>
                 </Grid>
@@ -321,18 +773,18 @@
 
                         <!-- ENG TORQ -->
                         <StackPanel Grid.Column="0">
-                            <TextBlock Text="ENG TORQ" Foreground="#FF2222" FontSize="10.5" FontWeight="Black"
-                                       FontStyle="Italic" HorizontalAlignment="Center"/>
+                            <TextBlock Text="ENG TORQ" Foreground="#FF2222" FontSize="10" FontWeight="Black"
+                                       FontStyle="Italic" FontFamily="{StaticResource FontButtonLabels}" HorizontalAlignment="Center"/>
                             <Border Style="{StaticResource RedTelemetryBox}">
-                                <TextBlock x:Name="TxtTorq" Text="0.0" Foreground="White" FontSize="16"
-                                           FontWeight="Black" HorizontalAlignment="Center"/>
+                                <TextBlock x:Name="TxtTorq" Text="0.0" Foreground="White" FontSize="15"
+                                           FontWeight="Bold" FontFamily="{StaticResource FontSecondaryReadings}" HorizontalAlignment="Center"/>
                             </Border>
                         </StackPanel>
 
                         <!-- MAX GROUP -->
                         <StackPanel Grid.Column="1" Margin="4,0">
-                            <TextBlock Text="—— MAX ——" Foreground="#FF2222" FontSize="10.5" FontWeight="Black"
-                                       FontStyle="Italic" HorizontalAlignment="Center"/>
+                            <TextBlock Text="—— MAX ——" Foreground="#FF2222" FontSize="10" FontWeight="Black"
+                                       FontStyle="Italic" FontFamily="{StaticResource FontButtonLabels}" HorizontalAlignment="Center"/>
                             <Grid>
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition/>
@@ -340,14 +792,14 @@
                                 </Grid.ColumnDefinitions>
                                 <Border Grid.Column="0" Style="{StaticResource RedTelemetryBox}">
                                     <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
-                                        <TextBlock Text="Hp " Foreground="#FF5555" FontSize="11" FontWeight="Bold"/>
-                                        <TextBlock x:Name="TxtMaxHp" Text="0.0" Foreground="White" FontSize="15" FontWeight="Black"/>
+                                        <TextBlock Text="Hp " Foreground="#FF5555" FontSize="10" FontWeight="Bold" FontFamily="{StaticResource FontButtonLabels}"/>
+                                        <TextBlock x:Name="TxtMaxHp" Text="0.0" Foreground="White" FontSize="14" FontWeight="Bold" FontFamily="{StaticResource FontSecondaryReadings}"/>
                                     </StackPanel>
                                 </Border>
                                 <Border Grid.Column="1" Style="{StaticResource RedTelemetryBox}">
                                     <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
-                                        <TextBlock Text="Nm " Foreground="#FF5555" FontSize="11" FontWeight="Bold"/>
-                                        <TextBlock x:Name="TxtMaxNm" Text="0.0" Foreground="White" FontSize="15" FontWeight="Black"/>
+                                        <TextBlock Text="Nm " Foreground="#FF5555" FontSize="10" FontWeight="Bold" FontFamily="{StaticResource FontButtonLabels}"/>
+                                        <TextBlock x:Name="TxtMaxNm" Text="0.0" Foreground="White" FontSize="14" FontWeight="Bold" FontFamily="{StaticResource FontSecondaryReadings}"/>
                                     </StackPanel>
                                 </Border>
                             </Grid>
@@ -355,11 +807,11 @@
 
                         <!-- LOAD -->
                         <StackPanel Grid.Column="2">
-                            <TextBlock Text="LOAD" Foreground="#FF2222" FontSize="10.5" FontWeight="Black"
-                                       FontStyle="Italic" HorizontalAlignment="Center"/>
+                            <TextBlock Text="LOAD" Foreground="#FF2222" FontSize="10" FontWeight="Black"
+                                       FontStyle="Italic" FontFamily="{StaticResource FontButtonLabels}" HorizontalAlignment="Center"/>
                             <Border Style="{StaticResource RedTelemetryBox}">
-                                <TextBlock x:Name="TxtLoad" Text="0" Foreground="White" FontSize="16"
-                                           FontWeight="Black" HorizontalAlignment="Center"/>
+                                <TextBlock x:Name="TxtLoad" Text="0" Foreground="White" FontSize="15"
+                                           FontWeight="Bold" FontFamily="{StaticResource FontSecondaryReadings}" HorizontalAlignment="Center"/>
                             </Border>
                         </StackPanel>
                     </Grid>
@@ -373,7 +825,7 @@
                         </Grid.ColumnDefinitions>
 
                         <!-- AFR 1 -->
-                        <Border Grid.Column="0" BorderBrush="#00F0FF" BorderThickness="1.4" CornerRadius="6"
+                        <Border x:Name="BorderAfr1" Grid.Column="0" BorderBrush="#00F0FF" BorderThickness="1.4" CornerRadius="6"
                                 Background="#021417" Padding="6,4">
                             <Grid>
                                 <Grid.RowDefinitions>
@@ -384,8 +836,8 @@
                                     <ColumnDefinition Width="*"/>
                                     <ColumnDefinition Width="Auto"/>
                                 </Grid.ColumnDefinitions>
-                                <TextBlock Text="AFR 1" Foreground="White" FontWeight="Black" FontStyle="Italic" FontSize="12.5"/>
-                                <TextBlock x:Name="TxtAfr1" Grid.Column="1" Text="12.8" Foreground="White" FontWeight="Bold" FontSize="13.5"/>
+                                <TextBlock Text="AFR 1" Foreground="White" FontWeight="Black" FontStyle="Italic" FontFamily="{StaticResource FontButtonLabels}" FontSize="12"/>
+                                <TextBlock x:Name="TxtAfr1" Grid.Column="1" Text="12.8" Foreground="White" FontWeight="Bold" FontFamily="{StaticResource FontSecondaryReadings}" FontSize="13"/>
                                 <!-- Gradient Bar (Yellow -> Orange -> Red) -->
                                 <Border Grid.Row="1" Grid.ColumnSpan="2" Height="14" CornerRadius="4" Background="#111111" Margin="0,3,0,0">
                                     <Border HorizontalAlignment="Left" Width="145" CornerRadius="4">
@@ -402,7 +854,7 @@
                         </Border>
 
                         <!-- AFR 2 -->
-                        <Border Grid.Column="2" BorderBrush="#00F0FF" BorderThickness="1.4" CornerRadius="6"
+                        <Border x:Name="BorderAfr2" Grid.Column="2" BorderBrush="#00F0FF" BorderThickness="1.4" CornerRadius="6"
                                 Background="#021417" Padding="6,4">
                             <Grid>
                                 <Grid.RowDefinitions>
@@ -413,8 +865,8 @@
                                     <ColumnDefinition Width="*"/>
                                     <ColumnDefinition Width="Auto"/>
                                 </Grid.ColumnDefinitions>
-                                <TextBlock Text="AFR 2" Foreground="White" FontWeight="Black" FontStyle="Italic" FontSize="12.5"/>
-                                <TextBlock x:Name="TxtAfr2" Grid.Column="1" Text="12.8" Foreground="White" FontWeight="Bold" FontSize="13.5"/>
+                                <TextBlock Text="AFR 2" Foreground="White" FontWeight="Black" FontStyle="Italic" FontFamily="{StaticResource FontButtonLabels}" FontSize="12"/>
+                                <TextBlock x:Name="TxtAfr2" Grid.Column="1" Text="12.8" Foreground="White" FontWeight="Bold" FontFamily="{StaticResource FontSecondaryReadings}" FontSize="13"/>
                                 <!-- Gradient Bar (Yellow -> Orange -> Red) -->
                                 <Border Grid.Row="1" Grid.ColumnSpan="2" Height="14" CornerRadius="4" Background="#111111" Margin="0,3,0,0">
                                     <Border HorizontalAlignment="Left" Width="145" CornerRadius="4">
@@ -442,43 +894,43 @@
                         </Grid.ColumnDefinitions>
 
                         <StackPanel Grid.Column="0">
-                            <TextBlock Text="Tps %" Foreground="#FFE500" FontSize="11" FontWeight="Bold" FontStyle="Italic" HorizontalAlignment="Center"/>
+                            <TextBlock Text="Tps %" Foreground="#FFE500" FontSize="10" FontWeight="Bold" FontStyle="Italic" FontFamily="{StaticResource FontButtonLabels}" HorizontalAlignment="Center"/>
                             <Border Style="{StaticResource YellowTelemetryBox}">
-                                <TextBlock x:Name="TxtTps" Text="0" Foreground="White" FontSize="15" FontWeight="Black" HorizontalAlignment="Center"/>
+                                <TextBlock x:Name="TxtTps" Text="0" Foreground="White" FontSize="14" FontWeight="Bold" FontFamily="{StaticResource FontSecondaryReadings}" HorizontalAlignment="Center"/>
                             </Border>
                         </StackPanel>
 
                         <StackPanel Grid.Column="1">
-                            <TextBlock Text="Temp c" Foreground="#FFE500" FontSize="11" FontWeight="Bold" FontStyle="Italic" HorizontalAlignment="Center"/>
+                            <TextBlock Text="Temp c" Foreground="#FFE500" FontSize="10" FontWeight="Bold" FontStyle="Italic" FontFamily="{StaticResource FontButtonLabels}" HorizontalAlignment="Center"/>
                             <Border Style="{StaticResource YellowTelemetryBox}">
-                                <TextBlock x:Name="TxtTemp" Text="25" Foreground="White" FontSize="15" FontWeight="Black" HorizontalAlignment="Center"/>
+                                <TextBlock x:Name="TxtTemp" Text="25" Foreground="White" FontSize="14" FontWeight="Bold" FontFamily="{StaticResource FontSecondaryReadings}" HorizontalAlignment="Center"/>
                             </Border>
                         </StackPanel>
 
                         <StackPanel Grid.Column="2">
-                            <TextBlock Text="Iat c" Foreground="#FFE500" FontSize="11" FontWeight="Bold" FontStyle="Italic" HorizontalAlignment="Center"/>
+                            <TextBlock Text="Iat c" Foreground="#FFE500" FontSize="10" FontWeight="Bold" FontStyle="Italic" FontFamily="{StaticResource FontButtonLabels}" HorizontalAlignment="Center"/>
                             <Border Style="{StaticResource YellowTelemetryBox}">
-                                <TextBlock x:Name="TxtIat" Text="48" Foreground="White" FontSize="15" FontWeight="Black" HorizontalAlignment="Center"/>
+                                <TextBlock x:Name="TxtIat" Text="48" Foreground="White" FontSize="14" FontWeight="Bold" FontFamily="{StaticResource FontSecondaryReadings}" HorizontalAlignment="Center"/>
                             </Border>
                         </StackPanel>
 
                         <StackPanel Grid.Column="3">
-                            <TextBlock Text="Map kpi" Foreground="#FFE500" FontSize="11" FontWeight="Bold" FontStyle="Italic" HorizontalAlignment="Center"/>
+                            <TextBlock Text="Map kpi" Foreground="#FFE500" FontSize="10" FontWeight="Bold" FontStyle="Italic" FontFamily="{StaticResource FontButtonLabels}" HorizontalAlignment="Center"/>
                             <Border Style="{StaticResource YellowTelemetryBox}">
-                                <TextBlock x:Name="TxtMap" Text="57" Foreground="White" FontSize="15" FontWeight="Black" HorizontalAlignment="Center"/>
+                                <TextBlock x:Name="TxtMap" Text="57" Foreground="White" FontSize="14" FontWeight="Bold" FontFamily="{StaticResource FontSecondaryReadings}" HorizontalAlignment="Center"/>
                             </Border>
                         </StackPanel>
 
                         <StackPanel Grid.Column="4">
-                            <TextBlock Text="Volt V" Foreground="#FFE500" FontSize="11" FontWeight="Bold" FontStyle="Italic" HorizontalAlignment="Center"/>
+                            <TextBlock Text="Volt V" Foreground="#FFE500" FontSize="10" FontWeight="Bold" FontStyle="Italic" FontFamily="{StaticResource FontButtonLabels}" HorizontalAlignment="Center"/>
                             <Border Style="{StaticResource YellowTelemetryBox}">
-                                <TextBlock x:Name="TxtVolt" Text="13.4" Foreground="White" FontSize="15" FontWeight="Black" HorizontalAlignment="Center"/>
+                                <TextBlock x:Name="TxtVolt" Text="13.4" Foreground="White" FontSize="14" FontWeight="Bold" FontFamily="{StaticResource FontSecondaryReadings}" HorizontalAlignment="Center"/>
                             </Border>
                         </StackPanel>
                     </Grid>
 
                     <!-- Row 3: DYNO GRAPH (HP & TORQUE CURVES) -->
-                    <Border Grid.Row="3" BorderBrush="#00F0FF" BorderThickness="1.5" CornerRadius="6"
+                    <Border x:Name="BorderChart" Grid.Row="3" BorderBrush="#00F0FF" BorderThickness="1.5" CornerRadius="6"
                             Background="#001418" Margin="0,3,0,1">
                         <Grid x:Name="ChartGrid" ClipToBounds="True">
                             <Canvas x:Name="CanvasChartScale"/>
@@ -488,19 +940,19 @@
                     </Border>
 
                     <!-- Row 4: YOUR NAME HERE BANNER -->
-                    <TextBlock x:Name="TxtBannerTitle" Grid.Row="4" Text="YOUR NAME HERE" Foreground="White" FontSize="26"
-                               FontWeight="Black" FontStyle="Italic" HorizontalAlignment="Center"
+                    <TextBlock x:Name="TxtBannerTitle" Grid.Row="4" Text="YOUR NAME HERE" Foreground="White" FontSize="24"
+                               FontWeight="Black" FontStyle="Italic" FontFamily="{StaticResource FontButtonLabels}" HorizontalAlignment="Center"
                                VerticalAlignment="Center"/>
                 </Grid>
 
                 <!-- ================= RIGHT GAUGE (SPEED SPEEDOMETER) ================= -->
                 <Grid Grid.Column="2" Width="400" Height="400" HorizontalAlignment="Center" VerticalAlignment="Center">
                     <!-- Outer Red Accent Ring -->
-                    <Ellipse Width="398" Height="398" Stroke="#FF1717" StrokeThickness="1.5"
+                    <Ellipse x:Name="DialRightOuterRing" Width="398" Height="398" Stroke="#FF1717" StrokeThickness="1.5"
                              HorizontalAlignment="Center" VerticalAlignment="Center"/>
 
                     <!-- Main Cyan Glowing Bezel Ring -->
-                    <Ellipse Width="390" Height="390" Stroke="#00F0FF" StrokeThickness="6.5"
+                    <Ellipse x:Name="DialRightBezel" Width="390" Height="390" Stroke="#00F0FF" StrokeThickness="6.5"
                              Effect="{StaticResource CyanGlow}" HorizontalAlignment="Center" VerticalAlignment="Center">
                         <Ellipse.Fill>
                             <RadialGradientBrush>
@@ -512,7 +964,7 @@
                     </Ellipse>
 
                     <!-- Inner Metallic Chamfer -->
-                    <Ellipse Width="298" Height="298" Stroke="#24343D" StrokeThickness="3.5"
+                    <Ellipse x:Name="DialRightChamfer" Width="298" Height="298" Stroke="#24343D" StrokeThickness="3.5"
                              HorizontalAlignment="Center" VerticalAlignment="Center"/>
 
                     <!-- Vector Needles & Canvas for Ticks and Numbers -->
@@ -520,7 +972,7 @@
 
                     <!-- Speedometer Needle -->
                     <Canvas Width="400" Height="400" HorizontalAlignment="Center" VerticalAlignment="Center">
-                        <Path Data="M 197,200 L 199,28 L 201,28 L 203,200 Z" Fill="#FFE600"
+                        <Path x:Name="NeedleRightPath" Data="M 197,200 L 199,28 L 201,28 L 203,200 Z" Fill="#FFE600"
                               Effect="{StaticResource YellowGlow}">
                             <Path.RenderTransform>
                                 <RotateTransform x:Name="SpeedNeedleTransform" Angle="-135" CenterX="200" CenterY="200"/>
@@ -530,7 +982,7 @@
 
                     <!-- Center Red Carbon Fiber Hub (Layered ON TOP) -->
                     <Grid Width="214" Height="214" HorizontalAlignment="Center" VerticalAlignment="Center">
-                        <Ellipse Width="214" Height="214" Stroke="#FF1717" StrokeThickness="3.8">
+                        <Ellipse x:Name="DialRightHubBg" Width="214" Height="214" Stroke="#FF1717" StrokeThickness="3.8">
                             <Ellipse.Fill>
                                 <RadialGradientBrush>
                                     <GradientStop Color="#2C0404" Offset="0"/>
@@ -539,18 +991,22 @@
                                 </RadialGradientBrush>
                             </Ellipse.Fill>
                         </Ellipse>
-                        <Ellipse Width="200" Height="200" Stroke="#00F0FF" StrokeThickness="1" Opacity="0.45"/>
+                        <Ellipse x:Name="DialRightHubRing" Width="200" Height="200" Stroke="#00F0FF" StrokeThickness="1" Opacity="0.45"/>
 
                         <!-- Digital Readout & Subtitle -->
-                        <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">
-                            <TextBlock Text="DYNOMAS" Foreground="#FF2222" FontSize="15" FontWeight="Black"
-                                       FontStyle="Italic" HorizontalAlignment="Center" Effect="{StaticResource RedGlow}"/>
+                        <StackPanel x:Name="StackDial2Center" VerticalAlignment="Center" HorizontalAlignment="Center"
+                                    Cursor="Hand" ForceCursor="True" MouseLeftButtonUp="Dial2_Click" ToolTip="Click to select Right Gauge channel">
+                            <TextBlock x:Name="TxtDial2DynomasHeader" Text="DYNOMAS" Foreground="#FF2222" FontSize="14" FontWeight="Black"
+                                       FontStyle="Italic" FontFamily="{StaticResource FontButtonLabels}" HorizontalAlignment="Center" Effect="{StaticResource RedGlow}"/>
                             <TextBlock x:Name="TxtDigitalSpeed" Text="0" Foreground="White" FontSize="56"
-                                       FontWeight="Black" HorizontalAlignment="Center" Margin="0,2,0,2"/>
-                            <TextBlock Text="SPEED" Foreground="White" FontSize="17" FontWeight="Black"
-                                       FontStyle="Italic" HorizontalAlignment="Center"/>
-                            <TextBlock Text="- KM/H -" Foreground="#DDDDDD" FontSize="12" FontWeight="Bold"
-                                       HorizontalAlignment="Center"/>
+                                       FontWeight="Bold" FontFamily="{StaticResource FontMainReading}" HorizontalAlignment="Center" Margin="0,2,0,2"/>
+                            <TextBlock x:Name="TxtDial2Name" Text="SPEED" Foreground="White" FontSize="16" FontWeight="Black"
+                                       FontStyle="Italic" FontFamily="{StaticResource FontButtonLabels}" HorizontalAlignment="Center"/>
+                            <TextBlock x:Name="TxtDial2Unit" Text="- KM/H -" Foreground="#DDDDDD" FontSize="11" FontWeight="Bold"
+                                       FontFamily="{StaticResource FontButtonLabels}" HorizontalAlignment="Center"/>
+                            <StackPanel.ContextMenu>
+                                <ContextMenu x:Name="MenuDial2" Background="#0A151C" BorderBrush="#00F0FF" BorderThickness="1.5"/>
+                            </StackPanel.ContextMenu>
                         </StackPanel>
                     </Grid>
                 </Grid>
@@ -569,8 +1025,8 @@
                 <!-- DISPLAY COLUMN -->
                 <Grid Grid.Column="0">
                     <StackPanel Margin="2,0,14,0">
-                        <TextBlock Text="DISPLAY" Foreground="White" FontSize="12" FontWeight="Black"
-                                   FontStyle="Italic" HorizontalAlignment="Center" Margin="0,0,0,6"/>
+                        <TextBlock Text="DISPLAY" Foreground="White" FontSize="11" FontWeight="Black"
+                                   FontStyle="Italic" FontFamily="{StaticResource FontButtonLabels}" HorizontalAlignment="Center" Margin="0,0,0,6"/>
                         <Button Content="INERTIA" Style="{StaticResource DynoButton}" Height="34" Margin="0,2"/>
                         <Button Content="LOADED" Style="{StaticResource ActiveCyanButton}" Height="34" Margin="0,2"/>
                     </StackPanel>
@@ -580,8 +1036,8 @@
                 <!-- AUTO COLUMN -->
                 <Grid Grid.Column="1">
                     <StackPanel Margin="14,0,14,0">
-                        <TextBlock Text="AUTO" Foreground="White" FontSize="12" FontWeight="Black"
-                                   FontStyle="Italic" HorizontalAlignment="Center" Margin="0,0,0,6"/>
+                        <TextBlock Text="AUTO" Foreground="White" FontSize="11" FontWeight="Black"
+                                   FontStyle="Italic" FontFamily="{StaticResource FontButtonLabels}" HorizontalAlignment="Center" Margin="0,0,0,6"/>
                         <Button Content="TUNE ASST" Style="{StaticResource ActiveCyanButton}" Height="34" Margin="0,2"/>
                         <Button Content="INSTAGRAF" Style="{StaticResource DynoButton}" Height="34" Margin="0,2"/>
                         <Button Content="LOAD" Style="{StaticResource DynoButton}" Height="34" Margin="0,2"/>
@@ -592,8 +1048,8 @@
                 <!-- RPM COLUMN -->
                 <Grid Grid.Column="2">
                     <StackPanel Margin="14,0,14,0">
-                        <TextBlock Text="RPM" Foreground="White" FontSize="12" FontWeight="Black"
-                                   FontStyle="Italic" HorizontalAlignment="Center" Margin="0,0,0,6"/>
+                        <TextBlock Text="RPM" Foreground="White" FontSize="11" FontWeight="Black"
+                                   FontStyle="Italic" FontFamily="{StaticResource FontButtonLabels}" HorizontalAlignment="Center" Margin="0,0,0,6"/>
                         <Button Content="RPM : GR" Style="{StaticResource ActiveCyanButton}" Height="34" Margin="0,2"/>
                         <Button Content="RPM : ENG" Style="{StaticResource DynoButton}" Height="34" Margin="0,2"/>
                         <Button Content="RPM : DYNO" Style="{StaticResource DynoButton}" Height="34" Margin="0,2"/>
@@ -609,12 +1065,12 @@
                     </Grid.RowDefinitions>
 
                     <!-- Red Header Border -->
-                    <Border Grid.Row="0" BorderBrush="#FF2222" BorderThickness="1.5" CornerRadius="5" Background="#0C0202">
-                        <TextBlock Text="SELECT LOAD MODE" Foreground="White" FontSize="13" FontWeight="Black"
-                                   FontStyle="Italic" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                    <Border x:Name="BorderLoadModeHeader" Grid.Row="0" BorderBrush="#FF2222" BorderThickness="1.5" CornerRadius="5" Background="#0C0202">
+                        <TextBlock x:Name="HeaderLoadMode" Text="SELECT LOAD MODE" Foreground="White" FontSize="11.5" FontWeight="Black"
+                                   FontStyle="Italic" FontFamily="{StaticResource FontButtonLabels}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                     </Border>
 
-                    <Border Grid.Row="1" BorderBrush="#00F0FF" BorderThickness="1.4" CornerRadius="6"
+                    <Border x:Name="BorderLoadModeCard" Grid.Row="1" BorderBrush="#00F0FF" BorderThickness="1.4" CornerRadius="6"
                             Background="#03080A" Margin="0,5,0,0" Padding="8,6">
                         <Grid>
                             <Grid.RowDefinitions>
@@ -632,17 +1088,17 @@
 
                             <!-- TARGET RPM - [ 7000 ] + -->
                             <StackPanel Grid.Row="1" Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center">
-                                <TextBlock Text="TARGET RPM" Foreground="White" FontSize="19" FontWeight="Black"
-                                           FontStyle="Italic" VerticalAlignment="Center" Margin="0,0,10,0"/>
+                                <TextBlock x:Name="TxtTargetRpmLabel" Text="TARGET RPM" Foreground="White" FontSize="16" FontWeight="Black"
+                                           FontStyle="Italic" FontFamily="{StaticResource FontButtonLabels}" VerticalAlignment="Center" Margin="0,0,10,0"/>
                                 <Button x:Name="BtnRpmMinus" Content="−" Style="{StaticResource RedBorderButton}"
-                                        Width="38" Height="38" FontSize="22" Padding="0" Click="BtnRpmMinus_Click"/>
-                                <Border BorderBrush="#FF2222" BorderThickness="1.5" CornerRadius="5"
+                                        Width="38" Height="38" FontSize="20" Padding="0" Click="BtnRpmMinus_Click"/>
+                                <Border x:Name="BorderTargetRpm" BorderBrush="#FF2222" BorderThickness="1.5" CornerRadius="5"
                                         Background="#0A0202" Padding="14,4" Margin="6,0">
-                                    <TextBlock x:Name="TxtTargetRpm" Text="7000" Foreground="White" FontSize="24"
-                                               FontWeight="Black" VerticalAlignment="Center"/>
+                                    <TextBlock x:Name="TxtTargetRpm" Text="7000" Foreground="White" FontSize="22"
+                                               FontWeight="Bold" FontFamily="{StaticResource FontSecondaryReadings}" VerticalAlignment="Center"/>
                                 </Border>
                                 <Button x:Name="BtnRpmPlus" Content="+" Style="{StaticResource RedBorderButton}"
-                                        Width="38" Height="38" FontSize="22" Padding="0" Click="BtnRpmPlus_Click"/>
+                                        Width="38" Height="38" FontSize="20" Padding="0" Click="BtnRpmPlus_Click"/>
                             </StackPanel>
                         </Grid>
                     </Border>
@@ -656,10 +1112,10 @@
                     </Grid.RowDefinitions>
 
                     <!-- Path Box -->
-                    <Border Grid.Row="0" BorderBrush="#00F0FF" BorderThickness="1.4" CornerRadius="5"
+                    <Border x:Name="BorderFilePath" Grid.Row="0" BorderBrush="#00F0FF" BorderThickness="1.4" CornerRadius="5"
                             Background="#03090B" Padding="10,3">
                         <TextBlock x:Name="TxtFilePath" Text="C:\Data\New folder (2)\Run" Foreground="White"
-                                   FontSize="13" FontWeight="Bold" FontStyle="Italic" TextTrimming="CharacterEllipsis"
+                                   FontSize="11.5" FontWeight="Bold" FontStyle="Italic" FontFamily="{StaticResource FontButtonLabels}" TextTrimming="CharacterEllipsis"
                                    VerticalAlignment="Center"/>
                     </Border>
 
@@ -678,10 +1134,10 @@
 
                         <Button x:Name="BtnRunFile" Grid.Row="0" Grid.Column="0" Content="RUN FILE"
                                 Style="{StaticResource DynoButton}" Margin="3,2" Click="BtnRunFile_Click"/>
-                        <Button Grid.Row="0" Grid.Column="1" Content="GRAF" Style="{StaticResource DynoButton}" Margin="3,2"/>
+                        <Button x:Name="BtnGraf" Grid.Row="0" Grid.Column="1" Content="GRAF" Style="{StaticResource DynoButton}" Margin="3,2" Click="BtnGraf_Click"/>
                         <Button Grid.Row="0" Grid.Column="2" Content="ECU / OBD" Style="{StaticResource DynoButton}" Margin="3,2"/>
 
-                        <Button Grid.Row="1" Grid.Column="0" Content="RATIO" Style="{StaticResource DynoButton}" Margin="3,2"/>
+                        <Button x:Name="BtnRatio" Grid.Row="1" Grid.Column="0" Content="RATIO" Style="{StaticResource DynoButton}" Margin="3,2" Click="BtnRatio_Click"/>
                         <Button x:Name="BtnTare" Grid.Row="1" Grid.Column="1" Content="TARE"
                                 Style="{StaticResource DynoButton}" Margin="3,2" Click="BtnTare_Click"/>
                         <Button Grid.Row="1" Grid.Column="2" Content="RPM-1" Style="{StaticResource DynoButton}" Margin="3,2"/>
@@ -690,13 +1146,13 @@
                         <Button x:Name="BtnFan" Grid.Row="2" Grid.Column="1" Content="FAN CONTROL"
                                 Style="{StaticResource DynoButton}" Margin="3,2" Click="BtnFan_Click"/>
                         <Button x:Name="BtnCalibrationsBottom" Grid.Row="2" Grid.Column="2" Content="CALIBRATIONS"
-                                Style="{StaticResource DynoButton}" Margin="3,2" Click="BtnSetting_Click"/>
+                                Style="{StaticResource DynoButton}" FontSize="9.5" Padding="1,2" Margin="3,2" Click="BtnSetting_Click"/>
                     </Grid>
                 </Grid>
             </Grid>
 
             <!-- ================= 3. BENCH DYNO SPEED CONTROL (ATPS) ================= -->
-            <Border Grid.Row="3" Background="#03080A" BorderBrush="#00F0FF" BorderThickness="1.2"
+            <Border x:Name="BorderAtpsControl" Grid.Row="3" Background="#03080A" BorderBrush="#00F0FF" BorderThickness="1.2"
                     CornerRadius="5" Padding="8,2" Margin="0,6,0,0">
                 <Grid>
                     <Grid.ColumnDefinitions>
@@ -717,7 +1173,7 @@
                     <Button x:Name="BtnAtpsZero" Grid.Column="1" Content="0% STOP"
                             Background="#260404" Foreground="#FF3333" BorderBrush="#FF2222"
                             BorderThickness="1.4" FontWeight="Black" FontSize="11" Margin="2"
-                            Click="BtnAtpsZero_Click" Cursor="Hand"/>
+                            Click="BtnAtpsZero_Click" Cursor="Hand" ForceCursor="True"/>
 
                     <Button x:Name="BtnAtpsMinus" Grid.Column="2" Content="-2%"
                             Style="{StaticResource DynoButton}" Margin="2" Click="BtnAtpsMinus_Click"/>
@@ -725,7 +1181,7 @@
                     <Slider x:Name="SliderAtps" Grid.Column="3" Minimum="0" Maximum="100" Value="0"
                             SmallChange="1" LargeChange="5" Height="22" VerticalAlignment="Center"
                             Margin="8,0" ValueChanged="SliderAtps_ValueChanged"
-                            PreviewMouseUp="SliderAtps_MouseUp" Cursor="Hand"/>
+                            PreviewMouseUp="SliderAtps_MouseUp" Cursor="Hand" ForceCursor="True"/>
 
                     <Button x:Name="BtnAtpsPlus" Grid.Column="4" Content="+2%"
                             Style="{StaticResource DynoButton}" Margin="2" Click="BtnAtpsPlus_Click"/>
@@ -746,245 +1202,289 @@
                     </UniformGrid>
                 </Grid>
             </Border>
-            <!-- ================= CALIBRATION MODAL OVERLAY (1:1 Mirrored Legacy Layout with Modern Dark Styling) ================= -->
-            <Grid x:Name="ModalCalOverlay" Grid.Row="0" Grid.RowSpan="4" Visibility="Collapsed"
-                  Background="#E6010305" Panel.ZIndex="1000">
-                <Border Width="980" VerticalAlignment="Center" HorizontalAlignment="Center"
-                        BorderBrush="#00F0FF" BorderThickness="2" CornerRadius="10"
-                        Background="#080E14" Effect="{StaticResource CyanGlow}" Padding="16,10">
+            <!-- ================= CALIBRATION MODAL OVERLAY (High Readability Modern Card Layout) ================= -->
+            <Grid x:Name="ModalCalOverlay" Grid.Row="0" Grid.RowSpan="4" Visibility="Collapsed" Panel.ZIndex="1000">
+                <!-- Semi-transparent Backdrop: Clicking anywhere outside dialog closes it -->
+                <Rectangle Fill="#E6010305" MouseLeftButtonDown="BtnCloseModal_Click" Cursor="Hand"/>
+                <Border Width="1260" VerticalAlignment="Center" HorizontalAlignment="Center"
+                        BorderBrush="#00F0FF" BorderThickness="1.8" CornerRadius="10"
+                        Background="#070E14" Effect="{StaticResource CyanGlow}" Padding="18,12">
                     <Grid>
                         <Grid.RowDefinitions>
                             <RowDefinition Height="Auto"/> <!-- 0: Title Bar -->
-                            <RowDefinition Height="Auto"/> <!-- 1: Title Input -->
-                            <RowDefinition Height="Auto"/> <!-- 2: Shop Name & Contact -->
-                            <RowDefinition Height="Auto"/> <!-- 3: 3-Col Dyno Specs / Inertia / Limits -->
-                            <RowDefinition Height="Auto"/> <!-- 4: SAE Weather Strip -->
-                            <RowDefinition Height="Auto"/> <!-- 5: Braking & Controller Hardware -->
-                            <RowDefinition Height="Auto"/> <!-- 6: Sensor Channel Scaling & Alarms -->
-                            <RowDefinition Height="Auto"/> <!-- 7: Footer Actions & Color Settings -->
+                            <RowDefinition Height="Auto"/> <!-- 1: Shop & Vehicle Info Card -->
+                            <RowDefinition Height="Auto"/> <!-- 2: 3-Col Dyno Specs / Inertia / Limits Card -->
+                            <RowDefinition Height="Auto"/> <!-- 3: SAE Weather Strip Card -->
+                            <RowDefinition Height="Auto"/> <!-- 4: Braking & Controller Hardware Card -->
+                            <RowDefinition Height="Auto"/> <!-- 5: Sensor Channel Scaling & Alarms Card -->
+                            <RowDefinition Height="Auto"/> <!-- 6: Footer Actions & Settings -->
                         </Grid.RowDefinitions>
 
-                        <!-- Title Bar -->
-                        <Grid Grid.Row="0" Margin="0,0,0,4">
-                            <TextBlock Text="Dynamometer and Vehicle Calibrations" Foreground="#00F0FF"
-                                       FontSize="15" FontWeight="Black" VerticalAlignment="Center"/>
+                        <!-- 0: Title Bar -->
+                        <Grid Grid.Row="0" Margin="0,0,0,8">
+                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                <Path Data="M 0 0 L 10 9 L 0 18 Z" Fill="#00F0FF" Width="10" Height="14" Margin="0,0,8,0" Stretch="Fill"/>
+                                <TextBlock Text="Dynamometer &amp; Vehicle Calibrations" Foreground="#00F0FF"
+                                           FontSize="15" FontWeight="Black" VerticalAlignment="Center"/>
+                            </StackPanel>
                             <Button x:Name="BtnCloseModal" Content="&#x2715;" Style="{StaticResource RedBorderButton}"
                                     Width="26" Height="26" FontSize="13" Padding="0" HorizontalAlignment="Right"
                                     VerticalAlignment="Center" Click="BtnCloseModal_Click" ToolTip="Close without saving"/>
                         </Grid>
 
-                        <!-- Row 1: Title -->
-                        <Grid Grid.Row="1" Margin="0,2,0,4">
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="50"/>
-                                <ColumnDefinition Width="*"/>
-                            </Grid.ColumnDefinitions>
-                            <TextBlock Text="Title" Style="{StaticResource CalLabel}" VerticalAlignment="Center"/>
-                            <TextBox x:Name="TxtCalTitle" Grid.Column="1" Style="{StaticResource CalInputBox}" Margin="0" Height="28"/>
-                        </Grid>
-
-                        <!-- Row 2: Shop Name & Contact -->
-                        <Grid Grid.Row="2" Margin="0,2,0,4">
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="1.4*"/>
-                                <ColumnDefinition Width="1*"/>
-                            </Grid.ColumnDefinitions>
-                            <DockPanel Grid.Column="0" Margin="0,0,16,0" VerticalAlignment="Center">
-                                <TextBlock Text="Shop Name:" Style="{StaticResource CalLabel}" Margin="0,0,8,0"/>
-                                <TextBox x:Name="TxtCalShopName" Style="{StaticResource CalInputBox}" Height="28"/>
-                            </DockPanel>
-                            <DockPanel Grid.Column="1" VerticalAlignment="Center">
-                                <TextBlock Text="Contact:" Style="{StaticResource CalLabel}" Margin="0,0,8,0"/>
-                                <TextBox x:Name="TxtCalContact" Style="{StaticResource CalInputBox}" Height="28"/>
-                            </DockPanel>
-                        </Grid>
-
-                        <!-- Row 3: 3-Col Dyno Specs / Inertia / Machine Limits -->
-                        <Grid Grid.Row="3" Margin="0,3,0,3">
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="1.15*"/>
-                                <ColumnDefinition Width="1.0*"/>
-                                <ColumnDefinition Width="1.05*"/>
-                            </Grid.ColumnDefinitions>
-
-                            <!-- Col 1: Roller Diam & Mechanical Friction -->
-                            <Grid Grid.Column="0" Margin="0,0,8,0">
+                        <!-- 1: Shop & Vehicle Info Card -->
+                        <Border Grid.Row="1" Background="#0A131A" BorderBrush="#163242" BorderThickness="1.2" CornerRadius="6" Padding="12,8" Margin="0,0,0,6">
+                            <Grid>
                                 <Grid.RowDefinitions>
-                                    <RowDefinition Height="Auto"/>
                                     <RowDefinition Height="Auto"/>
                                     <RowDefinition Height="Auto"/>
                                 </Grid.RowDefinitions>
 
-                                <!-- Roller Diam -->
-                                <StackPanel Orientation="Horizontal" Margin="0,0,0,3">
-                                    <TextBlock Text="Roller Diam (m)" Style="{StaticResource CalLabel}" Width="110"/>
-                                    <TextBox x:Name="TxtCalRollerDiam" Width="72" Height="28" Style="{StaticResource CalInputBox}" Margin="0"/>
-                                </StackPanel>
-
-                                <!-- Friction Group with Curly Brace and Auto button -->
-                                <Grid Grid.Row="1" Margin="0,1">
+                                <!-- Title Row -->
+                                <Grid Grid.Row="0" Margin="0,0,0,6">
                                     <Grid.ColumnDefinitions>
-                                        <ColumnDefinition Width="Auto"/>
-                                        <ColumnDefinition Width="Auto"/>
-                                        <ColumnDefinition Width="Auto"/>
+                                        <ColumnDefinition Width="65"/>
+                                        <ColumnDefinition Width="*"/>
                                     </Grid.ColumnDefinitions>
-
-                                    <StackPanel Grid.Column="0">
-                                        <StackPanel Orientation="Horizontal" Margin="0,1.5">
-                                            <TextBlock Text="Frict. Offset (Nm)" Style="{StaticResource CalLabel}" Width="110"/>
-                                            <TextBox x:Name="TxtCalFrictOfs" Width="72" Height="28" Style="{StaticResource CalInputBox}" Margin="0"/>
-                                        </StackPanel>
-                                        <StackPanel Orientation="Horizontal" Margin="0,1.5">
-                                            <TextBlock Text="Factor (Nm/rpm)" Style="{StaticResource CalLabel}" Width="110"/>
-                                            <TextBox x:Name="TxtCalFrictFact" Width="72" Height="28" Style="{StaticResource CalInputBox}" Margin="0"/>
-                                        </StackPanel>
-                                        <StackPanel Orientation="Horizontal" Margin="0,1.5">
-                                            <TextBlock Text="Quad (Nm/rpm²)" Style="{StaticResource CalLabel}" Width="110"/>
-                                            <TextBox x:Name="TxtCalFrictQuad" Width="72" Height="28" Style="{StaticResource CalInputBox}" Margin="0"/>
-                                        </StackPanel>
-                                    </StackPanel>
-
-                                    <!-- Curly Brace -->
-                                    <TextBlock Grid.Column="1" Text="&#125;" Foreground="#00F0FF" FontSize="44" FontWeight="ExtraLight"
-                                               VerticalAlignment="Center" Margin="3,-6,3,0"/>
-
-                                    <!-- Auto Button -->
-                                    <Button x:Name="BtnAutoFrictWpf" Grid.Column="2" Content="Auto" Width="48" Height="28"
-                                            Style="{StaticResource YellowBorderButton}" VerticalAlignment="Center"
-                                            Click="BtnAutoFrictWpf_Click" ToolTip="Automated coast-down friction calculation"/>
+                                    <TextBlock Text="Title:" Style="{StaticResource CalLabel}" FontWeight="Bold"/>
+                                    <TextBox x:Name="TxtCalTitle" Grid.Column="1" Style="{StaticResource CalInputBox}" Height="28"/>
                                 </Grid>
 
-                                <!-- DT and Km -->
-                                <StackPanel Grid.Row="2" Orientation="Horizontal" Margin="110,2,0,0">
-                                    <TextBlock Text="DT:" Foreground="#88A0A8" FontWeight="Bold" FontSize="11" VerticalAlignment="Center" Margin="0,0,10,0"/>
-                                    <TextBlock x:Name="TxtCalKm" Text="Km: 0.0" Foreground="#00F0FF" FontWeight="Bold" FontSize="12" VerticalAlignment="Center"/>
-                                </StackPanel>
+                                <!-- Shop Name & Contact Row -->
+                                <Grid Grid.Row="1">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="1.5*"/>
+                                        <ColumnDefinition Width="20"/>
+                                        <ColumnDefinition Width="1*"/>
+                                    </Grid.ColumnDefinitions>
+                                    <DockPanel Grid.Column="0">
+                                        <TextBlock Text="Shop Name:" Style="{StaticResource CalLabel}" FontWeight="Bold" Width="85"/>
+                                        <TextBox x:Name="TxtCalShopName" Style="{StaticResource CalInputBox}" Height="28"/>
+                                    </DockPanel>
+                                    <DockPanel Grid.Column="2">
+                                        <TextBlock Text="Contact:" Style="{StaticResource CalLabel}" FontWeight="Bold" Width="65"/>
+                                        <TextBox x:Name="TxtCalContact" Style="{StaticResource CalInputBox}" Height="28"/>
+                                    </DockPanel>
+                                </Grid>
                             </Grid>
-
-                            <!-- Col 2: Machine Limits & Dyno Type -->
-                            <StackPanel Grid.Column="1" Margin="4,0">
-                                <StackPanel Orientation="Horizontal" Margin="0,0,0,3">
-                                    <TextBlock Text="Dyno Type" Style="{StaticResource CalLabel}" Width="130"/>
-                                    <TextBox x:Name="TxtCalDynoType" Width="105" Height="28" Style="{StaticResource CalInputBox}" Margin="0"/>
-                                </StackPanel>
-                                <StackPanel Orientation="Horizontal" Margin="0,1.5">
-                                    <TextBlock Text="Max RPM" Style="{StaticResource CalLabel}" Width="130"/>
-                                    <TextBox x:Name="TxtCalMaxRpm" Width="75" Height="28" Style="{StaticResource CalInputBox}" Margin="0"/>
-                                </StackPanel>
-                                <StackPanel Orientation="Horizontal" Margin="0,1.5">
-                                    <TextBlock Text="Max Torque (Nm)" Style="{StaticResource CalLabel}" Width="130"/>
-                                    <TextBox x:Name="TxtCalMaxTorq" Width="75" Height="28" Style="{StaticResource CalInputBox}" Margin="0"/>
-                                </StackPanel>
-                                <StackPanel Orientation="Horizontal" Margin="0,1.5">
-                                    <TextBlock Text="Acelleration Control (%/sec)" Style="{StaticResource CalLabel}" Width="140"/>
-                                    <TextBox x:Name="TxtCalAcelCtrl" Width="65" Height="28" Style="{StaticResource CalInputBox}" Margin="0"/>
-                                </StackPanel>
-                            </StackPanel>
-
-                            <!-- Col 3: Inertia & Drive Ratio -->
-                            <StackPanel Grid.Column="2" Margin="6,0,0,0">
-                                <StackPanel Orientation="Horizontal" Margin="0,0,0,3">
-                                    <TextBlock Text="Dynamometer Inertia (kg m²)" Style="{StaticResource CalLabel}" Width="150"/>
-                                    <TextBox x:Name="TxtCalDynoInert" Width="75" Height="28" Style="{StaticResource CalInputBox}" Margin="0"/>
-                                </StackPanel>
-                                <StackPanel Orientation="Horizontal" Margin="0,1.5">
-                                    <TextBlock Text="Equiv Engine Inertia:" Style="{StaticResource CalLabel}" Width="150"/>
-                                    <Border BorderBrush="#FFE500" BorderThickness="1" CornerRadius="3" Background="#141400"
-                                            Padding="4,2" Width="75" Height="28">
-                                        <TextBlock x:Name="TxtCalEquivInert" Text="0.000" Foreground="#FFE500" FontWeight="Black"
-                                                   FontSize="12" HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                                    </Border>
-                                </StackPanel>
-                                <StackPanel Orientation="Horizontal" Margin="0,1.5">
-                                    <TextBlock Text="Engine Inertia" Style="{StaticResource CalLabel}" Width="150"/>
-                                    <TextBox x:Name="TxtCalEngInert" Width="75" Height="28" Style="{StaticResource CalInputBox}" Margin="0"
-                                             TextChanged="TxtCalEngInert_TextChanged"/>
-                                </StackPanel>
-                                <StackPanel Orientation="Horizontal" Margin="0,1.5">
-                                    <TextBlock Text="Gear Ratio" Style="{StaticResource CalLabel}" Width="150"/>
-                                    <TextBox x:Name="TxtCalGearRatio" Width="75" Height="28" Style="{StaticResource CalInputBox}" Margin="0"
-                                             TextChanged="TxtCalGearRatio_TextChanged"/>
-                                </StackPanel>
-                            </StackPanel>
-                        </Grid>
-
-                        <!-- Row 4: SAE Atmospheric Correction Strip -->
-                        <Border Grid.Row="4" Background="#0A1218" BorderBrush="#16323F" BorderThickness="1.2"
-                                CornerRadius="5" Padding="10,4" Margin="0,3">
-                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                                <CheckBox x:Name="ChkUseSae" Content="Use SAE Correction:" Foreground="White"
-                                          FontSize="12" FontWeight="Bold" VerticalAlignment="Center" Click="ChkUseSae_Click"/>
-                                <Border BorderBrush="#00FF88" BorderThickness="1.2" Background="#02150B" CornerRadius="3"
-                                        Padding="6,2" Margin="8,0,16,0" VerticalAlignment="Center" Height="28">
-                                    <TextBlock x:Name="TxtSaeCf" Text="100%" Foreground="#00FF88" FontWeight="Black" FontSize="12.5"
-                                               VerticalAlignment="Center" HorizontalAlignment="Center"/>
-                                </Border>
-                                <TextBlock Text="Pres (kPa)" Style="{StaticResource CalLabel}" Margin="0,0,5,0" VerticalAlignment="Center"/>
-                                <TextBox x:Name="TxtSaePress" Width="60" Height="28" Style="{StaticResource CalInputBox}" Margin="0,0,14,0" TextChanged="TxtSae_TextChanged"/>
-
-                                <TextBlock Text="Temp (C)" Style="{StaticResource CalLabel}" Margin="0,0,5,0" VerticalAlignment="Center"/>
-                                <TextBox x:Name="TxtSaeTemp" Width="55" Height="28" Style="{StaticResource CalInputBox}" Margin="0,0,14,0" TextChanged="TxtSae_TextChanged"/>
-
-                                <TextBlock Text="RH (%)" Style="{StaticResource CalLabel}" Margin="0,0,5,0" VerticalAlignment="Center"/>
-                                <TextBox x:Name="TxtSaeRh" Width="55" Height="28" Style="{StaticResource CalInputBox}" Margin="0,0,20,0"/>
-
-                                <CheckBox x:Name="ChkSaeAuto" Content="Get Data from Weather Station" Foreground="White"
-                                          FontSize="12" FontWeight="SemiBold" VerticalAlignment="Center"/>
-                            </StackPanel>
                         </Border>
 
-                        <!-- Row 5: Braking Controls & Controller Hardware -->
-                        <Grid Grid.Row="5" Margin="0,3,0,4">
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="260"/>
-                                <ColumnDefinition Width="*"/>
-                                <ColumnDefinition Width="230"/>
-                            </Grid.ColumnDefinitions>
+                        <!-- 2: 3-Col Dyno Specs / Mechanical & Inertia Card -->
+                        <Border Grid.Row="2" Background="#0A131A" BorderBrush="#163242" BorderThickness="1.2" CornerRadius="6" Padding="12,8" Margin="0,0,0,6">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="1.22*"/> <!-- Col 1: Roller & Friction -->
+                                    <ColumnDefinition Width="16"/>
+                                    <ColumnDefinition Width="1.0*"/>  <!-- Col 2: Machine Limits -->
+                                    <ColumnDefinition Width="16"/>
+                                    <ColumnDefinition Width="1.15*"/> <!-- Col 3: Inertia & Gearing -->
+                                </Grid.ColumnDefinitions>
 
-                            <!-- Left: Braking Explanation -->
-                            <StackPanel Grid.Column="0" Margin="0,0,10,0">
-                                <TextBlock Text="Braking Controls:" Foreground="White" FontSize="13" FontWeight="Bold" Margin="0,0,0,2"/>
-                                <TextBlock Foreground="#95A8B0" FontSize="10.5" LineHeight="14" TextWrapping="Wrap"
-                                           Text="Breaking can be ramped down or continous&#x0a;Using a constant, or the 2-Point Stop load%&#x0a;and continue to 0 rpm, or the start speed"/>
-                            </StackPanel>
+                                <!-- Col 1: Roller Diam & Mechanical Friction -->
+                                <Grid Grid.Column="0">
+                                    <Grid.RowDefinitions>
+                                        <RowDefinition Height="Auto"/>
+                                        <RowDefinition Height="Auto"/>
+                                        <RowDefinition Height="Auto"/>
+                                        <RowDefinition Height="Auto"/>
+                                    </Grid.RowDefinitions>
 
-                            <!-- Center: Braking Settings -->
-                            <StackPanel Grid.Column="1" Margin="4,0">
-                                <StackPanel Orientation="Horizontal" Margin="0,0,0,4">
-                                    <CheckBox x:Name="ChkRemoteBrake" Content="Remote Brake/Load on Analog Channel: " Foreground="White"
-                                              FontSize="11.5" FontWeight="Bold" VerticalAlignment="Center"/>
-                                    <TextBox x:Name="TxtRemoteChannel" Width="44" Height="28" Style="{StaticResource CalInputBox}" Margin="4,0,0,0"/>
+                                    <!-- Section Header -->
+                                    <TextBlock Grid.Row="0" Text="ROLLER &amp; FRICTION" Style="{StaticResource CalSectionHeader}" Margin="0,0,0,6"/>
+
+                                    <!-- Roller Diam -->
+                                    <StackPanel Grid.Row="1" Orientation="Horizontal" Margin="0,0,0,4">
+                                        <TextBlock Text="Roller Diam (m)" Style="{StaticResource CalLabel}" Width="120"/>
+                                        <TextBox x:Name="TxtCalRollerDiam" Width="85" Height="28" Style="{StaticResource CalInputBox}" TextAlignment="Center"/>
+                                    </StackPanel>
+
+                                    <!-- Friction Group with Curly Brace and Auto button -->
+                                    <Grid Grid.Row="2" Margin="0,1">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="Auto"/>
+                                            <ColumnDefinition Width="Auto"/>
+                                            <ColumnDefinition Width="Auto"/>
+                                        </Grid.ColumnDefinitions>
+
+                                        <StackPanel Grid.Column="0">
+                                            <StackPanel Orientation="Horizontal" Margin="0,2">
+                                                <TextBlock Text="Frict. Offset (Nm)" Style="{StaticResource CalLabel}" Width="120"/>
+                                                <TextBox x:Name="TxtCalFrictOfs" Width="85" Height="28" Style="{StaticResource CalInputBox}" TextAlignment="Center"/>
+                                            </StackPanel>
+                                            <StackPanel Orientation="Horizontal" Margin="0,2">
+                                                <TextBlock Text="Factor (Nm/rpm)" Style="{StaticResource CalLabel}" Width="120"/>
+                                                <TextBox x:Name="TxtCalFrictFact" Width="85" Height="28" Style="{StaticResource CalInputBox}" TextAlignment="Center"/>
+                                            </StackPanel>
+                                            <StackPanel Orientation="Horizontal" Margin="0,2">
+                                                <TextBlock Text="Quad (Nm/rpm&#178;)" Style="{StaticResource CalLabel}" Width="120"/>
+                                                <TextBox x:Name="TxtCalFrictQuad" Width="105" Height="28" Style="{StaticResource CalInputBox}" TextAlignment="Center"/>
+                                            </StackPanel>
+                                        </StackPanel>
+
+                                        <!-- Curly Brace -->
+                                        <TextBlock Grid.Column="1" Text="&#125;" Foreground="#00F0FF" FontSize="46" FontWeight="ExtraLight"
+                                                   VerticalAlignment="Center" Margin="4,-6,4,0"/>
+
+                                        <!-- Auto Button -->
+                                        <Button x:Name="BtnAutoFrictWpf" Grid.Column="2" Content="Auto" Width="52" Height="30"
+                                                Style="{StaticResource YellowBorderButton}" VerticalAlignment="Center"
+                                                Click="BtnAutoFrictWpf_Click" ToolTip="Automated coast-down friction calculation"/>
+                                    </Grid>
+
+                                    <!-- DT and Km -->
+                                    <StackPanel Grid.Row="3" Orientation="Horizontal" Margin="120,4,0,0">
+                                        <TextBlock Text="DT:" Foreground="#88A0A8" FontWeight="Bold" FontSize="11" VerticalAlignment="Center" Margin="0,0,10,0"/>
+                                        <TextBlock x:Name="TxtCalKm" Text="Km: 0.0" Foreground="#00F0FF" FontWeight="Bold" FontSize="12.5" VerticalAlignment="Center"/>
+                                    </StackPanel>
+                                </Grid>
+
+                                <!-- Col 2: Machine Limits & Dyno Type -->
+                                <StackPanel Grid.Column="2">
+                                    <TextBlock Text="MACHINE LIMITS" Style="{StaticResource CalSectionHeader}" Margin="0,0,0,6"/>
+
+                                    <StackPanel Orientation="Horizontal" Margin="0,0,0,4">
+                                        <TextBlock Text="Dyno Type" Style="{StaticResource CalLabel}" Width="150"/>
+                                        <TextBox x:Name="TxtCalDynoType" Width="110" Height="28" Style="{StaticResource CalInputBox}" TextAlignment="Center"/>
+                                    </StackPanel>
+                                    <StackPanel Orientation="Horizontal" Margin="0,2">
+                                        <TextBlock Text="Max RPM" Style="{StaticResource CalLabel}" Width="150"/>
+                                        <TextBox x:Name="TxtCalMaxRpm" Width="85" Height="28" Style="{StaticResource CalInputBox}" TextAlignment="Center"/>
+                                    </StackPanel>
+                                    <StackPanel Orientation="Horizontal" Margin="0,2">
+                                        <TextBlock Text="Max Torque (Nm)" Style="{StaticResource CalLabel}" Width="150"/>
+                                        <TextBox x:Name="TxtCalMaxTorq" Width="85" Height="28" Style="{StaticResource CalInputBox}" TextAlignment="Center"/>
+                                    </StackPanel>
+                                    <StackPanel Orientation="Horizontal" Margin="0,2">
+                                        <TextBlock Text="Acceleration Control (%/s)" Style="{StaticResource CalLabel}" Width="150"/>
+                                        <TextBox x:Name="TxtCalAcelCtrl" Width="85" Height="28" Style="{StaticResource CalInputBox}" TextAlignment="Center"/>
+                                    </StackPanel>
                                 </StackPanel>
 
-                                <StackPanel Orientation="Horizontal" Margin="0,2">
-                                    <RadioButton x:Name="RadBrakeLoad" Content="Load: " Foreground="White" FontSize="11.5"
-                                                 FontWeight="SemiBold" VerticalAlignment="Center"/>
-                                    <TextBox x:Name="TxtBrakeLoadVal" Width="44" Height="28" Style="{StaticResource CalInputBox}" Margin="4,0,4,0"/>
-                                    <TextBlock Text="%" Foreground="White" FontSize="11.5" FontWeight="SemiBold" VerticalAlignment="Center" Margin="0,0,14,0"/>
-                                    <CheckBox x:Name="ChkRampDown" Content="Ramp Down" Foreground="White" FontSize="11.5"
-                                              FontWeight="SemiBold" VerticalAlignment="Center"/>
+                                <!-- Col 3: Inertia & Drive Ratio -->
+                                <StackPanel Grid.Column="4">
+                                    <TextBlock Text="INERTIA &amp; GEARING" Style="{StaticResource CalSectionHeader}" Margin="0,0,0,6"/>
+
+                                    <StackPanel Orientation="Horizontal" Margin="0,0,0,4">
+                                        <TextBlock Text="Dynamometer Inertia (kg m&#178;)" Style="{StaticResource CalLabel}" Width="180"/>
+                                        <TextBox x:Name="TxtCalDynoInert" Width="85" Height="28" Style="{StaticResource CalInputBox}" TextAlignment="Center"/>
+                                    </StackPanel>
+                                    <StackPanel Orientation="Horizontal" Margin="0,2">
+                                        <TextBlock Text="Equiv Engine Inertia:" Style="{StaticResource CalLabel}" Width="180"/>
+                                        <Border BorderBrush="#FFE500" BorderThickness="1.2" CornerRadius="4" Background="#141400"
+                                                Padding="4,2" Width="85" Height="28">
+                                            <TextBlock x:Name="TxtCalEquivInert" Text="0.000" Foreground="#FFE500" FontWeight="Black"
+                                                       FontSize="12.5" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                        </Border>
+                                    </StackPanel>
+                                    <StackPanel Orientation="Horizontal" Margin="0,2">
+                                        <TextBlock Text="Engine Inertia (kg m&#178;)" Style="{StaticResource CalLabel}" Width="180"/>
+                                        <TextBox x:Name="TxtCalEngInert" Width="85" Height="28" Style="{StaticResource CalInputBox}" TextAlignment="Center"
+                                                 TextChanged="TxtCalEngInert_TextChanged"/>
+                                    </StackPanel>
+                                    <StackPanel Orientation="Horizontal" Margin="0,2">
+                                        <TextBlock Text="Gear Ratio" Style="{StaticResource CalLabel}" Width="180"/>
+                                        <TextBox x:Name="TxtCalGearRatio" Width="85" Height="28" Style="{StaticResource CalInputBox}" TextAlignment="Center"
+                                                 TextChanged="TxtCalGearRatio_TextChanged"/>
+                                    </StackPanel>
+                                </StackPanel>
+                            </Grid>
+                        </Border>
+
+                        <!-- 3: SAE Atmospheric Correction Strip Card -->
+                        <Border Grid.Row="3" Background="#0A131A" BorderBrush="#163242" BorderThickness="1.2"
+                                CornerRadius="6" Padding="12,8" Margin="0,0,0,6">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto"/>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                </Grid.ColumnDefinitions>
+
+                                <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
+                                    <CheckBox x:Name="ChkUseSae" Content="Use SAE Correction:" Foreground="White"
+                                              FontSize="12" FontWeight="Bold" VerticalAlignment="Center" Click="ChkUseSae_Click"/>
+                                    <Border BorderBrush="#00FF88" BorderThickness="1.2" Background="#02150B" CornerRadius="4"
+                                            Padding="8,2" Margin="10,0,20,0" VerticalAlignment="Center" Height="28">
+                                        <TextBlock x:Name="TxtSaeCf" Text="100%" Foreground="#00FF88" FontWeight="Black" FontSize="13"
+                                                   VerticalAlignment="Center" HorizontalAlignment="Center"/>
+                                    </Border>
                                 </StackPanel>
 
-                                <StackPanel Orientation="Horizontal" Margin="0,2">
-                                    <RadioButton x:Name="RadBrake2Point" Content="Use Stop Load %" Foreground="White" FontSize="11.5"
-                                                 FontWeight="SemiBold" VerticalAlignment="Center" Width="125"/>
-                                    <CheckBox x:Name="ChkCutoffStart" Content="Cutoff at Start RPM" Foreground="White" FontSize="11.5"
-                                              FontWeight="SemiBold" VerticalAlignment="Center"/>
+                                <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center" HorizontalAlignment="Center">
+                                    <TextBlock Text="Pres (kPa)" Style="{StaticResource CalLabel}" Margin="0,0,6,0" VerticalAlignment="Center"/>
+                                    <TextBox x:Name="TxtSaePress" Width="70" Height="28" Style="{StaticResource CalInputBox}" Margin="0,0,16,0" TextAlignment="Center" TextChanged="TxtSae_TextChanged"/>
+
+                                    <TextBlock Text="Temp (&#176;C)" Style="{StaticResource CalLabel}" Margin="0,0,6,0" VerticalAlignment="Center"/>
+                                    <TextBox x:Name="TxtSaeTemp" Width="65" Height="28" Style="{StaticResource CalInputBox}" Margin="0,0,16,0" TextAlignment="Center" TextChanged="TxtSae_TextChanged"/>
+
+                                    <TextBlock Text="RH (%)" Style="{StaticResource CalLabel}" Margin="0,0,6,0" VerticalAlignment="Center"/>
+                                    <TextBox x:Name="TxtSaeRh" Width="65" Height="28" Style="{StaticResource CalInputBox}" Margin="0,0,12,0" TextAlignment="Center"/>
                                 </StackPanel>
-                            </StackPanel>
 
-                            <!-- Right: Controller Cals -->
-                            <StackPanel Grid.Column="2" HorizontalAlignment="Right">
-                                <Button x:Name="BtnContCalsWpf" Content="Controller Cals" Style="{StaticResource DynoButton}"
-                                        Width="135" Height="28" Click="BtnContCalsWpf_Click"/>
-                                <TextBlock Foreground="#95A8B0" FontSize="10" Margin="0,2,0,0" TextAlignment="Center" LineHeight="13"
-                                           Text="You can change controller&#x0a;cals like Torque Calibration&#x0a;Speed Pulses per Rev and&#x0a;PID and Alamr Limits"/>
-                            </StackPanel>
-                        </Grid>
+                                <CheckBox Grid.Column="2" x:Name="ChkSaeAuto" Content="Get Data from Weather Station" Foreground="White"
+                                          FontSize="12" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                            </Grid>
+                        </Border>
 
-                        <!-- Row 6: Sensor Channels (12-Columns) -->
-                        <Border Grid.Row="6" Background="#060C10" BorderBrush="#142C38" BorderThickness="1.2"
-                                CornerRadius="6" Padding="8,5" Margin="0,2,0,4">
+                        <!-- 4: Braking Controls & Controller Hardware Card -->
+                        <Border Grid.Row="4" Background="#0A131A" BorderBrush="#163242" BorderThickness="1.2"
+                                CornerRadius="6" Padding="12,8" Margin="0,0,0,6">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="280"/>
+                                    <ColumnDefinition Width="16"/>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="16"/>
+                                    <ColumnDefinition Width="250"/>
+                                </Grid.ColumnDefinitions>
+
+                                <!-- Left: Braking Explanation -->
+                                <StackPanel Grid.Column="0" VerticalAlignment="Center">
+                                    <TextBlock Text="BRAKING CONTROLS" Style="{StaticResource CalSectionHeader}" Margin="0,0,0,4"/>
+                                    <TextBlock Foreground="#8AA2AF" FontSize="11" LineHeight="15" TextWrapping="Wrap"
+                                               Text="Braking can be ramped down or continuous using a constant, or the 2-point stop load% and continue to 0 RPM, or the start speed."/>
+                                </StackPanel>
+
+                                <!-- Center: Braking Settings -->
+                                <StackPanel Grid.Column="2" VerticalAlignment="Center">
+                                    <StackPanel Orientation="Horizontal" Margin="0,0,0,5">
+                                        <CheckBox x:Name="ChkRemoteBrake" Content="Remote Brake/Load on Analog Channel:" Foreground="White"
+                                                  FontSize="12" FontWeight="Bold" VerticalAlignment="Center"/>
+                                        <TextBox x:Name="TxtRemoteChannel" Width="50" Height="28" Style="{StaticResource CalInputBox}" Margin="8,0,0,0" TextAlignment="Center"/>
+                                    </StackPanel>
+
+                                    <StackPanel Orientation="Horizontal" Margin="0,2">
+                                        <RadioButton x:Name="RadBrakeLoad" Content="Load:" Foreground="White" FontSize="12"
+                                                     FontWeight="SemiBold" VerticalAlignment="Center"/>
+                                        <TextBox x:Name="TxtBrakeLoadVal" Width="50" Height="28" Style="{StaticResource CalInputBox}" Margin="6,0,4,0" TextAlignment="Center"/>
+                                        <TextBlock Text="%" Foreground="White" FontSize="12" FontWeight="SemiBold" VerticalAlignment="Center" Margin="0,0,18,0"/>
+                                        <CheckBox x:Name="ChkRampDown" Content="Ramp Down" Foreground="White" FontSize="12"
+                                                  FontWeight="SemiBold" VerticalAlignment="Center"/>
+                                    </StackPanel>
+
+                                    <StackPanel Orientation="Horizontal" Margin="0,4,0,0">
+                                        <RadioButton x:Name="RadBrake2Point" Content="Use Stop Load %" Foreground="White" FontSize="12"
+                                                     FontWeight="SemiBold" VerticalAlignment="Center" Width="140"/>
+                                        <CheckBox x:Name="ChkCutoffStart" Content="Cutoff at Start RPM" Foreground="White" FontSize="12"
+                                                  FontWeight="SemiBold" VerticalAlignment="Center"/>
+                                    </StackPanel>
+                                </StackPanel>
+
+                                <!-- Right: Controller Cals -->
+                                <Border Grid.Column="4" Background="#060C11" BorderBrush="#142C38" BorderThickness="1" CornerRadius="4" Padding="10,6" VerticalAlignment="Center">
+                                    <StackPanel HorizontalAlignment="Center">
+                                        <Button x:Name="BtnContCalsWpf" Content="Controller Cals" Style="{StaticResource DynoButton}"
+                                                Width="150" Height="28" Click="BtnContCalsWpf_Click"/>
+                                        <TextBlock Foreground="#8AA2AF" FontSize="10" Margin="0,4,0,0" TextAlignment="Center" LineHeight="13"
+                                                   Text="Change hardware calibrations like&#x0a;Torque Calibration, Speed Pulses&#x0a;per Rev, PID and Alarm Limits."/>
+                                    </StackPanel>
+                                </Border>
+                            </Grid>
+                        </Border>
+
+                        <!-- 5: Sensor Channels (12 Columns) Card -->
+                        <Border Grid.Row="5" Background="#0A131A" BorderBrush="#163242" BorderThickness="1.2"
+                                CornerRadius="6" Padding="12,8" Margin="0,0,0,6">
                             <Grid>
                                 <Grid.RowDefinitions>
                                     <RowDefinition Height="Auto"/> <!-- ComboBox & Header text -->
@@ -994,108 +1494,246 @@
                                 </Grid.RowDefinitions>
 
                                 <!-- ComboBox and Section Titles -->
-                                <Grid Grid.Row="0" Margin="0,0,0,4">
+                                <Grid Grid.Row="0" Margin="0,0,0,8">
                                     <Grid.ColumnDefinitions>
-                                        <ColumnDefinition Width="190"/>
+                                        <ColumnDefinition Width="220"/>
                                         <ColumnDefinition Width="*"/>
                                     </Grid.ColumnDefinitions>
-                                    <ComboBox x:Name="CmbChannels" Height="28" Background="#091217" Foreground="#000000"
-                                              FontSize="11.5" FontWeight="Bold" SelectionChanged="CmbChannels_SelectionChanged"/>
-                                    <StackPanel Grid.Column="1" HorizontalAlignment="Center" Margin="-10,0,0,0">
-                                        <TextBlock Text="Channel Names, Scaling, Alarms, Filtering, Gage Ticks and Decimal Points"
-                                                   Foreground="White" FontWeight="Bold" FontSize="12" HorizontalAlignment="Center"/>
-                                        <TextBlock Text="Min, Max and Alarm Level 1 and 2" Foreground="#88A0A8"
-                                                   FontSize="10" FontWeight="SemiBold" HorizontalAlignment="Center" Margin="0,1,0,0"/>
+                                    <ComboBox x:Name="CmbChannels" Style="{StaticResource CyberpunkComboBox}" Height="30"
+                                              SelectionChanged="CmbChannels_SelectionChanged"/>
+
+                                    <StackPanel Grid.Column="1" HorizontalAlignment="Right" VerticalAlignment="Center">
+                                        <TextBlock Text="Channel Names, Scaling, Alarms, Filtering, Gage Ticks &amp; Decimal Points"
+                                                   Foreground="#00F0FF" FontWeight="Bold" FontSize="12" HorizontalAlignment="Right"/>
+                                        <TextBlock Text="Configures Min, Max, Alarm Level 1 &amp; 2 and Digital Display Format" Foreground="#8AA2AF"
+                                                   FontSize="10" FontWeight="SemiBold" HorizontalAlignment="Right" Margin="0,1,0,0"/>
                                     </StackPanel>
                                 </Grid>
 
                                 <!-- 12 Column Labels -->
-                                <Grid Grid.Row="1" Margin="0,0,0,2">
+                                <Grid Grid.Row="1" Margin="0,0,0,4">
                                     <Grid.ColumnDefinitions>
-                                        <ColumnDefinition Width="1.4*"/>  <!-- Name -->
-                                        <ColumnDefinition Width="0.95*"/> <!-- Units -->
-                                        <ColumnDefinition Width="0.85*"/> <!-- Offset -->
-                                        <ColumnDefinition Width="0.95*"/> <!-- Factor -->
-                                        <ColumnDefinition Width="0.85*"/> <!-- Min -->
-                                        <ColumnDefinition Width="0.95*"/> <!-- A 1 -->
-                                        <ColumnDefinition Width="0.95*"/> <!-- A 2 -->
-                                        <ColumnDefinition Width="0.95*"/> <!-- Max -->
-                                        <ColumnDefinition Width="0.85*"/> <!-- Filter -->
-                                        <ColumnDefinition Width="0.95*"/> <!-- Major Tix -->
-                                        <ColumnDefinition Width="0.95*"/> <!-- Minor Tix -->
-                                        <ColumnDefinition Width="0.85*"/> <!-- Decimal -->
+                                        <ColumnDefinition Width="1.5*"/>  <!-- Name -->
+                                        <ColumnDefinition Width="1.0*"/>  <!-- Units -->
+                                        <ColumnDefinition Width="0.9*"/>  <!-- Offset -->
+                                        <ColumnDefinition Width="1.0*"/>  <!-- Factor -->
+                                        <ColumnDefinition Width="0.9*"/>  <!-- Min -->
+                                        <ColumnDefinition Width="1.0*"/>  <!-- Alarm 1 -->
+                                        <ColumnDefinition Width="1.0*"/>  <!-- Alarm 2 -->
+                                        <ColumnDefinition Width="1.0*"/>  <!-- Max -->
+                                        <ColumnDefinition Width="0.9*"/>  <!-- Filter -->
+                                        <ColumnDefinition Width="1.0*"/>  <!-- Major Ticks -->
+                                        <ColumnDefinition Width="1.0*"/>  <!-- Minor Ticks -->
+                                        <ColumnDefinition Width="0.9*"/>  <!-- Decimal -->
                                     </Grid.ColumnDefinitions>
-                                    <TextBlock Grid.Column="0" Text="Name" Style="{StaticResource CalLabel}" HorizontalAlignment="Center" FontSize="11"/>
-                                    <TextBlock Grid.Column="1" Text="Units" Style="{StaticResource CalLabel}" HorizontalAlignment="Center" FontSize="11"/>
-                                    <TextBlock Grid.Column="2" Text="Offset" Style="{StaticResource CalLabel}" HorizontalAlignment="Center" FontSize="11"/>
-                                    <TextBlock Grid.Column="3" Text="Factor" Style="{StaticResource CalLabel}" HorizontalAlignment="Center" FontSize="11"/>
-                                    <TextBlock Grid.Column="4" Text="Min" Style="{StaticResource CalLabel}" HorizontalAlignment="Center" FontSize="11"/>
-                                    <TextBlock Grid.Column="5" Text="A 1" Style="{StaticResource CalLabel}" HorizontalAlignment="Center" FontSize="11"/>
-                                    <TextBlock Grid.Column="6" Text="A 2" Style="{StaticResource CalLabel}" HorizontalAlignment="Center" FontSize="11"/>
-                                    <TextBlock Grid.Column="7" Text="Max" Style="{StaticResource CalLabel}" HorizontalAlignment="Center" FontSize="11"/>
-                                    <TextBlock Grid.Column="8" Text="Filter" Style="{StaticResource CalLabel}" HorizontalAlignment="Center" FontSize="11"/>
-                                    <TextBlock Grid.Column="9" Text="Major Tix" Style="{StaticResource CalLabel}" HorizontalAlignment="Center" FontSize="11"/>
-                                    <TextBlock Grid.Column="10" Text="Minor Tix" Style="{StaticResource CalLabel}" HorizontalAlignment="Center" FontSize="11"/>
-                                    <TextBlock Grid.Column="11" Text="Decimal" Style="{StaticResource CalLabel}" HorizontalAlignment="Center" FontSize="11"/>
+                                    <TextBlock Grid.Column="0" Text="Name" Style="{StaticResource CalLabel}" HorizontalAlignment="Center" FontWeight="Bold"/>
+                                    <TextBlock Grid.Column="1" Text="Units" Style="{StaticResource CalLabel}" HorizontalAlignment="Center" FontWeight="Bold"/>
+                                    <TextBlock Grid.Column="2" Text="Offset" Style="{StaticResource CalLabel}" HorizontalAlignment="Center" FontWeight="Bold"/>
+                                    <TextBlock Grid.Column="3" Text="Factor" Style="{StaticResource CalLabel}" HorizontalAlignment="Center" FontWeight="Bold"/>
+                                    <TextBlock Grid.Column="4" Text="Min" Style="{StaticResource CalLabel}" HorizontalAlignment="Center" FontWeight="Bold"/>
+                                    <TextBlock Grid.Column="5" Text="Alarm 1" Style="{StaticResource CalLabel}" HorizontalAlignment="Center" FontWeight="Bold"/>
+                                    <TextBlock Grid.Column="6" Text="Alarm 2" Style="{StaticResource CalLabel}" HorizontalAlignment="Center" FontWeight="Bold"/>
+                                    <TextBlock Grid.Column="7" Text="Max" Style="{StaticResource CalLabel}" HorizontalAlignment="Center" FontWeight="Bold"/>
+                                    <TextBlock Grid.Column="8" Text="Filter" Style="{StaticResource CalLabel}" HorizontalAlignment="Center" FontWeight="Bold"/>
+                                    <TextBlock Grid.Column="9" Text="Major Tix" Style="{StaticResource CalLabel}" HorizontalAlignment="Center" FontWeight="Bold"/>
+                                    <TextBlock Grid.Column="10" Text="Minor Tix" Style="{StaticResource CalLabel}" HorizontalAlignment="Center" FontWeight="Bold"/>
+                                    <TextBlock Grid.Column="11" Text="Decimal" Style="{StaticResource CalLabel}" HorizontalAlignment="Center" FontWeight="Bold"/>
                                 </Grid>
 
                                 <!-- 12 Input Boxes -->
-                                <Grid Grid.Row="2" Margin="0,0,0,4">
+                                <Grid Grid.Row="2" Margin="0,0,0,6">
                                     <Grid.ColumnDefinitions>
-                                        <ColumnDefinition Width="1.4*"/>
-                                        <ColumnDefinition Width="0.95*"/>
-                                        <ColumnDefinition Width="0.85*"/>
-                                        <ColumnDefinition Width="0.95*"/>
-                                        <ColumnDefinition Width="0.85*"/>
-                                        <ColumnDefinition Width="0.95*"/>
-                                        <ColumnDefinition Width="0.95*"/>
-                                        <ColumnDefinition Width="0.95*"/>
-                                        <ColumnDefinition Width="0.85*"/>
-                                        <ColumnDefinition Width="0.95*"/>
-                                        <ColumnDefinition Width="0.95*"/>
-                                        <ColumnDefinition Width="0.85*"/>
+                                        <ColumnDefinition Width="1.5*"/>
+                                        <ColumnDefinition Width="1.0*"/>
+                                        <ColumnDefinition Width="0.9*"/>
+                                        <ColumnDefinition Width="1.0*"/>
+                                        <ColumnDefinition Width="0.9*"/>
+                                        <ColumnDefinition Width="1.0*"/>
+                                        <ColumnDefinition Width="1.0*"/>
+                                        <ColumnDefinition Width="1.0*"/>
+                                        <ColumnDefinition Width="0.9*"/>
+                                        <ColumnDefinition Width="1.0*"/>
+                                        <ColumnDefinition Width="1.0*"/>
+                                        <ColumnDefinition Width="0.9*"/>
                                     </Grid.ColumnDefinitions>
-                                    <TextBox x:Name="TxtChName" Grid.Column="0" Style="{StaticResource CalInputBox}" Margin="2,0" Height="28" Padding="3,1" FontSize="11.5"/>
-                                    <TextBox x:Name="TxtChUnits" Grid.Column="1" Style="{StaticResource CalInputBox}" Margin="2,0" Height="28" Padding="2,1" FontSize="11.5" TextAlignment="Center"/>
-                                    <TextBox x:Name="TxtChOffset" Grid.Column="2" Style="{StaticResource CalInputBox}" Margin="2,0" Height="28" Padding="2,1" FontSize="11.5" TextAlignment="Center"/>
-                                    <TextBox x:Name="TxtChFactor" Grid.Column="3" Style="{StaticResource CalInputBox}" Margin="2,0" Height="28" Padding="2,1" FontSize="11.5" TextAlignment="Center"/>
-                                    <TextBox x:Name="TxtChMin" Grid.Column="4" Style="{StaticResource CalInputBox}" Margin="2,0" Height="28" Padding="2,1" FontSize="11.5" TextAlignment="Center"/>
-                                    <TextBox x:Name="TxtChA1" Grid.Column="5" Style="{StaticResource CalInputBox}" Margin="2,0" Height="28" Padding="2,1" FontSize="11.5" TextAlignment="Center"/>
-                                    <TextBox x:Name="TxtChA2" Grid.Column="6" Style="{StaticResource CalInputBox}" Margin="2,0" Height="28" Padding="2,1" FontSize="11.5" TextAlignment="Center"/>
-                                    <TextBox x:Name="TxtChMax" Grid.Column="7" Style="{StaticResource CalInputBox}" Margin="2,0" Height="28" Padding="2,1" FontSize="11.5" TextAlignment="Center"/>
-                                    <TextBox x:Name="TxtChFilter" Grid.Column="8" Style="{StaticResource CalInputBox}" Margin="2,0" Height="28" Padding="2,1" FontSize="11.5" TextAlignment="Center"/>
-                                    <TextBox x:Name="TxtChMajorTicks" Grid.Column="9" Style="{StaticResource CalInputBox}" Margin="2,0" Height="28" Padding="2,1" FontSize="11.5" TextAlignment="Center"/>
-                                    <TextBox x:Name="TxtChMinorTicks" Grid.Column="10" Style="{StaticResource CalInputBox}" Margin="2,0" Height="28" Padding="2,1" FontSize="11.5" TextAlignment="Center"/>
-                                    <TextBox x:Name="TxtChDecimals" Grid.Column="11" Style="{StaticResource CalInputBox}" Margin="2,0" Height="28" Padding="2,1" FontSize="11.5" TextAlignment="Center"/>
+                                    <TextBox x:Name="TxtChName" Grid.Column="0" Style="{StaticResource CalInputBox}" Margin="3,0" Height="28" Padding="6,1" FontSize="12" FontWeight="Bold"/>
+                                    <TextBox x:Name="TxtChUnits" Grid.Column="1" Style="{StaticResource CalInputBox}" Margin="3,0" Height="28" Padding="2,1" FontSize="12" TextAlignment="Center"/>
+                                    <TextBox x:Name="TxtChOffset" Grid.Column="2" Style="{StaticResource CalInputBox}" Margin="3,0" Height="28" Padding="2,1" FontSize="12" TextAlignment="Center"/>
+                                    <TextBox x:Name="TxtChFactor" Grid.Column="3" Style="{StaticResource CalInputBox}" Margin="3,0" Height="28" Padding="2,1" FontSize="12" TextAlignment="Center"/>
+                                    <TextBox x:Name="TxtChMin" Grid.Column="4" Style="{StaticResource CalInputBox}" Margin="3,0" Height="28" Padding="2,1" FontSize="12" TextAlignment="Center"/>
+                                    <TextBox x:Name="TxtChA1" Grid.Column="5" Style="{StaticResource CalInputBox}" Margin="3,0" Height="28" Padding="2,1" FontSize="12" TextAlignment="Center"/>
+                                    <TextBox x:Name="TxtChA2" Grid.Column="6" Style="{StaticResource CalInputBox}" Margin="3,0" Height="28" Padding="2,1" FontSize="12" TextAlignment="Center"/>
+                                    <TextBox x:Name="TxtChMax" Grid.Column="7" Style="{StaticResource CalInputBox}" Margin="3,0" Height="28" Padding="2,1" FontSize="12" TextAlignment="Center"/>
+                                    <TextBox x:Name="TxtChFilter" Grid.Column="8" Style="{StaticResource CalInputBox}" Margin="3,0" Height="28" Padding="2,1" FontSize="12" TextAlignment="Center"/>
+                                    <TextBox x:Name="TxtChMajorTicks" Grid.Column="9" Style="{StaticResource CalInputBox}" Margin="3,0" Height="28" Padding="2,1" FontSize="12" TextAlignment="Center"/>
+                                    <TextBox x:Name="TxtChMinorTicks" Grid.Column="10" Style="{StaticResource CalInputBox}" Margin="3,0" Height="28" Padding="2,1" FontSize="12" TextAlignment="Center"/>
+                                    <TextBox x:Name="TxtChDecimals" Grid.Column="11" Style="{StaticResource CalInputBox}" Margin="3,0" Height="28" Padding="2,1" FontSize="12" TextAlignment="Center"/>
                                 </Grid>
 
                                 <!-- Subtitles: Formulas & Hints -->
                                 <Grid Grid.Row="3">
-                                    <TextBlock Text="Displayed value = Measured x Factor + Offser" Foreground="#88A0A8"
-                                               FontSize="10.5" FontWeight="SemiBold" HorizontalAlignment="Left" Margin="6,0,0,0"/>
-                                    <TextBlock Text="Filter: 0 No Filter, 0.99 = Heavy Filter" Foreground="#88A0A8"
-                                               FontSize="10.5" FontWeight="SemiBold" HorizontalAlignment="Right" Margin="0,0,6,0"/>
+                                    <TextBlock Text="Formula: Displayed Value = (Measured * Factor) + Offset" Foreground="#8AA2AF"
+                                               FontSize="11" FontWeight="SemiBold" HorizontalAlignment="Left" Margin="4,0,0,0"/>
+                                    <TextBlock Text="Filter: 0 = No Filter, 0.99 = Heavy Filter" Foreground="#8AA2AF"
+                                               FontSize="11" FontWeight="SemiBold" HorizontalAlignment="Right" Margin="0,0,4,0"/>
                                 </Grid>
                             </Grid>
                         </Border>
 
-                        <!-- Row 7: Footer Actions & Color Settings -->
-                        <Grid Grid.Row="7" Margin="0,4,0,0">
+                        <!-- 6: Footer Actions -->
+                        <Grid Grid.Row="6" Margin="0,8,0,0">
                             <Button x:Name="BtnSaveCal" Content="Set Calibrations" Style="{StaticResource ActiveCyanButton}"
-                                    Width="140" Height="32" HorizontalAlignment="Left" Click="BtnSaveCal_Click"/>
-
-                            <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center">
-                                <TextBlock Text="Screen Magnification (for jpg)" Style="{StaticResource CalLabel}" Margin="0,0,6,0" FontSize="11.5"/>
-                                <TextBox x:Name="TxtCalMag" Width="50" Height="28" Style="{StaticResource CalInputBox}" Margin="0,0,16,0" TextAlignment="Center"/>
-
-                                <Button x:Name="BtnSkinColor" Content="Skin Color" Style="{StaticResource DynoButton}"
-                                        Width="95" Height="28" Margin="0,0,8,0" Click="BtnSkinColor_Click"/>
-                                <Button x:Name="BtnBgColor" Content="Background Color" Style="{StaticResource DynoButton}"
-                                        Width="125" Height="28" Click="BtnBgColor_Click"/>
-                            </StackPanel>
+                                    Width="160" Height="34" HorizontalAlignment="Left" Click="BtnSaveCal_Click"/>
 
                             <Button x:Name="BtnCancelCal" Content="Cancel" Style="{StaticResource RedBorderButton}"
-                                    Width="90" Height="32" HorizontalAlignment="Right" Click="BtnCancelCal_Click"/>
+                                    Width="110" Height="34" HorizontalAlignment="Right" Click="BtnCancelCal_Click"/>
+                        </Grid>
+                    </Grid>
+                </Border>
+            </Grid>
+
+            <!-- ================= SET GEAR RATIO MODAL OVERLAY (Modern Cyberpunk Card Layout) ================= -->
+            <Grid x:Name="ModalGearRatioOverlay" Grid.Row="0" Grid.RowSpan="4" Visibility="Collapsed" Panel.ZIndex="1050">
+                <!-- Semi-transparent Backdrop: Clicking anywhere outside dialog closes it -->
+                <Rectangle Fill="#E6010305" MouseLeftButtonDown="BtnCloseGearRatio_Click" Cursor="Hand"/>
+                <Border x:Name="CardGearRatio" Width="450" VerticalAlignment="Center" HorizontalAlignment="Center"
+                        BorderBrush="#00F0FF" BorderThickness="1.8" CornerRadius="10"
+                        Background="#070E14" Effect="{StaticResource CyanGlow}" Padding="24,18">
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/> <!-- 0: Header -->
+                            <RowDefinition Height="Auto"/> <!-- 1: Section 1 - Engine RPM Target -->
+                            <RowDefinition Height="Auto"/> <!-- 2: Section 2 - User Defined Ratio -->
+                            <RowDefinition Height="Auto"/> <!-- 3: Section 3 - Set to current RPM2 -->
+                            <RowDefinition Height="Auto"/> <!-- 4: Help notes -->
+                            <RowDefinition Height="Auto"/> <!-- 5: Footer buttons -->
+                        </Grid.RowDefinitions>
+
+                        <!-- 0: Title Bar -->
+                        <Grid Grid.Row="0" Margin="0,0,0,14">
+                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                <Border Width="4" Height="16" Background="#00F0FF" CornerRadius="2" Margin="0,0,8,0"/>
+                                <TextBlock Text="SET GEAR RATIO" Foreground="#00F0FF" FontSize="15" FontWeight="Black" FontFamily="Consolas, Segoe UI"/>
+                            </StackPanel>
+                            <Button Content="&#x2715;" Style="{StaticResource RedBorderButton}"
+                                    Width="26" Height="26" FontSize="13" Padding="0" HorizontalAlignment="Right"
+                                    VerticalAlignment="Center" Cursor="Hand" Click="BtnCloseGearRatio_Click" ToolTip="Close"/>
+                        </Grid>
+
+                        <!-- 1: Section 1 - Engine RPM Target -->
+                        <Border Grid.Row="1" Background="#0A131A" BorderBrush="#163242" BorderThickness="1.2"
+                                CornerRadius="6" Padding="14,10" Margin="0,0,0,10">
+                            <Grid>
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto"/>
+                                    <RowDefinition Height="*"/>
+                                </Grid.RowDefinitions>
+                                
+                                <TextBlock Grid.Row="0" Text="ENGINE RPM" Style="{StaticResource CalSectionHeader}" Margin="0,0,0,6"/>
+
+                                <Grid Grid.Row="1">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto"/> <!-- Radio buttons -->
+                                        <ColumnDefinition Width="65"/>   <!-- Curly brace -->
+                                        <ColumnDefinition Width="*"/>    <!-- Ratio live display -->
+                                    </Grid.ColumnDefinitions>
+
+                                    <!-- Engine RPM Radio Buttons -->
+                                    <StackPanel Grid.Column="0" VerticalAlignment="Center">
+                                        <RadioButton x:Name="RadGr500" Content="500" GroupName="GrModeGroup" Style="{StaticResource CyberpunkRadioButton}" Checked="GrRadio_Checked"/>
+                                        <RadioButton x:Name="RadGr1000" Content="1000" GroupName="GrModeGroup" Style="{StaticResource CyberpunkRadioButton}" Checked="GrRadio_Checked"/>
+                                        <RadioButton x:Name="RadGr2000" Content="2000" GroupName="GrModeGroup" Style="{StaticResource CyberpunkRadioButton}" Checked="GrRadio_Checked"/>
+                                        <RadioButton x:Name="RadGr4000" Content="4000" IsChecked="True" GroupName="GrModeGroup" Style="{StaticResource CyberpunkRadioButton}" Checked="GrRadio_Checked"/>
+                                        <RadioButton x:Name="RadGr6000" Content="6000" GroupName="GrModeGroup" Style="{StaticResource CyberpunkRadioButton}" Checked="GrRadio_Checked"/>
+                                        <RadioButton x:Name="RadGr8000" Content="8000" GroupName="GrModeGroup" Style="{StaticResource CyberpunkRadioButton}" Checked="GrRadio_Checked"/>
+                                    </StackPanel>
+
+                                    <!-- Curly Brace } -->
+                                    <TextBlock Grid.Column="1" Text="}" FontSize="88" FontFamily="Segoe UI Light, Consolas" Foreground="#00F0FF"
+                                               VerticalAlignment="Center" HorizontalAlignment="Center" Margin="0,-16,0,0" Opacity="0.85"/>
+
+                                    <!-- Ratio Display -->
+                                    <StackPanel Grid.Column="2" VerticalAlignment="Center" HorizontalAlignment="Center">
+                                        <TextBlock Text="Ratio" Foreground="#8AA2AF" FontSize="12" FontWeight="SemiBold" HorizontalAlignment="Center" Margin="0,0,0,5"/>
+                                        <Border Width="110" Height="44" Background="#04090E" BorderBrush="#00F0FF" BorderThickness="1.5" CornerRadius="6">
+                                            <TextBlock x:Name="TxtGrTargetRatio" Text="0.00" Foreground="#00F0FF" FontFamily="Consolas, Segoe UI" FontSize="22" FontWeight="Bold" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                        </Border>
+                                    </StackPanel>
+                                </Grid>
+                            </Grid>
+                        </Border>
+
+                        <!-- 2: Section 2 - User Defined Ratio -->
+                        <Border Grid.Row="2" Background="#0A131A" BorderBrush="#163242" BorderThickness="1.2"
+                                CornerRadius="6" Padding="14,10" Margin="0,0,0,10">
+                            <Grid>
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto"/>
+                                    <RowDefinition Height="Auto"/>
+                                </Grid.RowDefinitions>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="110"/>
+                                </Grid.ColumnDefinitions>
+
+                                <!-- Column Headers -->
+                                <TextBlock Grid.Row="0" Grid.Column="0" Text="User Defined Gear Ratio" Foreground="#8AA2AF" FontSize="12" FontWeight="SemiBold" Margin="0,0,0,6"/>
+                                <TextBlock Grid.Row="0" Grid.Column="1" Text="RPM" Foreground="#8AA2AF" FontSize="12" FontWeight="SemiBold" HorizontalAlignment="Center" Margin="0,0,0,6"/>
+
+                                <!-- Inputs & Calculated RPM -->
+                                <StackPanel Grid.Row="1" Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
+                                    <RadioButton x:Name="RadGrCustom" GroupName="GrModeGroup" Style="{StaticResource CyberpunkRadioButton}" VerticalAlignment="Center" Margin="0,0,10,0" Checked="GrRadio_Checked"/>
+                                    <TextBox x:Name="TxtGrCustomRatio" Style="{StaticResource CalInputBox}" Width="75" Height="34" FontSize="15" FontWeight="Bold" TextAlignment="Center" Text="5.00" TextChanged="TxtGrCustomRatio_TextChanged"/>
+                                </StackPanel>
+
+                                <Border Grid.Row="1" Grid.Column="1" Width="110" Height="40" Background="#04090E" BorderBrush="#FFE500" BorderThickness="1.5" CornerRadius="6" HorizontalAlignment="Center">
+                                    <TextBlock x:Name="TxtGrCalculatedRpm" Text="0" Foreground="#FFE600" FontFamily="Consolas, Segoe UI" FontSize="20" FontWeight="Bold" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                </Border>
+                            </Grid>
+                        </Border>
+
+                        <!-- 3: Section 3 - Set to current RPM2 -->
+                        <Border Grid.Row="3" Background="#0A131A" BorderBrush="#163242" BorderThickness="1.2"
+                                CornerRadius="6" Padding="14,10" Margin="0,0,0,10">
+                            <Grid>
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto"/>
+                                    <RowDefinition Height="Auto"/>
+                                </Grid.RowDefinitions>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="110"/>
+                                </Grid.ColumnDefinitions>
+
+                                <!-- Header -->
+                                <TextBlock Grid.Row="0" Grid.ColumnSpan="2" Text="Set to current RPM2:" Foreground="#8AA2AF" FontSize="12" FontWeight="SemiBold" Margin="0,0,0,6"/>
+
+                                <!-- Ratio & Live Clamp RPM -->
+                                <StackPanel Grid.Row="1" Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
+                                    <RadioButton x:Name="RadGrRpm2" GroupName="GrModeGroup" Style="{StaticResource CyberpunkRadioButton}" VerticalAlignment="Center" Margin="0,0,10,0" Checked="GrRadio_Checked"/>
+                                    <Border Width="75" Height="34" Background="#04090E" BorderBrush="#008099" BorderThickness="1.2" CornerRadius="4">
+                                        <TextBlock x:Name="TxtGrRpm2Ratio" Text="0.00" Foreground="#FFFFFF" FontFamily="Consolas, Segoe UI" FontSize="15" FontWeight="Bold" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                    </Border>
+                                </StackPanel>
+
+                                <Border Grid.Row="1" Grid.Column="1" Width="110" Height="40" Background="#04090E" BorderBrush="#00F0FF" BorderThickness="1.5" CornerRadius="6" HorizontalAlignment="Center">
+                                    <TextBlock x:Name="TxtGrRpm2Val" Text="0" Foreground="#00F0FF" FontFamily="Consolas, Segoe UI" FontSize="20" FontWeight="Bold" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                </Border>
+                            </Grid>
+                        </Border>
+
+                        <!-- 4: Help notes -->
+                        <StackPanel Grid.Row="4" Margin="4,2,4,12">
+                            <TextBlock Text="Select target engine speed, or target gear ratio." Foreground="#8AA2AF" FontSize="11" Margin="0,0,0,2"/>
+                            <TextBlock Text="Click SET when stable to accept set ratio." Foreground="#8AA2AF" FontSize="11"/>
+                        </StackPanel>
+
+                        <!-- 5: Footer Actions -->
+                        <Grid Grid.Row="5">
+                            <Button x:Name="BtnGrSet" Content="SET" Style="{StaticResource ActiveCyanButton}"
+                                    Width="120" Height="36" HorizontalAlignment="Left" Click="BtnGrSet_Click"/>
+                            <Button x:Name="BtnGrCancel" Content="Cancel" Style="{StaticResource RedBorderButton}"
+                                    Width="100" Height="36" HorizontalAlignment="Right" Click="BtnCloseGearRatio_Click"/>
                         </Grid>
                     </Grid>
                 </Border>
