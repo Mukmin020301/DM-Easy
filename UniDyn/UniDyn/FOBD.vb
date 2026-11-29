@@ -37,4 +37,21 @@
             Case "S" : Bpar.Text = "N"
         End Select
     End Sub
+
+    ' Dipanggil oleh skrin ECU / OBD (XAML): naikkan event yang sama macam butang lama.
+    Friend Sub WpfOpenPort()
+        RaiseEvent OBDOpen()
+    End Sub
+    Friend Sub WpfSet()
+        RaiseEvent OBDSav()
+    End Sub
+    Friend Sub WpfSendNow()
+        RaiseEvent OBDSndI()
+    End Sub
+    Friend Sub WpfCheckCodes()
+        RaiseEvent OBDchk()
+    End Sub
+    Friend Sub WpfClearCodes()
+        RaiseEvent OBDclr()
+    End Sub
 End Class

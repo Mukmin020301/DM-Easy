@@ -8,6 +8,7 @@ Imports System.Windows.Controls
 Imports System.Windows.Input
 Imports System.Windows.Interop
 Imports System.Windows.Media
+Imports System.Windows.Media.Effects
 Imports System.Windows.Media.Imaging
 Imports System.Windows.Shapes
 
@@ -102,8 +103,8 @@ Public Class DynoGraphWindow
         End If
 
         If BtnThemeGraph IsNot Nothing Then
-            BtnThemeGraph.Content = If(isLight, ChrW(&H263E) & " DARK", ChrW(&H2600) & " LIGHT")
-            BtnThemeGraph.ToolTip = If(isLight, "Switch to Dark Motorsport Theme", "Switch to Classic DynoMAS Teal Light Theme")
+            BtnThemeGraph.Content = If(isLight, "DARK", "LIGHT")
+            BtnThemeGraph.ToolTip = If(isLight, "Switch to Dark Motorsport Theme", "Switch to Classic DYNOMAS Teal Light Theme")
         End If
 
         If isLight Then
@@ -124,7 +125,7 @@ Public Class DynoGraphWindow
             End If
 
             If TxtShopName IsNot Nothing Then TxtShopName.Foreground = New SolidColorBrush(Color.FromRgb(204, 0, 0)) ' Bold Red
-            If TxtShopContact IsNot Nothing Then TxtShopContact.Foreground = New SolidColorBrush(Color.FromRgb(0, 136, 0)) ' Green
+            If TxtShopContact IsNot Nothing Then TxtShopContact.Foreground = New SolidColorBrush(Color.FromRgb(71, 85, 105)) ' Secondary text
             If TxtRunPath IsNot Nothing Then TxtRunPath.Foreground = New SolidColorBrush(Color.FromRgb(30, 41, 59))
             If ComStatusBorder IsNot Nothing Then
                 ComStatusBorder.Background = New SolidColorBrush(Color.FromRgb(240, 250, 252))
@@ -175,6 +176,74 @@ Public Class DynoGraphWindow
             Resources("ThemeGraphActiveBtnBg") = New SolidColorBrush(Color.FromRgb(0, 136, 136))
             Resources("ThemeGraphActiveBtnFg") = New SolidColorBrush(Color.FromRgb(255, 255, 255))
             Resources("ThemeGraphActiveBtnBorder") = New SolidColorBrush(Color.FromRgb(0, 92, 92))
+
+            ' Setup Modal (Light Mode)
+            If SetupModal IsNot Nothing Then
+                SetupModal.Background = New SolidColorBrush(Color.FromArgb(160, 0, 40, 40))
+            End If
+            If CardSetupMain IsNot Nothing Then
+                CardSetupMain.Background = Brushes.White
+                CardSetupMain.BorderBrush = New SolidColorBrush(Color.FromRgb(0, 168, 168))
+                CardSetupMain.Effect = New DropShadowEffect With {.Color = Colors.Black, .BlurRadius = 24, .Opacity = 0.25, .ShadowDepth = 4}
+            End If
+            If IconSetupHeader IsNot Nothing Then IconSetupHeader.Fill = New SolidColorBrush(Color.FromRgb(0, 106, 114))
+            If TxtSetupHeader IsNot Nothing Then TxtSetupHeader.Foreground = New SolidColorBrush(Color.FromRgb(0, 106, 114))
+
+            If CardSetupFilter IsNot Nothing Then
+                CardSetupFilter.Background = New SolidColorBrush(Color.FromRgb(244, 249, 249))
+                CardSetupFilter.BorderBrush = New SolidColorBrush(Color.FromRgb(182, 211, 214))
+            End If
+            If CardSetupChannels IsNot Nothing Then
+                CardSetupChannels.Background = New SolidColorBrush(Color.FromRgb(244, 249, 249))
+                CardSetupChannels.BorderBrush = New SolidColorBrush(Color.FromRgb(182, 211, 214))
+            End If
+            If CardSetupScale IsNot Nothing Then
+                CardSetupScale.Background = New SolidColorBrush(Color.FromRgb(244, 249, 249))
+                CardSetupScale.BorderBrush = New SolidColorBrush(Color.FromRgb(182, 211, 214))
+            End If
+
+            If TxtHdrFilter IsNot Nothing Then TxtHdrFilter.Foreground = New SolidColorBrush(Color.FromRgb(0, 106, 114))
+            If TxtHdrFilterSub IsNot Nothing Then TxtHdrFilterSub.Foreground = New SolidColorBrush(Color.FromRgb(71, 85, 105))
+
+            Dim darkSlate As New SolidColorBrush(Color.FromRgb(30, 41, 59))
+            If TxtLblChanX IsNot Nothing Then TxtLblChanX.Foreground = darkSlate
+            If TxtLblChanY1 IsNot Nothing Then TxtLblChanY1.Foreground = darkSlate
+            If TxtLblChanY2 IsNot Nothing Then TxtLblChanY2.Foreground = darkSlate
+            If TxtLblChanY3 IsNot Nothing Then TxtLblChanY3.Foreground = darkSlate
+            If TxtLblChanY4 IsNot Nothing Then TxtLblChanY4.Foreground = darkSlate
+
+            If TxtLblScaleX IsNot Nothing Then TxtLblScaleX.Foreground = darkSlate
+            If TxtLblScaleAna IsNot Nothing Then TxtLblScaleAna.Foreground = darkSlate
+            If TxtLblScaleY1 IsNot Nothing Then TxtLblScaleY1.Foreground = darkSlate
+            If TxtLblScaleY2 IsNot Nothing Then TxtLblScaleY2.Foreground = darkSlate
+
+            Dim lightInputBg As Brush = Brushes.White
+            Dim lightInputBorder As New SolidColorBrush(Color.FromRgb(148, 163, 184))
+            If TxtFilterAvg IsNot Nothing Then
+                TxtFilterAvg.Background = lightInputBg
+                TxtFilterAvg.Foreground = New SolidColorBrush(Color.FromRgb(0, 106, 114))
+                TxtFilterAvg.BorderBrush = lightInputBorder
+            End If
+            If TxtScaleX IsNot Nothing Then
+                TxtScaleX.Background = lightInputBg
+                TxtScaleX.Foreground = New SolidColorBrush(Color.FromRgb(0, 106, 114))
+                TxtScaleX.BorderBrush = lightInputBorder
+            End If
+            If TxtScaleAnaRef IsNot Nothing Then
+                TxtScaleAnaRef.Background = lightInputBg
+                TxtScaleAnaRef.Foreground = New SolidColorBrush(Color.FromRgb(180, 100, 0))
+                TxtScaleAnaRef.BorderBrush = lightInputBorder
+            End If
+            If TxtScaleY1 IsNot Nothing Then
+                TxtScaleY1.Background = lightInputBg
+                TxtScaleY1.Foreground = New SolidColorBrush(Color.FromRgb(204, 0, 0))
+                TxtScaleY1.BorderBrush = lightInputBorder
+            End If
+            If TxtScaleY2 IsNot Nothing Then
+                TxtScaleY2.Background = lightInputBg
+                TxtScaleY2.Foreground = New SolidColorBrush(Color.FromRgb(0, 102, 204))
+                TxtScaleY2.BorderBrush = lightInputBorder
+            End If
         Else
             ' ===== MODERN DARK MOTORSPORT THEME =====
             If GraphOuterBorder IsNot Nothing Then
@@ -193,7 +262,7 @@ Public Class DynoGraphWindow
             End If
 
             If TxtShopName IsNot Nothing Then TxtShopName.Foreground = New SolidColorBrush(Color.FromRgb(255, 51, 68))
-            If TxtShopContact IsNot Nothing Then TxtShopContact.Foreground = New SolidColorBrush(Color.FromRgb(0, 255, 102))
+            If TxtShopContact IsNot Nothing Then TxtShopContact.Foreground = New SolidColorBrush(Color.FromRgb(144, 164, 174))
             If TxtRunPath IsNot Nothing Then TxtRunPath.Foreground = New SolidColorBrush(Color.FromRgb(128, 216, 255))
             If ComStatusBorder IsNot Nothing Then
                 ComStatusBorder.Background = New SolidColorBrush(Color.FromRgb(4, 18, 26))
@@ -240,11 +309,151 @@ Public Class DynoGraphWindow
             Resources("ThemeGraphActiveBtnBg") = New SolidColorBrush(Color.FromRgb(0, 102, 102))
             Resources("ThemeGraphActiveBtnFg") = New SolidColorBrush(Color.FromRgb(255, 255, 255))
             Resources("ThemeGraphActiveBtnBorder") = New SolidColorBrush(Color.FromRgb(0, 240, 255))
+
+            ' Setup Modal (Dark Mode)
+            If SetupModal IsNot Nothing Then
+                SetupModal.Background = New SolidColorBrush(Color.FromArgb(221, 2, 6, 10))
+            End If
+            If CardSetupMain IsNot Nothing Then
+                CardSetupMain.Background = New SolidColorBrush(Color.FromRgb(7, 19, 27))
+                CardSetupMain.BorderBrush = New SolidColorBrush(Color.FromRgb(0, 229, 255))
+                CardSetupMain.Effect = Nothing
+            End If
+            If IconSetupHeader IsNot Nothing Then IconSetupHeader.Fill = New SolidColorBrush(Color.FromRgb(0, 240, 255))
+            If TxtSetupHeader IsNot Nothing Then TxtSetupHeader.Foreground = New SolidColorBrush(Color.FromRgb(0, 240, 255))
+
+            If CardSetupFilter IsNot Nothing Then
+                CardSetupFilter.Background = New SolidColorBrush(Color.FromRgb(9, 26, 36))
+                CardSetupFilter.BorderBrush = New SolidColorBrush(Color.FromRgb(14, 45, 62))
+            End If
+            If CardSetupChannels IsNot Nothing Then
+                CardSetupChannels.Background = New SolidColorBrush(Color.FromRgb(9, 26, 36))
+                CardSetupChannels.BorderBrush = New SolidColorBrush(Color.FromRgb(14, 45, 62))
+            End If
+            If CardSetupScale IsNot Nothing Then
+                CardSetupScale.Background = New SolidColorBrush(Color.FromRgb(9, 26, 36))
+                CardSetupScale.BorderBrush = New SolidColorBrush(Color.FromRgb(14, 45, 62))
+            End If
+
+            If TxtHdrFilter IsNot Nothing Then TxtHdrFilter.Foreground = New SolidColorBrush(Color.FromRgb(0, 240, 255))
+            If TxtHdrFilterSub IsNot Nothing Then TxtHdrFilterSub.Foreground = New SolidColorBrush(Color.FromRgb(120, 144, 156))
+
+            Dim cyanGray As New SolidColorBrush(Color.FromRgb(176, 190, 197))
+            If TxtLblChanX IsNot Nothing Then TxtLblChanX.Foreground = cyanGray
+            If TxtLblChanY1 IsNot Nothing Then TxtLblChanY1.Foreground = cyanGray
+            If TxtLblChanY2 IsNot Nothing Then TxtLblChanY2.Foreground = cyanGray
+            If TxtLblChanY3 IsNot Nothing Then TxtLblChanY3.Foreground = cyanGray
+            If TxtLblChanY4 IsNot Nothing Then TxtLblChanY4.Foreground = cyanGray
+
+            If TxtLblScaleX IsNot Nothing Then TxtLblScaleX.Foreground = cyanGray
+            If TxtLblScaleAna IsNot Nothing Then TxtLblScaleAna.Foreground = cyanGray
+            If TxtLblScaleY1 IsNot Nothing Then TxtLblScaleY1.Foreground = cyanGray
+            If TxtLblScaleY2 IsNot Nothing Then TxtLblScaleY2.Foreground = cyanGray
+
+            Dim darkInputBg As New SolidColorBrush(Color.FromRgb(3, 10, 15))
+            Dim darkInputBorder As New SolidColorBrush(Color.FromRgb(0, 142, 155))
+            If TxtFilterAvg IsNot Nothing Then
+                TxtFilterAvg.Background = darkInputBg
+                TxtFilterAvg.Foreground = New SolidColorBrush(Color.FromRgb(0, 240, 255))
+                TxtFilterAvg.BorderBrush = darkInputBorder
+            End If
+            If TxtScaleX IsNot Nothing Then
+                TxtScaleX.Background = darkInputBg
+                TxtScaleX.Foreground = New SolidColorBrush(Color.FromRgb(0, 240, 255))
+                TxtScaleX.BorderBrush = darkInputBorder
+            End If
+            If TxtScaleAnaRef IsNot Nothing Then
+                TxtScaleAnaRef.Background = darkInputBg
+                TxtScaleAnaRef.Foreground = New SolidColorBrush(Color.FromRgb(255, 170, 0))
+                TxtScaleAnaRef.BorderBrush = New SolidColorBrush(Color.FromRgb(170, 102, 0))
+            End If
+            If TxtScaleY1 IsNot Nothing Then
+                TxtScaleY1.Background = darkInputBg
+                TxtScaleY1.Foreground = New SolidColorBrush(Color.FromRgb(255, 51, 68))
+                TxtScaleY1.BorderBrush = New SolidColorBrush(Color.FromRgb(153, 17, 34))
+            End If
+            If TxtScaleY2 IsNot Nothing Then
+                TxtScaleY2.Background = darkInputBg
+                TxtScaleY2.Foreground = New SolidColorBrush(Color.FromRgb(0, 240, 255))
+                TxtScaleY2.BorderBrush = darkInputBorder
+            End If
         End If
+
+        ApplyPolishTheme(isLight)
 
         If Me.IsLoaded Then
             PlotAll()
         End If
+    End Sub
+
+    Private Shared Function Rgb(ByVal r As Byte, ByVal g As Byte, ByVal b As Byte) As SolidColorBrush
+        Return New SolidColorBrush(Color.FromRgb(r, g, b))
+    End Function
+
+    ' Theme colours for the polished chrome: title strip, run rows, run tags, watermark and red buttons.
+    ' Run colours match each run's plot lines so the rows read as the chart legend.
+    Private Sub ApplyPolishTheme(ByVal isLight As Boolean)
+        Dim rowBorders(), runHeads(), runMax() As SolidColorBrush
+        Dim rowBg, statsFg, mutedFg As SolidColorBrush
+
+        If isLight Then
+            rowBg = Rgb(244, 249, 249)
+            statsFg = Rgb(30, 41, 59)
+            mutedFg = Rgb(100, 116, 139)
+            runHeads = {Rgb(0, 106, 114), Rgb(200, 100, 0), Rgb(0, 128, 60), Rgb(150, 120, 0)}
+            rowBorders = {Rgb(0, 140, 150), Rgb(220, 160, 90), Rgb(120, 190, 140), Rgb(200, 180, 100)}
+            runMax = {Rgb(71, 85, 105), Rgb(71, 85, 105), Rgb(71, 85, 105), Rgb(71, 85, 105)}
+
+            If TxtGraphTitle IsNot Nothing Then TxtGraphTitle.Foreground = Rgb(0, 106, 114)
+            If WatermarkInk IsNot Nothing Then WatermarkInk.Fill = Rgb(30, 41, 59)
+            If TxtDuration IsNot Nothing Then TxtDuration.Foreground = statsFg
+            If TxtTargetRef IsNot Nothing Then TxtTargetRef.Foreground = Rgb(180, 100, 0)
+
+            If BadgeRun1 IsNot Nothing Then BadgeRun1.Background = Brushes.White : BadgeRun1.BorderBrush = Rgb(0, 136, 136)
+            If BadgeRun2 IsNot Nothing Then BadgeRun2.Background = Brushes.White : BadgeRun2.BorderBrush = Rgb(200, 120, 40)
+            If TxtRun1Badge IsNot Nothing Then TxtRun1Badge.Foreground = Rgb(0, 106, 114)
+            If TxtRun2Badge IsNot Nothing Then TxtRun2Badge.Foreground = Rgb(180, 100, 0)
+
+            Resources("ThemeGraphRedBtnBg") = Brushes.White
+            Resources("ThemeGraphRedBtnFg") = Rgb(204, 0, 0)
+            Resources("ThemeGraphRedBtnBorder") = Rgb(204, 0, 0)
+        Else
+            rowBg = Rgb(9, 26, 36)
+            statsFg = Rgb(236, 239, 241)
+            mutedFg = Rgb(84, 110, 122)
+            runHeads = {Rgb(0, 240, 255), Rgb(255, 153, 0), Rgb(0, 230, 118), Rgb(255, 214, 0)}
+            rowBorders = {Rgb(0, 142, 155), Rgb(178, 107, 0), Rgb(0, 128, 51), Rgb(136, 119, 0)}
+            runMax = {Rgb(128, 216, 255), Rgb(255, 224, 130), Rgb(165, 214, 167), Rgb(255, 245, 157)}
+
+            If TxtGraphTitle IsNot Nothing Then TxtGraphTitle.Foreground = Rgb(0, 240, 255)
+            If WatermarkInk IsNot Nothing Then WatermarkInk.Fill = Brushes.White
+            If TxtDuration IsNot Nothing Then TxtDuration.Foreground = statsFg
+            If TxtTargetRef IsNot Nothing Then TxtTargetRef.Foreground = Rgb(255, 170, 0)
+
+            If BadgeRun1 IsNot Nothing Then BadgeRun1.Background = Rgb(4, 18, 26) : BadgeRun1.BorderBrush = Rgb(0, 162, 176)
+            If BadgeRun2 IsNot Nothing Then BadgeRun2.Background = Rgb(4, 18, 26) : BadgeRun2.BorderBrush = Rgb(170, 102, 0)
+            If TxtRun1Badge IsNot Nothing Then TxtRun1Badge.Foreground = Rgb(0, 240, 255)
+            If TxtRun2Badge IsNot Nothing Then TxtRun2Badge.Foreground = Rgb(255, 153, 0)
+
+            Resources("ThemeGraphRedBtnBg") = Rgb(34, 7, 10)
+            Resources("ThemeGraphRedBtnFg") = Rgb(255, 51, 68)
+            Resources("ThemeGraphRedBtnBorder") = Rgb(204, 17, 34)
+        End If
+
+        If TxtGraphSubtitle IsNot Nothing Then TxtGraphSubtitle.Foreground = mutedFg
+        If TxtGraphHint IsNot Nothing Then TxtGraphHint.Foreground = mutedFg
+        If TxtCursorLabel IsNot Nothing Then TxtCursorLabel.Foreground = mutedFg
+
+        Dim rows() As Border = {RowRun1, RowRun2, RowRun3, RowRun4}
+        Dim heads() As TextBlock = {TxtHeaderRun1, TxtHeaderRun2, TxtHeaderRun3, TxtHeaderRun4}
+        Dim stats() As TextBlock = {TxtStatsRun1, TxtStatsRun2, TxtStatsRun3, TxtStatsRun4}
+        Dim maxs() As TextBlock = {TxtMaxRun1, TxtMaxRun2, TxtMaxRun3, TxtMaxRun4}
+        For i = 0 To 3
+            If rows(i) IsNot Nothing Then rows(i).Background = rowBg : rows(i).BorderBrush = rowBorders(i)
+            If heads(i) IsNot Nothing Then heads(i).Foreground = runHeads(i)
+            If stats(i) IsNot Nothing Then stats(i).Foreground = statsFg
+            If maxs(i) IsNot Nothing Then maxs(i).Foreground = runMax(i)
+        Next
     End Sub
 
     Private Sub DynoGraphWindow_Loaded(ByVal sender As Object, ByVal e As RoutedEventArgs)
@@ -314,13 +523,13 @@ Public Class DynoGraphWindow
         runFiles(1) = "PULL_RUN23.CSV"
         runFiles(2) = "BASELINE_PULL.CSV"
 
-        TxtShopName.Text = "KZR RESEARCH AND DEVELOPMENT"
+        TxtShopName.Text = "DYNOMAS"
         TxtShopContact.Text = "TEL: 017 4094 599"
         TxtRunPath.Text = "C:\Dynomas\RUN"
         TxtTimestamp.Text = "15/11/2026 01:24:39"
         TxtDuration.Text = "12.4s"
-        TxtRun1Badge.Text = "RUN: 23"
-        TxtRun2Badge.Text = "RUN: 22"
+        TxtRun1Badge.Text = "RUN 23"
+        TxtRun2Badge.Text = "RUN 22"
         BtnLoadRun2.Content = "BASELINE_PULL.CSV"
 
         ' Populate Run 1 (Tuned: 35.8 HP @ 8800 RPM, 30.5 Nm @ 7200 RPM, AFR 12.8)
@@ -362,7 +571,7 @@ Public Class DynoGraphWindow
     Public Sub UpdateHeader()
         Try
             If UniDyn.Instance IsNot Nothing Then
-                TxtShopName.Text = If(String.IsNullOrEmpty(UniDyn.Instance.ShopName), "KZR RESEARCH AND DEVELOPMENT", UniDyn.Instance.ShopName)
+                TxtShopName.Text = If(String.IsNullOrEmpty(UniDyn.Instance.ShopName), "DYNOMAS", UniDyn.Instance.ShopName)
                 TxtShopContact.Text = If(String.IsNullOrEmpty(UniDyn.Instance.ShopCont), "TEL: 017 4094 599", UniDyn.Instance.ShopCont)
                 TxtRunPath.Text = If(String.IsNullOrEmpty(UniDyn.Instance.runfile), "C:\Dynomas\RUN", UniDyn.Instance.runfile)
                 TxtTimestamp.Text = DateTime.Now.ToString("dd/MM/yyyy HH:mm:ss")
@@ -442,7 +651,7 @@ Public Class DynoGraphWindow
             runActive(1) = (maxPoints > 5 OrElse FileDat(1, 10, ind(1, 1)) > 0)
             runNumbers(1) = If(UniDyn.Instance IsNot Nothing, UniDyn.Instance.run.ToString(), "1")
             runTimes(1) = If(UniDyn.Instance IsNot Nothing, UniDyn.Instance.timelaps.ToString("F1") & "s", "0.0s")
-            TxtRun1Badge.Text = "RUN: " & runNumbers(1)
+            TxtRun1Badge.Text = "RUN " & runNumbers(1)
 
             RecalculateExtremes(1)
         Catch ex As Exception
@@ -501,7 +710,7 @@ Public Class DynoGraphWindow
             runActive(ch) = (ptIndex > 5)
 
             If ch = 2 Then
-                TxtRun2Badge.Text = "RUN: " & runNumbers(2)
+                TxtRun2Badge.Text = "RUN " & runNumbers(2)
                 BtnLoadRun2.Content = System.IO.Path.GetFileNameWithoutExtension(filePath)
             ElseIf ch = 3 Then
                 BtnLoadRun3.Content = "RUN " & runNumbers(3)
@@ -922,13 +1131,13 @@ Public Class DynoGraphWindow
 
         If hasData Then
             Dim curXVal As Double = _curXmin + _xmark * (_curXmax - _curXmin)
-            TxtCursorX.Text = "RPM: " & curXVal.ToString("N0")
+            TxtCursorX.Text = "RPM " & curXVal.ToString("N0")
 
             Dim targetAfr As Double = 12.8
             If UniDyn.Instance IsNot Nothing AndAlso UniDyn.Instance.AnaRef >= 8.0 AndAlso UniDyn.Instance.AnaRef <= 25.0 Then
                 targetAfr = UniDyn.Instance.AnaRef
             End If
-            TxtTargetRef.Text = "TARGET AFR: " & targetAfr.ToString("F1")
+            TxtTargetRef.Text = "TARGET AFR " & targetAfr.ToString("F1")
 
             UpdateRunStatsDisplay(1, curXVal, TxtHeaderRun1, TxtStatsRun1, TxtMaxRun1)
             UpdateRunStatsDisplay(2, curXVal, TxtHeaderRun2, TxtStatsRun2, TxtMaxRun2)
@@ -936,7 +1145,7 @@ Public Class DynoGraphWindow
             UpdateRunStatsDisplay(4, curXVal, TxtHeaderRun4, TxtStatsRun4, TxtMaxRun4)
         Else
             TxtCursorX.Text = "NO PULL LOADED"
-            TxtTargetRef.Text = "TARGET AFR: 12.8"
+            TxtTargetRef.Text = "TARGET AFR 12.8"
             ResetRunStatsDisplay(1, TxtHeaderRun1, TxtStatsRun1, TxtMaxRun1)
             ResetRunStatsDisplay(2, TxtHeaderRun2, TxtStatsRun2, TxtMaxRun2)
             ResetRunStatsDisplay(3, TxtHeaderRun3, TxtStatsRun3, TxtMaxRun3)
@@ -944,10 +1153,12 @@ Public Class DynoGraphWindow
         End If
     End Sub
 
+    Private Shared ReadOnly DASH As String = ChrW(&H2013)
+
     Private Sub ResetRunStatsDisplay(ByVal ch As Integer, ByVal headerTxt As TextBlock, ByVal statsTxt As TextBlock, ByVal maxTxt As TextBlock)
         headerTxt.Text = "■ RUN " & ch & If(ch = 1, " (CURRENT)", "")
-        statsTxt.Text = "HP: -  |  TORK: -  |  AFR: -"
-        maxTxt.Text = "MAX: -"
+        statsTxt.Text = "HP " & DASH & "   TORK " & DASH & "   AFR " & DASH
+        maxTxt.Text = "MAX " & DASH
     End Sub
 
     Private Sub UpdateRunStatsDisplay(ByVal ch As Integer, ByVal targetX As Double, ByVal headerTxt As TextBlock, ByVal statsTxt As TextBlock, ByVal maxTxt As TextBlock)
@@ -974,14 +1185,14 @@ Public Class DynoGraphWindow
         Dim curHp As Double = FileDat(ch, bestIndex, ind(ch, 3))
         Dim curAfr As Double = FileDat(ch, bestIndex, ind(ch, 4))
 
-        statsTxt.Text = String.Format("HP: {0,5:F1} | TORK: {1,5:F1} Nm | AFR: {2,4:F1}", curHp, curTorq, curAfr)
+        statsTxt.Text = String.Format("HP {0:F1}   TORK {1:F1} Nm   AFR {2:F1}", curHp, curTorq, curAfr)
 
         Dim maxHp As Double = Datmax(ch, ind(ch, 3))
         Dim maxHpRpm As Double = FileDat(ch, indmax(ch, ind(ch, 3)), ind(ch, 1))
         Dim maxTorq As Double = Datmax(ch, ind(ch, 2))
         Dim maxTorqRpm As Double = FileDat(ch, indmax(ch, ind(ch, 2)), ind(ch, 1))
 
-        maxTxt.Text = String.Format("MAX: {0:F1} HP @ {1:N0} RPM", maxHp, maxHpRpm)
+        maxTxt.Text = String.Format("MAX {0:F1} HP @ {1:N0} RPM", maxHp, maxHpRpm)
     End Sub
 
     ' Mouse Interaction for interactive cursor
@@ -1076,8 +1287,8 @@ Public Class DynoGraphWindow
             Next
         Next
 
-        TxtRun2Badge.Text = "RUN: -"
-        BtnLoadRun2.Content = "CLICK TO LOAD FILE"
+        TxtRun2Badge.Text = "RUN " & DASH
+        BtnLoadRun2.Content = "LOAD RUN FILE"
         BtnLoadRun3.Content = "GRAF 3"
         BtnLoadRun4.Content = "GRAF 4"
 
@@ -1119,7 +1330,7 @@ Public Class DynoGraphWindow
         Try
             Dim printDlg As New PrintDialog()
             If printDlg.ShowDialog() = True Then
-                printDlg.PrintVisual(RootGrid, "DynoMAS Power & Torque Graph Report")
+                printDlg.PrintVisual(RootGrid, "DYNOMAS Power & Torque Graph Report")
             End If
         Catch ex As Exception
             MessageBox.Show("Printing Error: " & ex.Message, "Print Failed", MessageBoxButton.OK, MessageBoxImage.Error)
@@ -1136,7 +1347,7 @@ Public Class DynoGraphWindow
 
             If sfd.ShowDialog() = True Then
                 Using sw As New StreamWriter(sfd.FileName)
-                    sw.WriteLine("Focus Applied Technologies DynoMAS Dynamometer Pull Report")
+                    sw.WriteLine("DYNOMAS Dynamometer Pull Report")
                     sw.WriteLine(String.Format("Run Number: {0}, Date: {1}, Shop: {2}, Contact: {3}", runNumbers(1), DateTime.Now.ToString("g"), TxtShopName.Text, TxtShopContact.Text))
                     sw.WriteLine(String.Format("Peak Power: {0}, Peak Torque: {1}", TxtMaxRun1.Text, ""))
                     sw.WriteLine("Time (s),Dyno RPM,Clamp RPM,Engine RPM,Dyno Torque,Engine Torque,Power (kW),Power (HP),Load (%),Throttle (%),AFR 1,AFR 2,Boost / MAP,Temp (C),Distance (m),Speed (km/h)")
@@ -1159,6 +1370,14 @@ Public Class DynoGraphWindow
     End Sub
 
     ' Setup Modal
+    Public Sub OpenSetupModal()
+        SetupModal.Visibility = Visibility.Visible
+    End Sub
+
+    Public Sub CloseSetupModal()
+        SetupModal.Visibility = Visibility.Collapsed
+    End Sub
+
     Private Sub BtnSetup_Click(ByVal sender As Object, ByVal e As RoutedEventArgs)
         SetupModal.Visibility = Visibility.Visible
     End Sub

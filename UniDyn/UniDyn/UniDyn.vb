@@ -3448,6 +3448,15 @@ Public Class UniDyn
         End
     End Sub
 
+    ' Close dashboard WPF: guna semula Exit lama (M0, savecal, End)
+    Public Sub ExitFromWpf()
+        Try
+            If COMport.IsOpen Then COMport.Write("P0")   ' sifarkan output ATPS (slider baru)
+        Catch
+        End Try
+        Button1_Click(Nothing, EventArgs.Empty)
+    End Sub
+
 
     Private Sub Panel2_Paint(ByVal sender As System.Object, ByVal e As System.Windows.Forms.MouseEventArgs) Handles Panel2.Click
         Dim done As Boolean                             'This just pickus up "stray" clicks ment for dropping streched objects
@@ -4742,6 +4751,234 @@ Public Class UniDyn
             End Try
         End If
     End Sub
+
+    ' Butang OFFLINE pada dashboard WPF: guna semula pilihan COM port lama
+    Public Sub ChooseComPortFromWpf()
+        Try
+            Label5_Click(Nothing, EventArgs.Empty)
+        Catch ex As Exception
+            MessageBox.Show("Could not open the COM port: " & ex.Message, "COM Port")
+        End Try
+    End Sub
+
+    ' ===== Load mode untuk dashboard WPF: semua guna handler lama =====
+    Public ReadOnly Property WpfLoadMode As Integer     ' 0=tiada, 1=Manual, 2=Speed, 3=2-Point, 4=Acel
+        Get
+            If CBMan.Checked Then Return 1
+            If CBRPM.Checked Then Return 2
+            If CB2Point.Checked Then Return 3
+            If CBAcel.Checked Then Return 4
+            Return 0
+        End Get
+    End Property
+
+    Public ReadOnly Property WpfBrakeOn As Boolean
+        Get
+            Return brekon
+        End Get
+    End Property
+
+    Public ReadOnly Property WpfLoadStatus As String
+        Get
+            Return TBMode.Text
+        End Get
+    End Property
+
+    Private Function WpfLoadBox(ByVal field As String) As System.Windows.Forms.Control
+        Select Case field
+            Case "man" : Return TBMan
+            Case "rpm" : Return TBrpmSP
+            Case "rpm1" : Return Tbrpm1
+            Case "rpm2" : Return TBRPM2
+            Case "load1" : Return TBLoad1
+            Case "load2" : Return TBLoad2
+            Case "acel" : Return TBAcel
+        End Select
+        Return Nothing
+    End Function
+
+    Public Function GetLoadValueFromWpf(ByVal field As String) As String
+        Dim box As System.Windows.Forms.Control = WpfLoadBox(field)
+        If box Is Nothing Then Return ""
+        Return box.Text.Trim()
+    End Function
+
+    Private Sub RunLoadAction(ByVal work As Action)
+        Try
+            work()
+        Catch ex As Exception
+            ' Bila port tertutup, header dashboard sudah tunjuk OFFLINE
+            If CheckComConnected() Then MessageBox.Show("Load command failed: " & ex.Message, "Load Control")
+        End Try
+    End Sub
+
+    Public Sub SelectLoadModeFromWpf(ByVal newMode As Integer)
+        RunLoadAction(Sub()
+                          Select Case newMode
+                              Case 1 : CBMan.Checked = True
+                              Case 2 : CBRPM.Checked = True
+                              Case 3 : CB2Point.Checked = True
+                              Case 4 : CBAcel.Checked = True
+                          End Select
+                      End Sub)
+    End Sub
+
+    ' Textbox lama bertindak pada LostFocus, jadi handler dipanggil selepas set nilai
+    Public Sub SetLoadValueFromWpf(ByVal field As String, ByVal value As Double)
+        Dim box As System.Windows.Forms.Control = WpfLoadBox(field)
+        If box Is Nothing Then Return
+        If value < 0 Then value = 0
+        If (field = "man" OrElse field = "load1" OrElse field = "load2") AndAlso value > 100 Then value = 100
+        If (field = "rpm" OrElse field = "rpm1" OrElse field = "rpm2") AndAlso rpmdynomax * dGR > 0 AndAlso value > rpmdynomax * dGR Then value = Int(rpmdynomax * dGR)
+        RunLoadAction(Sub()
+                          box.Text = Str(value).Trim()
+                          Select Case field
+                              Case "man" : TBMan_TextChanged(Nothing, Nothing)
+                              Case "rpm" : TBrpmD_TextChanged(Nothing, Nothing)
+                              Case "rpm1" : TBRPM1_TextChanged(Nothing, Nothing)
+                              Case "rpm2" : TBRPM2_TextChanged(Nothing, Nothing)
+                              Case "load1" : TBLoad1_TextChanged(Nothing, Nothing)
+                              Case "load2" : TBLoad2_TextChanged(Nothing, Nothing)
+                              Case "acel" : TBAcel_TextChanged(Nothing, Nothing)
+                          End Select
+                      End Sub)
+    End Sub
+
+    Public Sub StepManualLoadFromWpf(ByVal up As Boolean)
+        RunLoadAction(Sub()
+                          If up Then
+                              ButTManup(Nothing, Nothing)
+                          Else
+                              ButtManDn(Nothing, Nothing)
+                          End If
+                      End Sub)
+    End Sub
+
+    Public Sub StepSpeedFromWpf(ByVal up As Boolean)
+        RunLoadAction(Sub()
+                          If up Then
+                              Speedup(Nothing, Nothing)
+                          Else
+                              SpeedDn(Nothing, Nothing)
+                          End If
+                      End Sub)
+    End Sub
+
+    Public Sub ZeroManualLoadFromWpf()
+        RunLoadAction(Sub() ButZeroMan_Click(Nothing, Nothing))
+    End Sub
+
+    Public Sub ToggleBrakeFromWpf()
+        RunLoadAction(Sub() ButBrek_Click(Nothing, Nothing))
+    End Sub
+
+    ' RPM : GR / ENG / DYNO pada dashboard WPF. 1=Dyno, 2=GR (kira), 3=Engine (RPM2).
+    ' Guna butang pusing lama (TogRPM) sampai kena mod yang dipilih, jadi logik kiraan tak berubah.
+    Public ReadOnly Property WpfRpmMode As Integer
+        Get
+            Return rpmode
+        End Get
+    End Property
+
+    Public Sub SelectRpmModeFromWpf(ByVal target As Integer)
+        If target < 1 OrElse target > 3 Then Return
+        Dim tries As Integer = 0
+        While rpmode <> target AndAlso tries < 3
+            TogRPM_Click(Nothing, EventArgs.Empty)
+            tries += 1
+        End While
+    End Sub
+
+    ' ===== RUN, TUNE ASST, INSTAGRAF, LOAD, ECU/OBD untuk dashboard WPF: semua guna handler lama =====
+    Public ReadOnly Property WpfRunNumber As Integer
+        Get
+            Return CInt(run)
+        End Get
+    End Property
+
+    Public ReadOnly Property WpfTuneAssistOn As Boolean
+        Get
+            Return play
+        End Get
+    End Property
+
+    ' Chart tengah dashboard WPF: lukis lengkung live semasa pull (pullmode 3 = "MAIN PULL EVENT  WOT!")
+    Public ReadOnly Property WpfPullActive As Boolean
+        Get
+            Return pullmode = 3
+        End Get
+    End Property
+
+
+    ' Julat paksi RPM chart = julat channel RPM yang sama dihantar ke dashboard (Dyno a(1) atau Engine a(2))
+    Public ReadOnly Property WpfLiveRpmAxisMax As Double
+        Get
+            Dim ch As Integer = If(Ldyno2.Text <> "Dyno", 2, 1)
+            If amax(ch) > amin(ch) AndAlso amax(ch) >= 1000 Then Return amax(ch)
+            Return 15000.0
+        End Get
+    End Property
+
+    Public ReadOnly Property WpfInstagrafOn As Boolean     ' skrin lama: butang yang sama tunjuk TUNE ASSIST bila play
+        Get
+            Return instgraf AndAlso Not play
+        End Get
+    End Property
+
+    Public ReadOnly Property WpfAutoLoadOn As Boolean
+        Get
+            Return autoload
+        End Get
+    End Property
+
+    Public Sub ResetRunFromWpf()
+        Button3_Click_1(Nothing, EventArgs.Empty)
+    End Sub
+
+    Public Sub ToggleInstagrafFromWpf()
+        instaClick = CSng(time) - 10        ' dikira klik tunggal
+        Binst_Click(Nothing, EventArgs.Empty)
+    End Sub
+
+    Public Sub ToggleTuneAssistFromWpf()
+        ' Sama macam double-click butang INSTAGRAF lama: klik pertama, lepas tu klik kedua
+        instaClick = CSng(time) - 10
+        Binst_Click(Nothing, EventArgs.Empty)
+        instaClick = CSng(time)
+        Binst_Click(Nothing, EventArgs.Empty)
+    End Sub
+
+    Public Sub ToggleAutoLoadFromWpf()
+        BAL_Click(Nothing, EventArgs.Empty)
+    End Sub
+
+    ' Skrin ECU / OBD sekarang dalam XAML. Form FOBD lama cuma simpan nilai (tak pernah dipaparkan).
+    ' Isi kawalan FOBD sama macam cabang "Open" dalam BOBD_Click, tapi tanpa FOBD.Show().
+    Friend Function PrepareObdFromWpf() As FOBD
+        serports = ""
+        For Each sp As String In My.Computer.Ports.SerialPortNames
+            serports = serports + sp + ", "
+        Next
+        serports = serports.Replace("COM", "")
+        FOBD.LPorts.Text = "Ports: " + serports
+        FOBD.TBport.Text = OBDportnum
+        FOBD.TBBaud.Text = OBDbr
+        FOBD.TBInitT.Text = OBDiT
+        FOBD.TBinitB.Text = OBDiB
+        FOBD.TBPngB.Text = OBDpB
+        FOBD.TBPngT.Text = OBDpT
+        FOBD.RBECU.Checked = OBDECU
+        FOBD.CBRep.Checked = OBDREP
+        FOBD.RBOBD.Checked = Not (OBDECU)
+        FOBD.CBSlow.Checked = OBDSlow
+        FOBD.TBBytes.Text = OBTR
+        FOBD.TBMaxPR.Text = OBDtime
+        FOBD.Bopen.Text = If(OBDon, "CLOSE PORT", "OPEN PORT")
+        For i = 1 To 12
+            OBDCB(i).Checked = (OBDchon(i) = True)
+        Next
+        Return FOBD
+    End Function
 
     Public Function CheckComConnected() As Boolean
         Return COMport IsNot Nothing AndAlso COMport.IsOpen

@@ -1,7 +1,7 @@
-<Window x:Class="DynoGraphWindow"
+﻿<Window x:Class="DynoGraphWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        Title="GRAPHICAL OVERVIEW - DynoMAS Dyno Tuning Machine"
+        Title="GRAPHICAL OVERVIEW - DYNOMAS Dyno Tuning Machine"
         Height="760" Width="1340"
         MinHeight="580" MinWidth="960"
         WindowStartupLocation="CenterScreen"
@@ -30,6 +30,15 @@
         <SolidColorBrush x:Key="ThemeGraphActiveBtnFg" Color="#FFFFFF"/>
         <SolidColorBrush x:Key="ThemeGraphActiveBtnBorder" Color="#00F0FF"/>
 
+        <SolidColorBrush x:Key="ThemeGraphRedBtnBg" Color="#22070A"/>
+        <SolidColorBrush x:Key="ThemeGraphRedBtnFg" Color="#FF3344"/>
+        <SolidColorBrush x:Key="ThemeGraphRedBtnBorder" Color="#CC1122"/>
+
+        <!-- Themed Dynamic Brushes for Setup Modal ComboBoxes -->
+        <SolidColorBrush x:Key="ThemeGraphComboBg" Color="#071924"/>
+        <SolidColorBrush x:Key="ThemeGraphComboFg" Color="#00F0FF"/>
+        <SolidColorBrush x:Key="ThemeGraphComboBorder" Color="#008E9B"/>
+
         <!-- Sharp Industrial Button Styles (100% Match Main Screen, ZERO Black Text on Hover) -->
         <Style x:Key="SharpGraphButton" TargetType="Button">
             <Setter Property="Background" Value="{DynamicResource ThemeGraphBtnBg}"/>
@@ -37,10 +46,9 @@
             <Setter Property="BorderBrush" Value="{DynamicResource ThemeGraphBtnBorder}"/>
             <Setter Property="BorderThickness" Value="1"/>
             <Setter Property="FontFamily" Value="{StaticResource FontButtonLabels}"/>
-            <Setter Property="FontStyle" Value="Italic"/>
-            <Setter Property="FontWeight" Value="Bold"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
             <Setter Property="FontSize" Value="10"/>
-            <Setter Property="Padding" Value="8,4"/>
+            <Setter Property="Padding" Value="12,0"/>
             <Setter Property="Cursor" Value="Hand"/>
             <Setter Property="SnapsToDevicePixels" Value="True"/>
             <Setter Property="UseLayoutRounding" Value="True"/>
@@ -51,7 +59,7 @@
                                 Background="{TemplateBinding Background}"
                                 BorderBrush="{TemplateBinding BorderBrush}"
                                 BorderThickness="{TemplateBinding BorderThickness}"
-                                CornerRadius="2"
+                                CornerRadius="4"
                                 SnapsToDevicePixels="True">
                             <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" Margin="{TemplateBinding Padding}"/>
                         </Border>
@@ -83,7 +91,7 @@
                                 Background="{TemplateBinding Background}"
                                 BorderBrush="{TemplateBinding BorderBrush}"
                                 BorderThickness="{TemplateBinding BorderThickness}"
-                                CornerRadius="2"
+                                CornerRadius="4"
                                 SnapsToDevicePixels="True">
                             <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" Margin="{TemplateBinding Padding}"/>
                         </Border>
@@ -104,9 +112,9 @@
         </Style>
 
         <Style x:Key="SharpGraphRedButton" TargetType="Button" BasedOn="{StaticResource SharpGraphButton}">
-            <Setter Property="Background" Value="#22070A"/>
-            <Setter Property="Foreground" Value="#FF3344"/>
-            <Setter Property="BorderBrush" Value="#CC1122"/>
+            <Setter Property="Background" Value="{DynamicResource ThemeGraphRedBtnBg}"/>
+            <Setter Property="Foreground" Value="{DynamicResource ThemeGraphRedBtnFg}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource ThemeGraphRedBtnBorder}"/>
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="Button">
@@ -114,7 +122,7 @@
                                 Background="{TemplateBinding Background}"
                                 BorderBrush="{TemplateBinding BorderBrush}"
                                 BorderThickness="{TemplateBinding BorderThickness}"
-                                CornerRadius="2"
+                                CornerRadius="4"
                                 SnapsToDevicePixels="True">
                             <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" Margin="{TemplateBinding Padding}"/>
                         </Border>
@@ -145,7 +153,7 @@
                                 Background="{TemplateBinding Background}"
                                 BorderBrush="{TemplateBinding BorderBrush}"
                                 BorderThickness="{TemplateBinding BorderThickness}"
-                                CornerRadius="2"
+                                CornerRadius="4"
                                 SnapsToDevicePixels="True">
                             <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" Margin="{TemplateBinding Padding}"/>
                         </Border>
@@ -189,24 +197,24 @@
 
                     <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
                         <Rectangle Width="3" Height="13" Fill="#00F0FF" Margin="0,0,8,0"/>
-                        <TextBlock Text="GRAPHICAL OVERVIEW" FontWeight="Black" FontStyle="Italic" FontSize="10.5" Foreground="#00F0FF" FontFamily="{StaticResource FontButtonLabels}"/>
-                        <TextBlock Text=" // DYNO POWER &amp; TORQUE TELEMETRY" FontWeight="Bold" FontSize="10" Foreground="#546E7A" FontFamily="{StaticResource FontButtonLabels}"/>
+                        <TextBlock x:Name="TxtGraphTitle" Text="GRAPHICAL OVERVIEW" FontWeight="SemiBold" FontSize="10" Foreground="#00F0FF" FontFamily="{StaticResource FontButtonLabels}"/>
+                        <TextBlock x:Name="TxtGraphSubtitle" Text="Power and torque" FontSize="10" Foreground="#546E7A" FontFamily="{StaticResource FontButtonLabels}" Margin="12,0,0,0"/>
                     </StackPanel>
 
-                    <TextBlock Grid.Column="1" Text="CLICK OR DRAG CURSOR FOR LIVE STATS  •  ESC TO CLOSE  •  ← / → NUDGE"
-                               Foreground="#546E7A" FontSize="9" FontWeight="SemiBold" FontFamily="{StaticResource FontButtonLabels}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                    <TextBlock x:Name="TxtGraphHint" Grid.Column="1" Text="Drag the cursor to read values  ·  Arrow keys nudge  ·  Esc closes"
+                               Foreground="#546E7A" FontSize="9" FontFamily="{StaticResource FontButtonLabels}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
 
                     <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
-                        <Button x:Name="BtnThemeGraph" Content="☀ LIGHT" Width="72" Height="20" Style="{StaticResource SharpGraphButton}" Padding="0" Margin="0,0,6,0" Click="BtnThemeGraph_Click" ToolTip="Switch between Dark Mode and Classic Teal Light Mode"/>
-                        <Button x:Name="BtnMinimize" Content="—" Width="26" Height="20" Style="{StaticResource SharpGraphButton}" Padding="0" Margin="0,0,3,0" Click="BtnMinimize_Click"/>
-                        <Button x:Name="BtnMaximize" Content="▢" Width="26" Height="20" Style="{StaticResource SharpGraphButton}" Padding="0" Margin="0,0,3,0" Click="BtnMaximize_Click"/>
-                        <Button x:Name="BtnCloseTop" Content="✕" Width="26" Height="20" Style="{StaticResource SharpGraphRedButton}" Padding="0" Click="BtnExit_Click"/>
+                        <Button x:Name="BtnThemeGraph" Content="LIGHT" Width="72" Height="20" Style="{StaticResource SharpGraphButton}" Padding="0" Margin="0,0,8,0" Click="BtnThemeGraph_Click" ToolTip="Switch between Dark Mode and Classic Teal Light Mode"/>
+                        <Button x:Name="BtnMinimize" Content="—" Width="28" Height="20" Style="{StaticResource SharpGraphButton}" Padding="0" Margin="0,0,4,0" Click="BtnMinimize_Click"/>
+                        <Button x:Name="BtnMaximize" Content="▢" Width="28" Height="20" Style="{StaticResource SharpGraphButton}" Padding="0" Margin="0,0,4,0" Click="BtnMaximize_Click"/>
+                        <Button x:Name="BtnCloseTop" Content="✕" Width="28" Height="20" Style="{StaticResource SharpGraphRedButton}" Padding="0" Click="BtnExit_Click"/>
                     </StackPanel>
                 </Grid>
             </Border>
 
             <!-- 2. Shop Header & Status Bar (Sharp Engineering Look) -->
-            <Border x:Name="GraphHeaderBar" Grid.Row="1" Background="#061017" BorderBrush="#0D2533" BorderThickness="0,0,0,1" Padding="12,4" SnapsToDevicePixels="True">
+            <Border x:Name="GraphHeaderBar" Grid.Row="1" Background="#061017" BorderBrush="#0D2533" BorderThickness="0,0,0,1" Padding="12,8" SnapsToDevicePixels="True">
                 <Grid>
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="2.2*"/>
@@ -216,24 +224,24 @@
 
                     <!-- Left: Shop Info -->
                     <StackPanel Grid.Column="0" VerticalAlignment="Center">
-                        <TextBlock x:Name="TxtShopName" Text="KZR RESEARCH AND DEVELOPMENT" FontWeight="Black" FontStyle="Italic" FontSize="12" Foreground="#FF3344" FontFamily="{StaticResource FontButtonLabels}"/>
-                        <TextBlock x:Name="TxtShopContact" Text="TEL: 017 4094 599" FontWeight="Bold" FontSize="10" Foreground="#00FF66" FontFamily="{StaticResource FontButtonLabels}" Margin="0,1,0,0"/>
+                        <TextBlock x:Name="TxtShopName" Text="DYNOMAS" FontWeight="SemiBold" FontSize="12" Foreground="#FF3344" FontFamily="{StaticResource FontButtonLabels}"/>
+                        <TextBlock x:Name="TxtShopContact" Text="TEL: 017 4094 599" FontSize="10" Foreground="#90A4AE" FontFamily="{StaticResource FontButtonLabels}" Margin="0,4,0,0"/>
                     </StackPanel>
 
                     <!-- Center: Run Path & Controller Hardware Status -->
                     <StackPanel Grid.Column="1" HorizontalAlignment="Center" VerticalAlignment="Center">
-                        <TextBlock x:Name="TxtRunPath" Text="C:\Dynomas\RUN" FontSize="10.5" FontWeight="Bold" Foreground="#80D8FF" FontFamily="{StaticResource FontButtonLabels}" HorizontalAlignment="Center"/>
-                        <Border x:Name="ComStatusBorder" Background="#04121A" BorderBrush="#008E9B" BorderThickness="1" CornerRadius="1" Padding="8,2" Margin="0,2,0,0">
-                            <TextBlock x:Name="TxtComStatus" Text="CONTROLLER STATUS: READY" FontWeight="Bold" FontSize="8.5" Foreground="#00F0FF" FontFamily="{StaticResource FontButtonLabels}" HorizontalAlignment="Center"/>
+                        <TextBlock x:Name="TxtRunPath" Text="C:\Dynomas\RUN" FontSize="10" FontWeight="SemiBold" Foreground="#80D8FF" FontFamily="{StaticResource FontButtonLabels}" HorizontalAlignment="Center"/>
+                        <Border x:Name="ComStatusBorder" Background="#04121A" BorderBrush="#008E9B" BorderThickness="1" CornerRadius="4" Padding="8,2" Margin="0,4,0,0">
+                            <TextBlock x:Name="TxtComStatus" Text="CONTROLLER STATUS: READY" FontSize="9" Foreground="#00F0FF" FontFamily="{StaticResource FontButtonLabels}" HorizontalAlignment="Center"/>
                         </Border>
                     </StackPanel>
 
                     <!-- Right: Timestamp & Pull Duration -->
                     <StackPanel Grid.Column="2" HorizontalAlignment="Right" VerticalAlignment="Center">
                         <TextBlock x:Name="TxtTimestamp" Text="15/11/2026 01:24:39" FontSize="10" Foreground="#90A4AE" FontFamily="{StaticResource FontSecondaryReadings}" HorizontalAlignment="Right"/>
-                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,1,0,0">
-                            <TextBlock Text="PULL DURATION: " FontSize="9" Foreground="#546E7A" FontFamily="{StaticResource FontButtonLabels}"/>
-                            <TextBlock x:Name="TxtDuration" Text="12.4s" FontSize="10" FontWeight="Bold" Foreground="#FFCC00" FontFamily="{StaticResource FontSecondaryReadings}"/>
+                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,4,0,0">
+                            <TextBlock Text="PULL DURATION " FontSize="9" Foreground="#546E7A" FontFamily="{StaticResource FontButtonLabels}" VerticalAlignment="Center"/>
+                            <TextBlock x:Name="TxtDuration" Text="12.4s" FontSize="10" FontWeight="SemiBold" Foreground="#ECEFF1" FontFamily="{StaticResource FontSecondaryReadings}"/>
                         </StackPanel>
                     </StackPanel>
                 </Grid>
@@ -247,22 +255,24 @@
                 </Grid.RowDefinitions>
 
                 <!-- ================= MAIN UPPER CHART ================= -->
-                <Border x:Name="BorderMainChart" Grid.Row="0" Background="#03080C" BorderBrush="#0E2330" BorderThickness="1" Margin="0,0,0,4" SnapsToDevicePixels="True">
+                <Border x:Name="BorderMainChart" Grid.Row="0" Background="#03080C" BorderBrush="#0E2330" BorderThickness="1" Margin="0,0,0,8" SnapsToDevicePixels="True">
                     <Grid x:Name="MainChartContainer" ClipToBounds="True"
                           MouseLeftButtonDown="Chart_MouseLeftButtonDown"
                           MouseMove="Chart_MouseMove"
                           MouseLeftButtonUp="Chart_MouseLeftButtonUp">
 
                         <!-- High-Quality Watermark (Official KZR DynoMAS Logo Centered) -->
-                        <Image Source="Resources/kzr logo 2024.png"
-                               Opacity="0.22"
-                               Stretch="Uniform"
-                               HorizontalAlignment="Center"
-                               VerticalAlignment="Center"
-                               MaxHeight="270"
-                               MaxWidth="600"
-                               RenderOptions.BitmapScalingMode="HighQuality"
-                               SnapsToDevicePixels="True"/>
+                        <!-- Monochrome, faint silhouette: the invisible Image sizes the cell, the Rectangle paints
+                             the logo shape in one neutral ink (set per theme) so it never competes with the curves. -->
+                        <Grid x:Name="WatermarkHost" HorizontalAlignment="Center" VerticalAlignment="Center"
+                              MaxHeight="270" MaxWidth="600" Opacity="0.07" IsHitTestVisible="False">
+                            <Image Source="Resources/kzr logo 2024.png" Stretch="Uniform" Opacity="0"/>
+                            <Rectangle x:Name="WatermarkInk" Fill="#FFFFFF">
+                                <Rectangle.OpacityMask>
+                                    <ImageBrush ImageSource="Resources/kzr logo 2024.png" Stretch="Uniform"/>
+                                </Rectangle.OpacityMask>
+                            </Rectangle>
+                        </Grid>
 
                         <!-- Sharp Grid Canvas (RenderOptions Aliased for 100% sharp 1px lines) -->
                         <Canvas x:Name="CanvasMainGrid" RenderOptions.EdgeMode="Aliased" SnapsToDevicePixels="True"/>
@@ -290,10 +300,10 @@
                         </Canvas>
 
                         <!-- Clean Flush Axis Headers -->
-                        <TextBlock x:Name="TxtAxisY1Label" Text="TORQUE [Nm]" FontWeight="Black" FontStyle="Italic" FontSize="9.5" Foreground="#FF3355"
+                        <TextBlock x:Name="TxtAxisY1Label" Text="TORQUE  Nm" FontWeight="SemiBold" FontSize="10" Foreground="#FF3355"
                                    FontFamily="{StaticResource FontButtonLabels}" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="60,6,0,0"/>
 
-                        <TextBlock x:Name="TxtAxisY2Label" Text="HORSEPOWER [HP]" FontWeight="Black" FontStyle="Italic" FontSize="9.5" Foreground="#00F0FF"
+                        <TextBlock x:Name="TxtAxisY2Label" Text="POWER  HP" FontWeight="SemiBold" FontSize="10" Foreground="#00F0FF"
                                    FontFamily="{StaticResource FontButtonLabels}" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,6,60,0"/>
                     </Grid>
                 </Border>
@@ -324,22 +334,22 @@
                         </Canvas>
 
                         <!-- Clean Flush Axis Header -->
-                        <TextBlock x:Name="TxtAxisAnalogLabel" Text="ANALOG [AFR / BOOST]" FontWeight="Black" FontStyle="Italic" FontSize="9" Foreground="#00FF66"
+                        <TextBlock x:Name="TxtAxisAnalogLabel" Text="AFR / BOOST" FontWeight="SemiBold" FontSize="10" Foreground="#00FF66"
                                    FontFamily="{StaticResource FontButtonLabels}" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="60,4,0,0"/>
                     </Grid>
                 </Border>
             </Grid>
 
             <!-- 4. Sharp Dyno Telemetry Matrix (Engineering Tabular Readout) -->
-            <Border x:Name="BorderTelemetryMatrix" Grid.Row="3" Background="#061118" BorderBrush="#0D2533" BorderThickness="1" Margin="8,0,8,4" SnapsToDevicePixels="True">
-                <Grid Margin="6,3">
+            <Border x:Name="BorderTelemetryMatrix" Grid.Row="3" Background="#061118" BorderBrush="#0D2533" BorderThickness="1" CornerRadius="4" Margin="8,0,8,8" SnapsToDevicePixels="True">
+                <Grid Margin="8,6">
                     <Grid.RowDefinitions>
                         <RowDefinition Height="Auto"/> <!-- Cursor Banner -->
                         <RowDefinition Height="Auto"/> <!-- Data Rows -->
                     </Grid.RowDefinitions>
 
                     <!-- Top Telemetry Status Bar -->
-                    <Grid Grid.Row="0" Margin="4,0,4,3">
+                    <Grid Grid.Row="0" Margin="2,0,2,4">
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="Auto"/>
                             <ColumnDefinition Width="*"/>
@@ -347,77 +357,81 @@
                         </Grid.ColumnDefinitions>
 
                         <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
-                            <TextBlock Text="CURSOR POSITION: " FontSize="9.5" FontWeight="Bold" Foreground="#78909C" FontFamily="{StaticResource FontButtonLabels}"/>
-                            <TextBlock x:Name="TxtCursorX" Text="RPM: 7,200" FontSize="11" FontWeight="Bold" Foreground="#FF1744" FontFamily="{StaticResource FontMainReading}"/>
+                            <TextBlock x:Name="TxtCursorLabel" Text="CURSOR " FontSize="9" Foreground="#78909C" FontFamily="{StaticResource FontButtonLabels}" VerticalAlignment="Center"/>
+                            <TextBlock x:Name="TxtCursorX" Text="RPM 7,200" FontSize="11" FontWeight="SemiBold" Foreground="#FF1744" FontFamily="{StaticResource FontMainReading}" VerticalAlignment="Center"/>
                         </StackPanel>
 
-                        <TextBlock x:Name="TxtTargetRef" Grid.Column="2" Text="TARGET AFR: 12.8" FontSize="9.5" FontWeight="Bold" Foreground="#FFAA00" FontFamily="{StaticResource FontButtonLabels}"/>
+                        <TextBlock x:Name="TxtTargetRef" Grid.Column="2" Text="TARGET AFR 12.8" FontSize="9" FontWeight="SemiBold" Foreground="#FFAA00" FontFamily="{StaticResource FontButtonLabels}" VerticalAlignment="Center"/>
                     </Grid>
 
                     <!-- Tabular Comparison Strip for Run 1, 2, 3, 4 -->
-                    <Grid Grid.Row="1" SnapsToDevicePixels="True">
+                    <!-- Run rows: the header column is shared across all four rows (SharedSizeGroup) so
+                         "RUN 23 (CURRENT)" never gets clipped and every stats column starts on one line. -->
+                    <Grid Grid.Row="1" SnapsToDevicePixels="True" Grid.IsSharedSizeScope="True">
                         <Grid.RowDefinitions>
-                            <RowDefinition Height="20"/>
-                            <RowDefinition Height="20"/>
+                            <RowDefinition Height="24"/>
+                            <RowDefinition Height="4"/>
+                            <RowDefinition Height="24"/>
                         </Grid.RowDefinitions>
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="4"/>
                             <ColumnDefinition Width="*"/>
                         </Grid.ColumnDefinitions>
 
                         <!-- Run 1 (Current) -->
-                        <Border Grid.Row="0" Grid.Column="0" Background="#091A24" BorderBrush="#008E9B" BorderThickness="1" Margin="2,1" Padding="6,1" SnapsToDevicePixels="True">
+                        <Border x:Name="RowRun1" Grid.Row="0" Grid.Column="0" Background="#091A24" BorderBrush="#008E9B" BorderThickness="1" CornerRadius="4" Padding="8,0" SnapsToDevicePixels="True">
                             <Grid>
                                 <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="120"/>
+                                    <ColumnDefinition Width="Auto" SharedSizeGroup="RunHeader"/>
                                     <ColumnDefinition Width="*"/>
                                     <ColumnDefinition Width="Auto"/>
                                 </Grid.ColumnDefinitions>
-                                <TextBlock x:Name="TxtHeaderRun1" Grid.Column="0" Text="■ RUN 1 (CURRENT)" FontWeight="Black" FontStyle="Italic" FontSize="9.5" Foreground="#00F0FF" FontFamily="{StaticResource FontButtonLabels}" VerticalAlignment="Center"/>
-                                <TextBlock x:Name="TxtStatsRun1" Grid.Column="1" Text="HP: 52.5 | TORK: 49.0 Nm | AFR: 12.8" FontWeight="Bold" FontSize="9.5" Foreground="#FFFFFF" FontFamily="{StaticResource FontSecondaryReadings}" VerticalAlignment="Center"/>
-                                <TextBlock x:Name="TxtMaxRun1" Grid.Column="2" Text="MAX: 52.5 HP @ 8,200 RPM" FontWeight="Bold" FontSize="9" Foreground="#80D8FF" FontFamily="{StaticResource FontSecondaryReadings}" VerticalAlignment="Center"/>
+                                <TextBlock x:Name="TxtHeaderRun1" Grid.Column="0" Text="■ RUN 1 (CURRENT)" FontWeight="SemiBold" FontSize="9" Foreground="#00F0FF" FontFamily="{StaticResource FontButtonLabels}" VerticalAlignment="Center" Margin="0,0,12,0"/>
+                                <TextBlock x:Name="TxtStatsRun1" Grid.Column="1" Text="HP 52.5   TORK 49.0 Nm   AFR 12.8" FontSize="9" Foreground="#FFFFFF" FontFamily="{StaticResource FontSecondaryReadings}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+                                <TextBlock x:Name="TxtMaxRun1" Grid.Column="2" Text="MAX 52.5 HP @ 8,200 RPM" FontSize="9" Foreground="#80D8FF" FontFamily="{StaticResource FontSecondaryReadings}" VerticalAlignment="Center" Margin="8,0,0,0"/>
                             </Grid>
                         </Border>
 
                         <!-- Run 2 (Overlay) -->
-                        <Border Grid.Row="0" Grid.Column="1" Background="#091A24" BorderBrush="#B26B00" BorderThickness="1" Margin="2,1" Padding="6,1" SnapsToDevicePixels="True">
+                        <Border x:Name="RowRun2" Grid.Row="0" Grid.Column="2" Background="#091A24" BorderBrush="#B26B00" BorderThickness="1" CornerRadius="4" Padding="8,0" SnapsToDevicePixels="True">
                             <Grid>
                                 <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="120"/>
+                                    <ColumnDefinition Width="Auto" SharedSizeGroup="RunHeader"/>
                                     <ColumnDefinition Width="*"/>
                                     <ColumnDefinition Width="Auto"/>
                                 </Grid.ColumnDefinitions>
-                                <TextBlock x:Name="TxtHeaderRun2" Grid.Column="0" Text="■ RUN 2 (OVERLAY)" FontWeight="Black" FontStyle="Italic" FontSize="9.5" Foreground="#FF9900" FontFamily="{StaticResource FontButtonLabels}" VerticalAlignment="Center"/>
-                                <TextBlock x:Name="TxtStatsRun2" Grid.Column="1" Text="HP: - | TORK: - | AFR: -" FontWeight="Bold" FontSize="9.5" Foreground="#ECEFF1" FontFamily="{StaticResource FontSecondaryReadings}" VerticalAlignment="Center"/>
-                                <TextBlock x:Name="TxtMaxRun2" Grid.Column="2" Text="MAX: -" FontWeight="Bold" FontSize="9" Foreground="#FFE082" FontFamily="{StaticResource FontSecondaryReadings}" VerticalAlignment="Center"/>
+                                <TextBlock x:Name="TxtHeaderRun2" Grid.Column="0" Text="■ RUN 2" FontWeight="SemiBold" FontSize="9" Foreground="#FF9900" FontFamily="{StaticResource FontButtonLabels}" VerticalAlignment="Center" Margin="0,0,12,0"/>
+                                <TextBlock x:Name="TxtStatsRun2" Grid.Column="1" Text="HP –   TORK –   AFR –" FontSize="9" Foreground="#ECEFF1" FontFamily="{StaticResource FontSecondaryReadings}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+                                <TextBlock x:Name="TxtMaxRun2" Grid.Column="2" Text="MAX –" FontSize="9" Foreground="#FFE082" FontFamily="{StaticResource FontSecondaryReadings}" VerticalAlignment="Center" Margin="8,0,0,0"/>
                             </Grid>
                         </Border>
 
                         <!-- Run 3 -->
-                        <Border Grid.Row="1" Grid.Column="0" Background="#091A24" BorderBrush="#008033" BorderThickness="1" Margin="2,1" Padding="6,1" SnapsToDevicePixels="True">
+                        <Border x:Name="RowRun3" Grid.Row="2" Grid.Column="0" Background="#091A24" BorderBrush="#008033" BorderThickness="1" CornerRadius="4" Padding="8,0" SnapsToDevicePixels="True">
                             <Grid>
                                 <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="120"/>
+                                    <ColumnDefinition Width="Auto" SharedSizeGroup="RunHeader"/>
                                     <ColumnDefinition Width="*"/>
                                     <ColumnDefinition Width="Auto"/>
                                 </Grid.ColumnDefinitions>
-                                <TextBlock x:Name="TxtHeaderRun3" Grid.Column="0" Text="■ RUN 3" FontWeight="Black" FontStyle="Italic" FontSize="9.5" Foreground="#00E676" FontFamily="{StaticResource FontButtonLabels}" VerticalAlignment="Center"/>
-                                <TextBlock x:Name="TxtStatsRun3" Grid.Column="1" Text="HP: - | TORK: - | AFR: -" FontWeight="Bold" FontSize="9.5" Foreground="#ECEFF1" FontFamily="{StaticResource FontSecondaryReadings}" VerticalAlignment="Center"/>
-                                <TextBlock x:Name="TxtMaxRun3" Grid.Column="2" Text="MAX: -" FontWeight="Bold" FontSize="9" Foreground="#A5D6A7" FontFamily="{StaticResource FontSecondaryReadings}" VerticalAlignment="Center"/>
+                                <TextBlock x:Name="TxtHeaderRun3" Grid.Column="0" Text="■ RUN 3" FontWeight="SemiBold" FontSize="9" Foreground="#00E676" FontFamily="{StaticResource FontButtonLabels}" VerticalAlignment="Center" Margin="0,0,12,0"/>
+                                <TextBlock x:Name="TxtStatsRun3" Grid.Column="1" Text="HP –   TORK –   AFR –" FontSize="9" Foreground="#ECEFF1" FontFamily="{StaticResource FontSecondaryReadings}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+                                <TextBlock x:Name="TxtMaxRun3" Grid.Column="2" Text="MAX –" FontSize="9" Foreground="#A5D6A7" FontFamily="{StaticResource FontSecondaryReadings}" VerticalAlignment="Center" Margin="8,0,0,0"/>
                             </Grid>
                         </Border>
 
                         <!-- Run 4 -->
-                        <Border Grid.Row="1" Grid.Column="1" Background="#091A24" BorderBrush="#887700" BorderThickness="1" Margin="2,1" Padding="6,1" SnapsToDevicePixels="True">
+                        <Border x:Name="RowRun4" Grid.Row="2" Grid.Column="2" Background="#091A24" BorderBrush="#887700" BorderThickness="1" CornerRadius="4" Padding="8,0" SnapsToDevicePixels="True">
                             <Grid>
                                 <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="120"/>
+                                    <ColumnDefinition Width="Auto" SharedSizeGroup="RunHeader"/>
                                     <ColumnDefinition Width="*"/>
                                     <ColumnDefinition Width="Auto"/>
                                 </Grid.ColumnDefinitions>
-                                <TextBlock x:Name="TxtHeaderRun4" Grid.Column="0" Text="■ RUN 4" FontWeight="Black" FontStyle="Italic" FontSize="9.5" Foreground="#FFD600" FontFamily="{StaticResource FontButtonLabels}" VerticalAlignment="Center"/>
-                                <TextBlock x:Name="TxtStatsRun4" Grid.Column="1" Text="HP: - | TORK: - | AFR: -" FontWeight="Bold" FontSize="9.5" Foreground="#ECEFF1" FontFamily="{StaticResource FontSecondaryReadings}" VerticalAlignment="Center"/>
-                                <TextBlock x:Name="TxtMaxRun4" Grid.Column="2" Text="MAX: -" FontWeight="Bold" FontSize="9" Foreground="#FFF59D" FontFamily="{StaticResource FontSecondaryReadings}" VerticalAlignment="Center"/>
+                                <TextBlock x:Name="TxtHeaderRun4" Grid.Column="0" Text="■ RUN 4" FontWeight="SemiBold" FontSize="9" Foreground="#FFD600" FontFamily="{StaticResource FontButtonLabels}" VerticalAlignment="Center" Margin="0,0,12,0"/>
+                                <TextBlock x:Name="TxtStatsRun4" Grid.Column="1" Text="HP –   TORK –   AFR –" FontSize="9" Foreground="#ECEFF1" FontFamily="{StaticResource FontSecondaryReadings}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+                                <TextBlock x:Name="TxtMaxRun4" Grid.Column="2" Text="MAX –" FontSize="9" Foreground="#FFF59D" FontFamily="{StaticResource FontSecondaryReadings}" VerticalAlignment="Center" Margin="8,0,0,0"/>
                             </Grid>
                         </Border>
                     </Grid>
@@ -425,7 +439,7 @@
             </Border>
 
             <!-- 5. Footer Control Deck (Sharp Industrial Buttons) -->
-            <Border x:Name="BorderFooterDeck" Grid.Row="4" Background="#061118" BorderBrush="#0D2533" BorderThickness="0,1,0,0" Padding="8,4" SnapsToDevicePixels="True">
+            <Border x:Name="BorderFooterDeck" Grid.Row="4" Background="#061118" BorderBrush="#0D2533" BorderThickness="0,1,0,0" Padding="8,6" SnapsToDevicePixels="True">
                 <Grid>
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="Auto"/>
@@ -435,32 +449,33 @@
 
                     <!-- Left: Setup Button -->
                     <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
-                        <Button x:Name="BtnSetup" Content="⚙ SETUP" Style="{StaticResource SharpGraphButton}" Height="28" Margin="0,0,5,0" Click="BtnSetup_Click"/>
+                        <Button x:Name="BtnSetup" Content="SETUP" Style="{StaticResource SharpGraphButton}" Height="28" Click="BtnSetup_Click"/>
                     </StackPanel>
 
                     <!-- Center: Run Selection & Overlays -->
                     <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center" HorizontalAlignment="Center">
-                        <Button x:Name="BtnCurrentPull" Content="CURRENT PULL DATA" Style="{StaticResource SharpGraphActiveButton}" Height="28" Margin="0,0,3,0" Click="BtnCurrentPull_Click"/>
-                        <Border Background="#04121A" BorderBrush="#00A2B0" BorderThickness="1" CornerRadius="2" Height="28" Padding="6,0" VerticalAlignment="Center" Margin="0,0,8,0">
-                            <TextBlock x:Name="TxtRun1Badge" Text="RUN: 1" FontWeight="Black" FontSize="10.5" Foreground="#00F0FF" FontFamily="Consolas, Segoe UI" VerticalAlignment="Center"/>
+                        <!-- Each run button sits flush with its run-number tag (4 apart); groups are 12 apart. -->
+                        <Button x:Name="BtnCurrentPull" Content="CURRENT PULL DATA" Style="{StaticResource SharpGraphActiveButton}" Height="28" Margin="0,0,4,0" Click="BtnCurrentPull_Click"/>
+                        <Border x:Name="BadgeRun1" Background="#04121A" BorderBrush="#00A2B0" BorderThickness="1" CornerRadius="4" Height="28" Padding="8,0" VerticalAlignment="Center" Margin="0,0,12,0">
+                            <TextBlock x:Name="TxtRun1Badge" Text="RUN 1" FontWeight="SemiBold" FontSize="10" Foreground="#00F0FF" FontFamily="{StaticResource FontMainReading}" VerticalAlignment="Center"/>
                         </Border>
 
-                        <Button x:Name="BtnLoadRun2" Content="CLICK TO LOAD FILE" Style="{StaticResource SharpGraphButton}" Height="28" Margin="0,0,3,0" Click="BtnLoadRun2_Click"/>
-                        <Border Background="#04121A" BorderBrush="#AA6600" BorderThickness="1" CornerRadius="2" Height="28" Padding="6,0" VerticalAlignment="Center" Margin="0,0,8,0">
-                            <TextBlock x:Name="TxtRun2Badge" Text="RUN: -" FontWeight="Black" FontSize="10.5" Foreground="#FF9900" FontFamily="Consolas, Segoe UI" VerticalAlignment="Center"/>
+                        <Button x:Name="BtnLoadRun2" Content="LOAD RUN FILE" Style="{StaticResource SharpGraphButton}" Height="28" Margin="0,0,4,0" Click="BtnLoadRun2_Click"/>
+                        <Border x:Name="BadgeRun2" Background="#04121A" BorderBrush="#AA6600" BorderThickness="1" CornerRadius="4" Height="28" Padding="8,0" VerticalAlignment="Center" Margin="0,0,12,0">
+                            <TextBlock x:Name="TxtRun2Badge" Text="RUN –" FontWeight="SemiBold" FontSize="10" Foreground="#FF9900" FontFamily="{StaticResource FontMainReading}" VerticalAlignment="Center"/>
                         </Border>
 
                         <Button x:Name="BtnLoadRun3" Content="GRAF 3" Style="{StaticResource SharpGraphButton}" Height="28" Margin="0,0,4,0" Click="BtnLoadRun3_Click"/>
-                        <Button x:Name="BtnLoadRun4" Content="GRAF 4" Style="{StaticResource SharpGraphButton}" Height="28" Margin="0,0,4,0" Click="BtnLoadRun4_Click"/>
+                        <Button x:Name="BtnLoadRun4" Content="GRAF 4" Style="{StaticResource SharpGraphButton}" Height="28" Margin="0,0,12,0" Click="BtnLoadRun4_Click"/>
 
-                        <Button x:Name="BtnClearOverlays" Content="CLEAR 2-4" Style="{StaticResource SharpGraphYellowButton}" Height="28" Click="BtnClearOverlays_Click"/>
+                        <Button x:Name="BtnClearOverlays" Content="CLEAR 2-4" Style="{StaticResource SharpGraphButton}" Height="28" Click="BtnClearOverlays_Click"/>
                     </StackPanel>
 
                     <!-- Right: Print, Export, Exit -->
                     <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
-                        <Button x:Name="BtnPrint" Content="🖶 PRINT" Style="{StaticResource SharpGraphButton}" Height="28" Margin="0,0,4,0" Click="BtnPrint_Click"/>
-                        <Button x:Name="BtnExportJpg" Content="📷 JPG" Style="{StaticResource SharpGraphButton}" Height="28" Margin="0,0,4,0" Click="BtnExportJpg_Click"/>
-                        <Button x:Name="BtnExportReport" Content="📊 REPORT" Style="{StaticResource SharpGraphButton}" Height="28" Margin="0,0,6,0" Click="BtnExportReport_Click"/>
+                        <Button x:Name="BtnPrint" Content="PRINT" Style="{StaticResource SharpGraphButton}" Height="28" Margin="0,0,4,0" Click="BtnPrint_Click"/>
+                        <Button x:Name="BtnExportJpg" Content="JPG" Style="{StaticResource SharpGraphButton}" Height="28" Margin="0,0,4,0" Click="BtnExportJpg_Click"/>
+                        <Button x:Name="BtnExportReport" Content="REPORT" Style="{StaticResource SharpGraphButton}" Height="28" Margin="0,0,12,0" Click="BtnExportReport_Click"/>
                         <Button x:Name="BtnExit" Content="EXIT" Style="{StaticResource SharpGraphRedButton}" Width="70" Height="28" Click="BtnExit_Click"/>
                     </StackPanel>
                 </Grid>
@@ -469,7 +484,7 @@
             <!-- ================= POPUP: GRAPH SETUP ================= -->
             <Grid x:Name="SetupModal" Grid.RowSpan="5" Background="#DD02060A" Visibility="Collapsed" Panel.ZIndex="100"
                   MouseLeftButtonDown="SetupModal_BackdropClick" SnapsToDevicePixels="True">
-                <Border Width="520" HorizontalAlignment="Center" VerticalAlignment="Center"
+                <Border x:Name="CardSetupMain" Width="520" HorizontalAlignment="Center" VerticalAlignment="Center"
                         Background="#07131B" BorderBrush="#00E5FF" BorderThickness="1" CornerRadius="2"
                         MouseLeftButtonDown="SetupModal_CardClick" SnapsToDevicePixels="True">
 
@@ -483,8 +498,8 @@
                         <!-- Title -->
                         <Grid Grid.Row="0" Margin="0,0,0,10">
                             <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                                <Rectangle Width="3" Height="14" Fill="#00F0FF" Margin="0,0,8,0"/>
-                                <TextBlock Text="GRAPH SETUP &amp; CHANNELS" FontWeight="Black" FontSize="12.5" Foreground="#00F0FF" FontFamily="Consolas, Segoe UI"/>
+                                <Rectangle x:Name="IconSetupHeader" Width="3" Height="14" Fill="#00F0FF" Margin="0,0,8,0"/>
+                                <TextBlock x:Name="TxtSetupHeader" Text="GRAPH SETUP &amp; CHANNELS" FontWeight="Black" FontSize="12.5" Foreground="#00F0FF" FontFamily="Consolas, Segoe UI"/>
                             </StackPanel>
                             <Button Content="✕" Width="24" Height="20" Style="{StaticResource SharpGraphRedButton}" Padding="0" HorizontalAlignment="Right" Click="BtnCloseSetup_Click"/>
                         </Grid>
@@ -492,15 +507,15 @@
                         <!-- Form Fields -->
                         <StackPanel Grid.Row="1">
                             <!-- Smoothing Filter -->
-                            <Border Background="#091A24" BorderBrush="#0E2D3E" BorderThickness="1" Padding="8,5" Margin="0,0,0,6" SnapsToDevicePixels="True">
+                            <Border x:Name="CardSetupFilter" Background="#091A24" BorderBrush="#0E2D3E" BorderThickness="1" Padding="8,5" Margin="0,0,0,6" SnapsToDevicePixels="True">
                                 <Grid>
                                     <Grid.ColumnDefinitions>
                                         <ColumnDefinition Width="*"/>
                                         <ColumnDefinition Width="Auto"/>
                                     </Grid.ColumnDefinitions>
                                     <StackPanel Grid.Column="0">
-                                        <TextBlock Text="DATA SMOOTHING (FILTER AVERAGING)" FontWeight="Bold" FontSize="10" Foreground="#00F0FF" FontFamily="Consolas, Segoe UI"/>
-                                        <TextBlock Text="0 = Raw noisy data, 10 = Maximum smoothed curve" FontSize="9" Foreground="#78909C" Margin="0,1,0,0"/>
+                                        <TextBlock x:Name="TxtHdrFilter" Text="DATA SMOOTHING (FILTER AVERAGING)" FontWeight="Bold" FontSize="10" Foreground="#00F0FF" FontFamily="Consolas, Segoe UI"/>
+                                        <TextBlock x:Name="TxtHdrFilterSub" Text="0 = Raw noisy data, 10 = Maximum smoothed curve" FontSize="9" Foreground="#78909C" Margin="0,1,0,0"/>
                                     </StackPanel>
                                     <TextBox x:Name="TxtFilterAvg" Grid.Column="1" Text="3" Width="48" Height="22"
                                              Background="#030A0F" Foreground="#00F0FF" BorderBrush="#008E9B" BorderThickness="1"
@@ -509,7 +524,7 @@
                             </Border>
 
                             <!-- Channel Mapping -->
-                            <Border Background="#091A24" BorderBrush="#0E2D3E" BorderThickness="1" Padding="8,5" Margin="0,0,0,6" SnapsToDevicePixels="True">
+                            <Border x:Name="CardSetupChannels" Background="#091A24" BorderBrush="#0E2D3E" BorderThickness="1" Padding="8,5" Margin="0,0,0,6" SnapsToDevicePixels="True">
                                 <Grid>
                                     <Grid.RowDefinitions>
                                         <RowDefinition Height="Auto"/>
@@ -523,25 +538,25 @@
                                         <ColumnDefinition Width="*"/>
                                     </Grid.ColumnDefinitions>
 
-                                    <TextBlock Grid.Row="0" Grid.Column="0" Text="X-Axis Channel:" Foreground="#B0BEC5" FontSize="10" FontFamily="Consolas, Segoe UI" VerticalAlignment="Center" Margin="0,2"/>
+                                    <TextBlock x:Name="TxtLblChanX" Grid.Row="0" Grid.Column="0" Text="X-Axis Channel:" Foreground="#B0BEC5" FontSize="10" FontFamily="Consolas, Segoe UI" VerticalAlignment="Center" Margin="0,2"/>
                                     <ComboBox x:Name="CmbChannelX" Grid.Row="0" Grid.Column="1" Height="22" Margin="0,2" Background="#030A0F" Foreground="#000000"/>
 
-                                    <TextBlock Grid.Row="1" Grid.Column="0" Text="Y1 (Torque):" Foreground="#B0BEC5" FontSize="10" FontFamily="Consolas, Segoe UI" VerticalAlignment="Center" Margin="0,2"/>
+                                    <TextBlock x:Name="TxtLblChanY1" Grid.Row="1" Grid.Column="0" Text="Y1 (Torque):" Foreground="#B0BEC5" FontSize="10" FontFamily="Consolas, Segoe UI" VerticalAlignment="Center" Margin="0,2"/>
                                     <ComboBox x:Name="CmbChannelY1" Grid.Row="1" Grid.Column="1" Height="22" Margin="0,2" Background="#030A0F" Foreground="#000000"/>
 
-                                    <TextBlock Grid.Row="2" Grid.Column="0" Text="Y2 (Power):" Foreground="#B0BEC5" FontSize="10" FontFamily="Consolas, Segoe UI" VerticalAlignment="Center" Margin="0,2"/>
+                                    <TextBlock x:Name="TxtLblChanY2" Grid.Row="2" Grid.Column="0" Text="Y2 (Power):" Foreground="#B0BEC5" FontSize="10" FontFamily="Consolas, Segoe UI" VerticalAlignment="Center" Margin="0,2"/>
                                     <ComboBox x:Name="CmbChannelY2" Grid.Row="2" Grid.Column="1" Height="22" Margin="0,2" Background="#030A0F" Foreground="#000000"/>
 
-                                    <TextBlock Grid.Row="3" Grid.Column="0" Text="Y3 (Analog 1 / AFR):" Foreground="#B0BEC5" FontSize="10" FontFamily="Consolas, Segoe UI" VerticalAlignment="Center" Margin="0,2"/>
+                                    <TextBlock x:Name="TxtLblChanY3" Grid.Row="3" Grid.Column="0" Text="Y3 (Analog 1 / AFR):" Foreground="#B0BEC5" FontSize="10" FontFamily="Consolas, Segoe UI" VerticalAlignment="Center" Margin="0,2"/>
                                     <ComboBox x:Name="CmbChannelY3" Grid.Row="3" Grid.Column="1" Height="22" Margin="0,2" Background="#030A0F" Foreground="#000000"/>
 
-                                    <TextBlock Grid.Row="4" Grid.Column="0" Text="Y4 (Analog 2 / Boost):" Foreground="#B0BEC5" FontSize="10" FontFamily="Consolas, Segoe UI" VerticalAlignment="Center" Margin="0,2"/>
+                                    <TextBlock x:Name="TxtLblChanY4" Grid.Row="4" Grid.Column="0" Text="Y4 (Analog 2 / Boost):" Foreground="#B0BEC5" FontSize="10" FontFamily="Consolas, Segoe UI" VerticalAlignment="Center" Margin="0,2"/>
                                     <ComboBox x:Name="CmbChannelY4" Grid.Row="4" Grid.Column="1" Height="22" Margin="0,2" Background="#030A0F" Foreground="#000000"/>
                                 </Grid>
                             </Border>
 
                             <!-- Scale Options -->
-                            <Border Background="#091A24" BorderBrush="#0E2D3E" BorderThickness="1" Padding="8,5" SnapsToDevicePixels="True">
+                            <Border x:Name="CardSetupScale" Background="#091A24" BorderBrush="#0E2D3E" BorderThickness="1" Padding="8,5" SnapsToDevicePixels="True">
                                 <Grid>
                                     <Grid.RowDefinitions>
                                         <RowDefinition Height="Auto"/>
@@ -553,22 +568,22 @@
                                     </Grid.ColumnDefinitions>
 
                                     <StackPanel Grid.Row="0" Grid.Column="0" Margin="0,0,6,3">
-                                        <TextBlock Text="X-Axis Interval (RPM):" Foreground="#B0BEC5" FontSize="9" FontFamily="Consolas, Segoe UI"/>
+                                        <TextBlock x:Name="TxtLblScaleX" Text="X-Axis Interval (RPM):" Foreground="#B0BEC5" FontSize="9" FontFamily="Consolas, Segoe UI"/>
                                         <TextBox x:Name="TxtScaleX" Text="AUTO" Height="22" Margin="0,2,0,0" Background="#030A0F" Foreground="#00F0FF" BorderBrush="#008E9B" BorderThickness="1" Padding="4,1" FontFamily="Consolas"/>
                                     </StackPanel>
 
                                     <StackPanel Grid.Row="0" Grid.Column="1" Margin="6,0,0,3">
-                                        <TextBlock Text="Target Analog Ref (AFR):" Foreground="#B0BEC5" FontSize="9" FontFamily="Consolas, Segoe UI"/>
+                                        <TextBlock x:Name="TxtLblScaleAna" Text="Target Analog Ref (AFR):" Foreground="#B0BEC5" FontSize="9" FontFamily="Consolas, Segoe UI"/>
                                         <TextBox x:Name="TxtScaleAnaRef" Text="12.8" Height="22" Margin="0,2,0,0" Background="#030A0F" Foreground="#FFAA00" BorderBrush="#AA6600" BorderThickness="1" Padding="4,1" FontFamily="Consolas"/>
                                     </StackPanel>
 
                                     <StackPanel Grid.Row="1" Grid.Column="0" Margin="0,0,6,0">
-                                        <TextBlock Text="Y1 Max (Torque):" Foreground="#B0BEC5" FontSize="9" FontFamily="Consolas, Segoe UI"/>
+                                        <TextBlock x:Name="TxtLblScaleY1" Text="Y1 Max (Torque):" Foreground="#B0BEC5" FontSize="9" FontFamily="Consolas, Segoe UI"/>
                                         <TextBox x:Name="TxtScaleY1" Text="AUTO" Height="22" Margin="0,2,0,0" Background="#030A0F" Foreground="#FF3344" BorderBrush="#991122" BorderThickness="1" Padding="4,1" FontFamily="Consolas"/>
                                     </StackPanel>
 
                                     <StackPanel Grid.Row="1" Grid.Column="1" Margin="6,0,0,0">
-                                        <TextBlock Text="Y2 Max (Power):" Foreground="#B0BEC5" FontSize="9" FontFamily="Consolas, Segoe UI"/>
+                                        <TextBlock x:Name="TxtLblScaleY2" Text="Y2 Max (Power):" Foreground="#B0BEC5" FontSize="9" FontFamily="Consolas, Segoe UI"/>
                                         <TextBox x:Name="TxtScaleY2" Text="AUTO" Height="22" Margin="0,2,0,0" Background="#030A0F" Foreground="#00F0FF" BorderBrush="#008E9B" BorderThickness="1" Padding="4,1" FontFamily="Consolas"/>
                                     </StackPanel>
                                 </Grid>
@@ -577,8 +592,8 @@
 
                         <!-- Actions -->
                         <StackPanel Grid.Row="2" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,10,0,0">
-                            <Button Content="CANCEL" Style="{StaticResource SharpGraphRedButton}" Width="75" Height="26" Margin="0,0,5,0" Click="BtnCloseSetup_Click"/>
-                            <Button Content="APPLY SETTINGS" Style="{StaticResource SharpGraphActiveButton}" Width="110" Height="26" Click="BtnApplySetup_Click"/>
+                            <Button Content="CANCEL" Style="{StaticResource SharpGraphRedButton}" Width="85" Height="26" Margin="0,0,8,0" Click="BtnCloseSetup_Click"/>
+                            <Button Content="APPLY SETTINGS" Style="{StaticResource SharpGraphActiveButton}" Width="140" Height="26" Click="BtnApplySetup_Click"/>
                         </StackPanel>
                     </Grid>
                 </Border>

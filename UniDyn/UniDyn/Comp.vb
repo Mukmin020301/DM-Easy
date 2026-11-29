@@ -990,7 +990,7 @@ Public Class Comp
             With excelWorksheet
                 .Cells.Select()
                 .Cells.Delete()
-                .Cells(1, 1).value = "Focus Applied Technologies DynoMAS Dynamometer Pull Report"
+                .Cells(1, 1).value = "DYNOMAS Dynamometer Pull Report"
                 .Cells(2, 1).value = UniDyn.LTagline.Text + "   " + LID.Text
                 .Range("A3").Select()
                 .PasteSpecial(Format:="Bitmap")
