@@ -308,10 +308,10 @@ Partial Public Class DynoDashboard
             If TxtCalEquivInert IsNot Nothing Then TxtCalEquivInert.Foreground = New SolidColorBrush(Color.FromRgb(153, 101, 0))
 
             If BadgeCalSaeCf IsNot Nothing Then
-                BadgeCalSaeCf.Background = New SolidColorBrush(Color.FromRgb(240, 255, 245))
-                BadgeCalSaeCf.BorderBrush = New SolidColorBrush(Color.FromRgb(0, 168, 84))
+                BadgeCalSaeCf.Background = New SolidColorBrush(Color.FromRgb(255, 253, 240))
+                BadgeCalSaeCf.BorderBrush = New SolidColorBrush(Color.FromRgb(212, 160, 0))
             End If
-            If TxtSaeCf IsNot Nothing Then TxtSaeCf.Foreground = New SolidColorBrush(Color.FromRgb(0, 122, 61))
+            If TxtSaeCf IsNot Nothing Then TxtSaeCf.Foreground = New SolidColorBrush(Color.FromRgb(153, 101, 0))
 
             If BoxGrCalculatedRpm IsNot Nothing Then
                 BoxGrCalculatedRpm.Background = New SolidColorBrush(Color.FromRgb(255, 253, 240))
@@ -482,10 +482,10 @@ Partial Public Class DynoDashboard
             If TxtCalEquivInert IsNot Nothing Then TxtCalEquivInert.Foreground = New SolidColorBrush(Color.FromRgb(255, 229, 0))
 
             If BadgeCalSaeCf IsNot Nothing Then
-                BadgeCalSaeCf.Background = New SolidColorBrush(Color.FromRgb(2, 21, 11))
-                BadgeCalSaeCf.BorderBrush = New SolidColorBrush(Color.FromRgb(0, 255, 136))
+                BadgeCalSaeCf.Background = New SolidColorBrush(Color.FromRgb(20, 20, 0))
+                BadgeCalSaeCf.BorderBrush = New SolidColorBrush(Color.FromRgb(255, 229, 0))
             End If
-            If TxtSaeCf IsNot Nothing Then TxtSaeCf.Foreground = New SolidColorBrush(Color.FromRgb(0, 255, 136))
+            If TxtSaeCf IsNot Nothing Then TxtSaeCf.Foreground = New SolidColorBrush(Color.FromRgb(255, 229, 0))
 
             If BoxGrCalculatedRpm IsNot Nothing Then
                 BoxGrCalculatedRpm.Background = New SolidColorBrush(Color.FromRgb(4, 9, 14))
@@ -837,8 +837,9 @@ Partial Public Class DynoDashboard
         Dim minVal As Double = 0.0
         Dim maxVal As Double = If(isLeftDial, 15000.0, 240.0)
         Dim majorTicks As Integer = If(isLeftDial, 15, 12)
-        Dim minorTicks As Integer = 2
+        Dim minorTicks As Integer = 5      ' Minor Ticks 0 = lalai 5; 1 = tiada senggatan kecil
         Dim redline As Double = If(isLeftDial, 10000.0, 120.0)
+        Dim alarm2 As Double = 0.0
         Dim chName As String = If(isLeftDial, "ENGINE", "SPEED")
         Dim chUnit As String = If(isLeftDial, "RPM", "KM/H")
         Dim chDec As String = "N0"
@@ -849,18 +850,24 @@ Partial Public Class DynoDashboard
                 maxVal = UniDyn.Instance.amax(ch)
             End If
             If UniDyn.Instance.amajtix(ch) > 0 Then majorTicks = UniDyn.Instance.amajtix(ch)
-            If UniDyn.Instance.amintix(ch) > 0 Then minorTicks = UniDyn.Instance.amintix(ch)
+            If UniDyn.Instance.amintix(ch) > 0 Then minorTicks = Math.Min(UniDyn.Instance.amintix(ch), 20)
             redline = UniDyn.Instance.a1(ch)
+            alarm2 = UniDyn.Instance.a2(ch)
             If Not String.IsNullOrWhiteSpace(UniDyn.Instance.alab(ch)) Then chName = UniDyn.Instance.alab(ch)
             If Not String.IsNullOrWhiteSpace(UniDyn.Instance.auni(ch)) Then chUnit = UniDyn.Instance.auni(ch)
             If Not String.IsNullOrWhiteSpace(UniDyn.Instance.adec(ch)) Then chDec = UniDyn.Instance.adec(ch)
         End If
 
-        ' Semua gauge mula dari sifar di sudut yang sama, walaupun channel ada minimum negatif.
-        If minVal < 0 Then minVal = 0.0
+        ' Semua gauge mula di sudut yang sama; nilai di sudut itu ialah Min channel (boleh negatif).
         If maxVal <= minVal Then maxVal = minVal + 100.0
         If majorTicks <= 0 Then majorTicks = 10
         If minorTicks < 1 Then minorTicks = 1
+
+        ' Zon alarm: Alarm 1 = amaran (kuning), Alarm 2 = bahaya (merah). Kalau satu saja diisi, ia merah. 0 = tiada.
+        Dim has1 As Boolean = (redline <> 0 AndAlso redline > minVal)
+        Dim has2 As Boolean = (alarm2 <> 0 AndAlso alarm2 > minVal AndAlso (Not has1 OrElse alarm2 > redline))
+        Dim redFrom As Double = If(has2, alarm2, If(has1, redline, Double.MaxValue))
+        Dim amberFrom As Double = If(has1 AndAlso has2, redline, Double.MaxValue)
 
         Dim cx As Double = 200.0
         Dim cy As Double = 200.0
@@ -873,10 +880,10 @@ Partial Public Class DynoDashboard
 
         ' Mockup style: RPM dials are labelled in thousands (0, 0.8, 1.6 ... or 1, 2, 3) so 4-digit labels never collide.
         Dim isRpmK As Boolean = (chUnit.ToUpper().Contains("RPM") AndAlso maxVal >= 1000.0)
-        ' Mockup has dense minor ticks: draw at least 5 subdivisions per major step (visual only).
-        If minorTicks < 5 Then minorTicks = 5
         Dim redBrightR As Byte = If(ThemeManager.IsLightMode, CByte(204), CByte(255))
         Dim redBrightG As Byte = If(ThemeManager.IsLightMode, CByte(0), CByte(40))
+        Dim amberColor As Color = If(ThemeManager.IsLightMode, Color.FromRgb(217, 119, 6), Color.FromRgb(255, 190, 0))
+        Dim eps As Double = range * 0.000001
 
         For i As Integer = 0 To majorTicks
             Dim frac As Double = i / CDbl(majorTicks)
@@ -884,11 +891,12 @@ Partial Public Class DynoDashboard
             Dim rad As Double = (deg * Math.PI) / 180.0
             Dim val As Double = minVal + (i * stepVal)
 
-            Dim isRedline As Boolean = (redline > minVal AndAlso val >= redline)
+            Dim isRedline As Boolean = (val >= redFrom - eps)
+            Dim isAmber As Boolean = (Not isRedline AndAlso val >= amberFrom - eps)
             Dim isLight As Boolean = ThemeManager.IsLightMode
-            Dim redBrush As New SolidColorBrush(Color.FromRgb(redBrightR, redBrightG, redBrightG))
-            Dim tickBrush As Brush = If(isRedline, redBrush, If(isLight, New SolidColorBrush(Color.FromRgb(20, 25, 30)), New SolidColorBrush(Color.FromRgb(255, 255, 255))))
-            Dim numBrush As Brush = If(isRedline, redBrush, If(isLight, New SolidColorBrush(Color.FromRgb(15, 23, 42)), New SolidColorBrush(Color.FromRgb(255, 255, 255))))
+            Dim zoneBrush As New SolidColorBrush(If(isAmber, amberColor, Color.FromRgb(redBrightR, redBrightG, redBrightG)))
+            Dim tickBrush As Brush = If(isRedline OrElse isAmber, zoneBrush, If(isLight, New SolidColorBrush(Color.FromRgb(20, 25, 30)), New SolidColorBrush(Color.FromRgb(255, 255, 255))))
+            Dim numBrush As Brush = If(isRedline OrElse isAmber, zoneBrush, If(isLight, New SolidColorBrush(Color.FromRgb(15, 23, 42)), New SolidColorBrush(Color.FromRgb(255, 255, 255))))
 
             Dim tickLen As Double = 18.0
             Dim x1 As Double = cx + ((rTicks - tickLen) * Math.Cos(rad))
@@ -946,8 +954,9 @@ Partial Public Class DynoDashboard
                     Dim subRad As Double = (subDeg * Math.PI) / 180.0
                     Dim subVal As Double = minVal + (subFrac * range)
 
-                    Dim isSubRed As Boolean = (redline > minVal AndAlso subVal >= redline)
-                    Dim subBrush As Brush = If(isSubRed, New SolidColorBrush(Color.FromRgb(redBrightR, redBrightG, redBrightG)), If(isLight, New SolidColorBrush(Color.FromRgb(20, 25, 30)), New SolidColorBrush(Color.FromArgb(230, 255, 255, 255))))
+                    Dim isSubRed As Boolean = (subVal >= redFrom - eps)
+                    Dim isSubAmber As Boolean = (Not isSubRed AndAlso subVal >= amberFrom - eps)
+                    Dim subBrush As Brush = If(isSubRed, New SolidColorBrush(Color.FromRgb(redBrightR, redBrightG, redBrightG)), If(isSubAmber, New SolidColorBrush(amberColor), If(isLight, New SolidColorBrush(Color.FromRgb(20, 25, 30)), New SolidColorBrush(Color.FromArgb(230, 255, 255, 255)))))
 
                     Dim isMid As Boolean = (minorTicks Mod 2 = 0 AndAlso subTick = (minorTicks \ 2))
                     Dim subLen As Double = If(isMid, 11.0, 8.0)
@@ -1273,6 +1282,7 @@ Partial Public Class DynoDashboard
             TxtCalContact.Text = UniDyn.Instance.Cals.TBCont.Text
             TxtCalGearRatio.Text = UniDyn.Instance.Cals.TBgr.Text
             TxtCalKm.Text = UniDyn.Instance.Cals.Lkm.Text
+            TxtCalDt.Text = If(UniDyn.Instance.Cals.LDT.Text.Trim() = "DT:", "DT: -", UniDyn.Instance.Cals.LDT.Text)
 
             ' 2. Tab 2: Dyno Roller & Inertia
             TxtCalRollerDiam.Text = UniDyn.Instance.Cals.TBDiam.Text
@@ -1320,6 +1330,7 @@ Partial Public Class DynoDashboard
             Else
                 CmbChannels.SelectedIndex = Math.Max(0, UniDyn.Instance.Cals.ComboBox1.SelectedIndex)
             End If
+            _channelEdits.Clear()
             _currentChannelIndex = CmbChannels.SelectedIndex
             LoadCurrentChannelInputs()
             _isSwitchingChannel = False
@@ -1372,11 +1383,13 @@ Partial Public Class DynoDashboard
             UniDyn.Instance.Cals.CBRamp.Checked = (ChkRampDown.IsChecked = True)
             UniDyn.Instance.Cals.CBStart.Checked = (ChkCutoffStart.IsChecked = True)
 
-            ' Write Active Channel Inputs
-            If CmbChannels.SelectedIndex >= 0 Then
-                UniDyn.Instance.Cals.ComboBox1.SelectedIndex = CmbChannels.SelectedIndex
-            End If
+            ' Tulis semua channel yang diubah, kemudian set channel semasa untuk setCals
             SaveCurrentChannelInputs()
+            For Each edit In _channelEdits
+                UniDyn.Instance.SetChannelCal(edit.Key, edit.Value)
+            Next
+            _channelEdits.Clear()
+            If _currentChannelIndex >= 0 Then UniDyn.Instance.SelectCalChannel(_currentChannelIndex + 1)
 
             ' Apply & Save calibrations in UniDyn
             UniDyn.Instance.ApplyCalsFromWpf()
@@ -1389,7 +1402,7 @@ Partial Public Class DynoDashboard
             RebuildAllDials()
 
             ' Update Dashboard shop banner
-            TxtBannerTitle.Text = If(String.IsNullOrWhiteSpace(TxtCalTitle.Text), "YOUR NAME HERE", TxtCalTitle.Text)
+            RefreshBanner()
         End If
 
         ModalCalOverlay.Visibility = Visibility.Collapsed
@@ -1400,46 +1413,38 @@ Partial Public Class DynoDashboard
             _isSwitchingChannel = True
             SaveCurrentChannelInputs()
             _currentChannelIndex = CmbChannels.SelectedIndex
-            UniDyn.Instance.Cals.ComboBox1.SelectedIndex = CmbChannels.SelectedIndex
             LoadCurrentChannelInputs()
             _isSwitchingChannel = False
         End If
     End Sub
 
+    ' Perubahan channel disimpan sementara di sini; hanya ditulis bila SET CALIBRATIONS (CANCEL buang)
+    Private ReadOnly _channelEdits As New Dictionary(Of Integer, String())
+
+    Private Function ChannelBoxes() As TextBox()
+        Return New TextBox() {TxtChName, TxtChUnits, TxtChOffset, TxtChFactor, TxtChMin, TxtChA1, TxtChA2, TxtChMax, TxtChFilter, TxtChMajorTicks, TxtChMinorTicks, TxtChDecimals}
+    End Function
+
     Private Sub LoadCurrentChannelInputs()
-        If UniDyn.Instance IsNot Nothing Then
-            TxtChName.Text = UniDyn.Instance.Cals.tNAM.Text
-            TxtChUnits.Text = UniDyn.Instance.Cals.tUNI.Text
-            TxtChOffset.Text = UniDyn.Instance.Cals.tOF.Text
-            TxtChFactor.Text = UniDyn.Instance.Cals.tFAC.Text
-            TxtChMin.Text = UniDyn.Instance.Cals.tMIN.Text
-            TxtChMax.Text = UniDyn.Instance.Cals.tMAX.Text
-            TxtChA1.Text = UniDyn.Instance.Cals.TA1.Text
-            TxtChA2.Text = UniDyn.Instance.Cals.TA2.Text
-            TxtChFilter.Text = UniDyn.Instance.Cals.tFLT.Text
-            TxtChMajorTicks.Text = UniDyn.Instance.Cals.tMAJ.Text
-            TxtChMinorTicks.Text = UniDyn.Instance.Cals.tMNR.Text
-            TxtChDecimals.Text = UniDyn.Instance.Cals.tDEC.Text
+        If UniDyn.Instance Is Nothing OrElse _currentChannelIndex < 0 Then Return
+        Dim ch As Integer = _currentChannelIndex + 1
+        Dim v() As String = Nothing
+        If Not _channelEdits.TryGetValue(ch, v) Then
+            With UniDyn.Instance
+                v = New String() {.alab(ch), .auni(ch), .aof(ch).ToString(), .Afact(ch).ToString(), .amin(ch).ToString(), .a1(ch).ToString(),
+                                  .a2(ch).ToString(), .amax(ch).ToString(), .afilt(ch).ToString(), .amajtix(ch).ToString(), .amintix(ch).ToString(), .adec(ch)}
+            End With
         End If
+        Dim boxes = ChannelBoxes()
+        For i As Integer = 0 To boxes.Length - 1
+            boxes(i).Text = Convert.ToString(v(i))
+        Next
     End Sub
 
     Private Sub SaveCurrentChannelInputs()
-        If UniDyn.Instance IsNot Nothing Then
-            UniDyn.Instance.Cals.tNAM.Text = TxtChName.Text
-            UniDyn.Instance.Cals.tUNI.Text = TxtChUnits.Text
-            UniDyn.Instance.Cals.tOF.Text = TxtChOffset.Text
-            UniDyn.Instance.Cals.tFAC.Text = TxtChFactor.Text
-            UniDyn.Instance.Cals.tMIN.Text = TxtChMin.Text
-            UniDyn.Instance.Cals.tMAX.Text = TxtChMax.Text
-            UniDyn.Instance.Cals.TA1.Text = TxtChA1.Text
-            UniDyn.Instance.Cals.TA2.Text = TxtChA2.Text
-            UniDyn.Instance.Cals.tFLT.Text = TxtChFilter.Text
-            UniDyn.Instance.Cals.tMAJ.Text = TxtChMajorTicks.Text
-            UniDyn.Instance.Cals.tMNR.Text = TxtChMinorTicks.Text
-            UniDyn.Instance.Cals.tDEC.Text = TxtChDecimals.Text
-        End If
+        If UniDyn.Instance Is Nothing OrElse _currentChannelIndex < 0 Then Return
+        _channelEdits(_currentChannelIndex + 1) = ChannelBoxes().Select(Function(b) b.Text).ToArray()
     End Sub
-
     Private Sub TxtCalEngInert_TextChanged(ByVal sender As Object, ByVal e As TextChangedEventArgs)
         UpdateEquivInertia()
     End Sub
@@ -1531,14 +1536,12 @@ Partial Public Class DynoDashboard
         End If
     End Sub
 
-    ' Banner ikut LTagline lama (mesej status atau nama kedai)
+    ' Banner papar nama kedai (Calibrations > Shop Name), macam mockup. Mesej status tak masuk sini.
     Private Sub RefreshBanner()
         If UniDyn.Instance Is Nothing OrElse TxtBannerTitle Is Nothing Then Return
-        Dim msg As String = UniDyn.Instance.LTagline.Text
-        If String.IsNullOrWhiteSpace(msg) Then msg = UniDyn.Instance.Cals.Tbtit.Text
-        If String.IsNullOrWhiteSpace(msg) Then Return
-        msg = msg.Replace("COM button", "OFFLINE button").Trim()
-        If TxtBannerTitle.Text <> msg Then TxtBannerTitle.Text = msg
+        Dim name As String = UniDyn.Instance.ShopName
+        name = If(String.IsNullOrWhiteSpace(name), "YOUR NAME HERE", name.Trim().ToUpper())
+        If TxtBannerTitle.Text <> name Then TxtBannerTitle.Text = name
     End Sub
 
     Public Sub UpdateOnlineStatus()
@@ -1549,11 +1552,13 @@ Partial Public Class DynoDashboard
         End If
         If isOnline Then
             BtnOnline.Content = "ONLINE (" & UniDyn.Instance.COMport.PortName & ")"
+            BtnOnline.ToolTip = "Controller connected"
             BtnOnline.Background = New SolidColorBrush(Color.FromRgb(10, 40, 25))
             BtnOnline.Foreground = New SolidColorBrush(Color.FromRgb(0, 255, 136))
             BtnOnline.BorderBrush = New SolidColorBrush(Color.FromRgb(0, 255, 136))
         Else
             BtnOnline.Content = "OFFLINE"
+            BtnOnline.ToolTip = "NO Coms with Controller. Power on, connect and click OFFLINE button"
             BtnOnline.Background = New SolidColorBrush(Color.FromRgb(35, 10, 10))
             BtnOnline.Foreground = New SolidColorBrush(Color.FromRgb(255, 70, 70))
             BtnOnline.BorderBrush = New SolidColorBrush(Color.FromRgb(255, 70, 70))
@@ -1791,6 +1796,8 @@ Partial Public Class DynoDashboard
         Dim status As String = UniDyn.Instance.WpfLoadStatus
         If String.IsNullOrWhiteSpace(status) Then status = "SELECT LOAD MODE"
         If Not UniDyn.Instance.CheckComConnected() Then status &= "  (OFFLINE)"
+        ' Progress friction autocal dulu keluar kat tagline, sekarang tunjuk kat header ni
+        If UniDyn.Instance.FACon Then status = UniDyn.Instance.LTagline.Text
         If HeaderLoadMode.Text <> status Then HeaderLoadMode.Text = status
 
         _refreshingLoad = True
@@ -1811,6 +1818,9 @@ Partial Public Class DynoDashboard
         PanelInertia.Visibility = If(inertia, Visibility.Visible, Visibility.Collapsed)
         GridModeButtons.Visibility = If(inertia, Visibility.Collapsed, Visibility.Visible)
         GridModeValues.Visibility = If(inertia, Visibility.Collapsed, Visibility.Visible)
+        ' Atas graf: INERTIA tunjuk MAX Hp/Nm sahaja (tanpa ENG TORQ dan LOAD)
+        GridTopReadouts.Visibility = If(inertia, Visibility.Collapsed, Visibility.Visible)
+        PanelTopMaxInertia.Visibility = If(inertia, Visibility.Visible, Visibility.Collapsed)
         SetActiveStyle(BtnDisplayInertia, inertia)
         SetActiveStyle(BtnDisplayLoaded, Not inertia)
         If Not inertia Then Return
@@ -2113,7 +2123,7 @@ Partial Public Class DynoDashboard
 
         ' 1. Needle Dial 1 (Left)
         Dim val1 As Double = GetLiveChannelValue(Dial1Channel, rpm, speedKmh, hp, torq, loadPct)
-        Dim min1 As Double = Math.Max(0.0, GetChannelMin(Dial1Channel, 0.0))     ' sama dengan BuildDial: nilai negatif kekal di permulaan
+        Dim min1 As Double = GetChannelMin(Dial1Channel, 0.0)     ' sama dengan BuildDial
         Dim max1 As Double = GetChannelMax(Dial1Channel, 15000.0)
         If max1 <= min1 Then max1 = min1 + 100.0
         Dim range1 As Double = Math.Max(1.0, max1 - min1)
@@ -2125,7 +2135,7 @@ Partial Public Class DynoDashboard
 
         ' 2. Needle Dial 2 (Right)
         Dim val2 As Double = GetLiveChannelValue(Dial2Channel, rpm, speedKmh, hp, torq, loadPct)
-        Dim min2 As Double = Math.Max(0.0, GetChannelMin(Dial2Channel, 0.0))
+        Dim min2 As Double = GetChannelMin(Dial2Channel, 0.0)
         Dim max2 As Double = GetChannelMax(Dial2Channel, 240.0)
         If max2 <= min2 Then max2 = min2 + 100.0
         Dim range2 As Double = Math.Max(1.0, max2 - min2)

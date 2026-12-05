@@ -3860,6 +3860,42 @@ Public Class UniDyn
         Cals.Lkm.Text = "Km: " + KMt.ToString("F1")
     End Sub
 
+    ' Pilih channel untuk modal WPF dan isi textbox Cals TANPA tulis balik nilai lama ke channel lain
+    Public Sub SelectCalChannel(ByVal ch As Integer)
+        calupdate = False
+        Cals.ComboBox1.SelectedIndex = ch - 1
+        Calch = ch
+        Cals.tNAM.Text = alab(ch)
+        Cals.tUNI.Text = auni(ch)
+        Cals.tOF.Text = aof(ch).ToString()
+        Cals.tFAC.Text = Afact(ch).ToString()
+        Cals.tMIN.Text = amin(ch).ToString()
+        Cals.TA1.Text = a1(ch).ToString()
+        Cals.TA2.Text = a2(ch).ToString()
+        Cals.tMAX.Text = amax(ch).ToString()
+        Cals.tFLT.Text = afilt(ch).ToString()
+        Cals.tMAJ.Text = amajtix(ch).ToString()
+        Cals.tMNR.Text = amintix(ch).ToString()
+        Cals.tDEC.Text = adec(ch)
+        calupdate = True
+    End Sub
+
+    ' Susunan v: Name, Units, Offset, Factor, Min, Alarm1, Alarm2, Max, Filter, Major, Minor, Decimal
+    Public Sub SetChannelCal(ByVal ch As Integer, ByVal v() As String)
+        alab(ch) = v(0)
+        auni(ch) = v(1)
+        aof(ch) = Val(v(2))
+        Afact(ch) = Val(v(3))
+        amin(ch) = Val(v(4))
+        a1(ch) = Val(v(5))
+        a2(ch) = Val(v(6))
+        amax(ch) = Val(v(7))
+        afilt(ch) = Math.Min(Val(v(8)), 0.999)
+        amajtix(ch) = CInt(Val(v(9)))
+        amintix(ch) = CInt(Val(v(10)))
+        adec(ch) = v(11)
+    End Sub
+
     Public Sub ApplyCalsFromWpf()
         setCals()
         LTagline.Text = tagline
@@ -3967,7 +4003,7 @@ Public Class UniDyn
 
         amax(Calch) = Val(Cals.tMAX.Text)
         afilt(Calch) = Val(Cals.tFLT.Text)
-        If afilt(Calch) > 0.999 Then afilt(i) = 0.999
+        If afilt(Calch) > 0.999 Then afilt(Calch) = 0.999
         amajtix(Calch) = Val(Cals.tMAJ.Text)
         amintix(Calch) = Val(Cals.tMNR.Text)
         adec(Calch) = Cals.tDEC.Text

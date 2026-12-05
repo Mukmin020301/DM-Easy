@@ -16,8 +16,13 @@ $running = @(Get-Process -Name UniDyn -ErrorAction SilentlyContinue | Where-Obje
 
 foreach ($p in $running) {
     Write-Host "UniDyn tengah bukak (PID $($p.Id)), menutup..."
-    [void]$p.CloseMainWindow()
-    if (-not $p.WaitForExit($TimeoutSec * 1000)) {
+    # Kalau window graf tengah bukak, tutup pertama cuma tutup graf; ulang sampai window utama tutup
+    $deadline = (Get-Date).AddSeconds($TimeoutSec)
+    do {
+        $p.Refresh()
+        [void]$p.CloseMainWindow()
+    } while (-not $p.WaitForExit(1500) -and (Get-Date) -lt $deadline)
+    if (-not $p.HasExited) {
         if (-not $Force) {
             Write-Host "App tak tutup dalam $TimeoutSec saat (mungkin ada dialog terbuka). Tutup sendiri, atau jalankan semula dengan -Force."
             exit 2

@@ -291,7 +291,7 @@
                     <Border Grid.Row="0" BorderBrush="{DynamicResource ChartLine}" BorderThickness="1.5" CornerRadius="6" Background="{DynamicResource ChartBg}">
                         <Grid x:Name="MainChartContainer" ClipToBounds="True" Background="Transparent" Cursor="Cross"
                               MouseLeftButtonDown="Chart_MouseLeftButtonDown" MouseMove="Chart_MouseMove" MouseLeftButtonUp="Chart_MouseLeftButtonUp">
-                            <Image Source="Resources/kzr logo 2024.png" Stretch="Uniform" MaxWidth="400" MaxHeight="190" Opacity="0.14"
+                            <Image x:Name="ImgWatermark" Source="Resources/kzr logo 2024.png" Stretch="Uniform" MaxWidth="400" MaxHeight="190" Opacity="0.14"
                                    HorizontalAlignment="Center" VerticalAlignment="Center" IsHitTestVisible="False"/>
                             <Canvas x:Name="CanvasMainGrid" RenderOptions.EdgeMode="Aliased"/>
                             <Canvas x:Name="CanvasMainPlot">
@@ -346,7 +346,7 @@
                 <!-- ================= KANAN: sidebar ================= -->
                 <Viewbox Grid.Row="0" Grid.RowSpan="2" Grid.Column="1" Stretch="Uniform" StretchDirection="DownOnly" VerticalAlignment="Stretch" Margin="6,0,0,0">
                     <DockPanel Width="222" Height="730" LastChildFill="False">
-                        <Image DockPanel.Dock="Top" Source="Resources/kzr_logo_dash.png" Width="205" Height="80" Stretch="Uniform" Margin="0,4,0,0"
+                        <Image x:Name="ImgSideLogo" DockPanel.Dock="Top" Source="Resources/kzr_logo_dash.png" Width="205" Height="80" Stretch="Uniform" Margin="0,4,0,0"
                                RenderOptions.BitmapScalingMode="HighQuality">
                             <Image.Effect>
                                 <DropShadowEffect Color="#00F0FF" BlurRadius="6" ShadowDepth="0" Opacity="0.35"/>

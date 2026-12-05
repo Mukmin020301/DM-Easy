@@ -154,8 +154,8 @@ Public Class DynoGraphWindow
     ' ------------------------------------------------------------------ Tema
 
     'Warna tema cerah, sama dengan DynoDashboard.ApplyTheme. Tema gelap = warna asal dalam XAML.
-    Private Sub ApplyTheme(ByVal isLight As Boolean)
-        Dim light As New Dictionary(Of String, String) From {
+    Private Shared Function LightPalette() As Dictionary(Of String, String)
+        Return New Dictionary(Of String, String) From {
             {"PageBg", "#00A0A0"}, {"FrameLine", "#007878"}, {"BannerFg", "#FFFFFF"},
             {"ChartBg", "#FFFFFF"}, {"ChartLine", "#008C8C"}, {"GridLine", "#D7E6EB"},
             {"AxisHp", "#0066CC"}, {"AxisNm", "#CC0000"}, {"AxisX", "#465A69"},
@@ -167,8 +167,10 @@ Public Class DynoGraphWindow
             {"RedBtnBg", "#FFF0F0"}, {"RedBtnFg", "#B4141E"}, {"RedBtnBorder", "#CC0000"},
             {"ModalBackdrop", "#99003F44"}, {"ModalBg", "#FFFFFF"}, {"ModalHeaderFg", "#007878"},
             {"ModalLabelFg", "#3C505A"}, {"InputBg", "#F5FAFB"}, {"InputFg", "#0F172A"}, {"InputBorder", "#96C8CD"}}
+    End Function
 
-        For Each pair In light
+    Private Sub ApplyTheme(ByVal isLight As Boolean)
+        For Each pair In LightPalette()
             If Not _darkBrushes.ContainsKey(pair.Key) Then _darkBrushes(pair.Key) = Me.Resources(pair.Key)
             If isLight Then
                 Me.Resources(pair.Key) = New SolidColorBrush(DirectCast(ColorConverter.ConvertFromString(pair.Value), Color))
@@ -884,21 +886,62 @@ Public Class DynoGraphWindow
         End Using
     End Sub
 
+    'Cetakan jimat ink: latar putih untuk kedua-dua tema, tanpa butang. Paparan dipulihkan lepas gambar siap.
+    Public Function RenderPrintImage(ByVal dpiScale As Double) As BitmapSource
+        Dim palette As Dictionary(Of String, String) = LightPalette()
+        For Each key As String In New String() {"PageBg", "ChartBg", "BoxBg", "PanelBg", "InputBg"}
+            palette(key) = "#FFFFFF"
+        Next
+        palette("BannerFg") = "#0F172A"
+        palette("FrameLine") = "#94A3B8"
+        palette("ChartLine") = "#94A3B8"
+
+        Dim buttons As Button() = {BtnPrint, BtnExportJpg, BtnExportReport, BtnSetup, BtnExit, BtnClearOverlays}
+        Dim screenLogo As ImageSource = ImgSideLogo.Source
+        Dim logoEffect As System.Windows.Media.Effects.Effect = ImgSideLogo.Effect
+        Try
+            For Each pair In palette
+                Me.Resources(pair.Key) = New SolidColorBrush(DirectCast(ColorConverter.ConvertFromString(pair.Value), Color))
+            Next
+            OuterFrame.Background = Brushes.White
+            ImgSideLogo.Source = ImgWatermark.Source      'logo bergaris gelap, nampak atas kertas putih
+            ImgSideLogo.Effect = Nothing
+            For Each b As Button In buttons
+                b.Visibility = Visibility.Hidden
+            Next
+            RootGrid.UpdateLayout()
+
+            Dim rtb As New RenderTargetBitmap(CInt(RootGrid.ActualWidth * dpiScale), CInt(RootGrid.ActualHeight * dpiScale),
+                                              96 * dpiScale, 96 * dpiScale, PixelFormats.Pbgra32)
+            rtb.Render(RootGrid)
+            Return rtb
+        Finally
+            ApplyTheme(ThemeManager.IsLightMode)
+            ImgSideLogo.Source = screenLogo
+            ImgSideLogo.Effect = logoEffect
+            For Each b As Button In buttons
+                b.Visibility = Visibility.Visible
+            Next
+            RootGrid.UpdateLayout()
+        End Try
+    End Function
+
     Private Sub BtnPrint_Click(ByVal sender As Object, ByVal e As RoutedEventArgs)
         Try
             Dim printDlg As New PrintDialog()
             If printDlg.ShowDialog() = True Then
-                'Kecilkan ikut saiz kertas supaya graf tak terpotong
-                Dim scale As Double = Math.Min(printDlg.PrintableAreaWidth / RootGrid.ActualWidth,
-                                               printDlg.PrintableAreaHeight / RootGrid.ActualHeight)
-                Dim oldTransform As Transform = RootGrid.LayoutTransform
-                Try
-                    RootGrid.LayoutTransform = New ScaleTransform(scale, scale)
-                    RootGrid.UpdateLayout()
-                    printDlg.PrintVisual(RootGrid, "DYNOMAS Power & Torque Graph")
-                Finally
-                    RootGrid.LayoutTransform = oldTransform
-                End Try
+                Dim image As BitmapSource = RenderPrintImage(2.5)
+                'Kecilkan ikut saiz kertas supaya graf tak terpotong, letak di tengah
+                Dim pageW As Double = printDlg.PrintableAreaWidth
+                Dim pageH As Double = printDlg.PrintableAreaHeight
+                Dim scale As Double = Math.Min(pageW / image.Width, pageH / image.Height)
+                Dim w As Double = image.Width * scale
+                Dim h As Double = image.Height * scale
+                Dim page As New DrawingVisual()
+                Using dc As DrawingContext = page.RenderOpen()
+                    dc.DrawImage(image, New Rect((pageW - w) / 2, (pageH - h) / 2, w, h))
+                End Using
+                printDlg.PrintVisual(page, "DYNOMAS Power & Torque Graph")
             End If
         Catch ex As Exception
             MessageBox.Show("Printing Error: " & ex.Message, "Print Failed", MessageBoxButton.OK, MessageBoxImage.Error)

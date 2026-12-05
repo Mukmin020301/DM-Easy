@@ -720,10 +720,43 @@
         </Style>
 
         <Style x:Key="CalSectionHeader" TargetType="TextBlock">
+            <Setter Property="FontFamily" Value="{StaticResource FontButtonLabels}"/>
+            <Setter Property="FontStyle" Value="Italic"/>
             <Setter Property="Foreground" Value="{DynamicResource ThemeModalHeaderFg}"/>
             <Setter Property="FontSize" Value="11"/>
             <Setter Property="FontWeight" Value="Black"/>
             <Setter Property="VerticalAlignment" Value="Center"/>
+        </Style>
+
+        <!-- Cyberpunk CheckBox: kotak bergaya sama dengan radio button -->
+        <Style x:Key="CyberpunkCheckBox" TargetType="CheckBox">
+            <Setter Property="Foreground" Value="{DynamicResource ThemeRadioFg}"/>
+            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="CheckBox">
+                        <StackPanel Orientation="Horizontal" Background="Transparent">
+                            <Border x:Name="box" Width="16" Height="16" CornerRadius="4" BorderThickness="1.5" VerticalAlignment="Center"
+                                    Background="{DynamicResource ThemeRadioRingFill}" BorderBrush="{DynamicResource ThemeRadioRingStroke}">
+                                <Path x:Name="tick" Data="M 0 4 L 3 7 L 9 0" Stroke="{DynamicResource ThemeRadioDotFill}" StrokeThickness="2"
+                                      StrokeStartLineCap="Round" StrokeEndLineCap="Round" Width="9" Height="7" Visibility="Collapsed"
+                                      HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                            </Border>
+                            <ContentPresenter Margin="8,0,0,0" VerticalAlignment="Center" RecognizesAccessKey="True"/>
+                        </StackPanel>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsChecked" Value="True">
+                                <Setter TargetName="tick" Property="Visibility" Value="Visible"/>
+                                <Setter TargetName="box" Property="BorderBrush" Value="{DynamicResource ThemeRadioDotFill}"/>
+                            </Trigger>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="box" Property="BorderBrush" Value="{DynamicResource ThemeModalHeaderFg}"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
         </Style>
 
         <!-- Cyberpunk Radio Button Style -->
@@ -812,7 +845,7 @@
 
                     <!-- ENG HP Pill Box -->
                     <StackPanel Grid.Column="0" VerticalAlignment="Center">
-                        <TextBlock x:Name="HeaderEngHp" Text="ENG HP" Foreground="#FF2222" FontSize="11" FontWeight="Black"
+                        <TextBlock x:Name="HeaderEngHp" Text="ENG HP" Foreground="White" FontSize="11" FontWeight="Black"
                                    FontStyle="Italic" HorizontalAlignment="Center"/>
                         <Border x:Name="BorderTopHp" Style="{StaticResource RedTelemetryBox}">
                             <TextBlock x:Name="TxtTopHp" Text="0.0" Foreground="White" FontSize="17"
@@ -832,7 +865,7 @@
 
                     <!-- RPM DYNO Pill Box -->
                     <StackPanel Grid.Column="4" VerticalAlignment="Center">
-                        <TextBlock x:Name="HeaderRpmDyno" Text="RPM DYNO" Foreground="#FF2222" FontSize="11" FontWeight="Black"
+                        <TextBlock x:Name="HeaderRpmDyno" Text="RPM DYNO" Foreground="White" FontSize="11" FontWeight="Black"
                                    FontStyle="Italic" HorizontalAlignment="Center"/>
                         <Border x:Name="BorderTopRpmDyno" Style="{StaticResource RedTelemetryBox}">
                             <TextBlock x:Name="TxtTopRpmDyno" Text="0" Foreground="White" FontSize="17"
@@ -940,7 +973,7 @@
                 <!-- ================= CENTER STACK ================= -->
                 <Grid Grid.Column="1" Margin="8,0">
                     <Grid.RowDefinitions>
-                        <RowDefinition Height="50"/> <!-- Row 0: ENG TORQ | MAX Hp & Nm | LOAD -->
+                        <RowDefinition Height="Auto" MinHeight="50"/> <!-- Row 0: ENG TORQ | MAX Hp & Nm | LOAD -->
                         <RowDefinition Height="52"/> <!-- Row 1: Dual AFR Meters -->
                         <RowDefinition Height="48"/> <!-- Row 2: 5 Yellow Sensors -->
                         <RowDefinition Height="*"/>  <!-- Row 3: Dyno Graph Curve -->
@@ -948,7 +981,7 @@
                     </Grid.RowDefinitions>
 
                     <!-- Row 0: ENG TORQ | MAX (Hp/Nm) | LOAD -->
-                    <Grid Grid.Row="0" VerticalAlignment="Center">
+                    <Grid x:Name="GridTopReadouts" Grid.Row="0" VerticalAlignment="Center">
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="*"/>
                             <ColumnDefinition Width="1.8*"/>
@@ -957,7 +990,7 @@
 
                         <!-- ENG TORQ -->
                         <StackPanel Grid.Column="0">
-                            <TextBlock Text="ENG TORQ" Foreground="#FF2222" FontSize="10" FontWeight="Black"
+                            <TextBlock Text="ENG TORQ" Foreground="White" FontSize="10" FontWeight="Black"
                                        FontStyle="Italic" FontFamily="{StaticResource FontButtonLabels}" HorizontalAlignment="Center"/>
                             <Border Style="{StaticResource RedTelemetryBox}">
                                 <TextBlock x:Name="TxtTorq" Text="0.0" Foreground="White" FontSize="15"
@@ -967,7 +1000,7 @@
 
                         <!-- MAX GROUP -->
                         <StackPanel Grid.Column="1" Margin="4,0">
-                            <TextBlock Text="—— MAX ——" Foreground="#FF2222" FontSize="10" FontWeight="Black"
+                            <TextBlock Text="—— MAX ——" Foreground="White" FontSize="10" FontWeight="Black"
                                        FontStyle="Italic" FontFamily="{StaticResource FontButtonLabels}" HorizontalAlignment="Center"/>
                             <Grid>
                                 <Grid.ColumnDefinitions>
@@ -976,13 +1009,13 @@
                                 </Grid.ColumnDefinitions>
                                 <Border Grid.Column="0" Style="{StaticResource RedTelemetryBox}">
                                     <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
-                                        <TextBlock Text="Hp " Foreground="#FF5555" FontSize="10" FontWeight="Bold" FontFamily="{StaticResource FontButtonLabels}"/>
+                                        <TextBlock Text="Hp " Foreground="White" FontSize="10" FontWeight="Bold" FontFamily="{StaticResource FontButtonLabels}"/>
                                         <TextBlock x:Name="TxtMaxHp" Text="0.0" Foreground="White" FontSize="14" FontWeight="Bold" FontFamily="{StaticResource FontSecondaryReadings}"/>
                                     </StackPanel>
                                 </Border>
                                 <Border Grid.Column="1" Style="{StaticResource RedTelemetryBox}">
                                     <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
-                                        <TextBlock Text="Nm " Foreground="#FF5555" FontSize="10" FontWeight="Bold" FontFamily="{StaticResource FontButtonLabels}"/>
+                                        <TextBlock Text="Nm " Foreground="White" FontSize="10" FontWeight="Bold" FontFamily="{StaticResource FontButtonLabels}"/>
                                         <TextBlock x:Name="TxtMaxNm" Text="0.0" Foreground="White" FontSize="14" FontWeight="Bold" FontFamily="{StaticResource FontSecondaryReadings}"/>
                                     </StackPanel>
                                 </Border>
@@ -991,7 +1024,7 @@
 
                         <!-- LOAD -->
                         <StackPanel Grid.Column="2">
-                            <TextBlock Text="LOAD" Foreground="#FF2222" FontSize="10" FontWeight="Black"
+                            <TextBlock Text="LOAD" Foreground="White" FontSize="10" FontWeight="Black"
                                        FontStyle="Italic" FontFamily="{StaticResource FontButtonLabels}" HorizontalAlignment="Center"/>
                             <Border Style="{StaticResource RedTelemetryBox}">
                                 <TextBlock x:Name="TxtLoad" Text="0" Foreground="White" FontSize="15"
@@ -999,6 +1032,34 @@
                             </Border>
                         </StackPanel>
                     </Grid>
+
+                    <!-- Row 0 (mode INERTIA): MAX Hp & Nm sahaja, ikut mockup -->
+                    <StackPanel x:Name="PanelTopMaxInertia" Grid.Row="0" HorizontalAlignment="Center" Margin="0,0,0,4" Visibility="Collapsed">
+                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+                            <Rectangle Width="92" Height="1.2" Fill="#CCFFFFFF" VerticalAlignment="Center"/>
+                            <TextBlock Text="MAX" Foreground="White" FontSize="13" FontWeight="Black" FontStyle="Italic"
+                                       FontFamily="{StaticResource FontButtonLabels}" Margin="10,0"/>
+                            <Rectangle Width="92" Height="1.2" Fill="#CCFFFFFF" VerticalAlignment="Center"/>
+                        </StackPanel>
+                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+                            <StackPanel Width="130" Margin="6,0">
+                                <TextBlock Text="Hp" Foreground="White" FontSize="14" FontWeight="Black" FontStyle="Italic"
+                                           FontFamily="{StaticResource FontButtonLabels}" HorizontalAlignment="Center"/>
+                                <Border BorderBrush="#FF2222" BorderThickness="2" CornerRadius="7" Background="#0C0202" Height="42">
+                                    <TextBlock Text="{Binding Text, ElementName=TxtMaxHp}" Foreground="White" FontSize="25" FontStyle="Italic"
+                                               FontFamily="{StaticResource FontSecondaryReadings}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                </Border>
+                            </StackPanel>
+                            <StackPanel Width="130" Margin="6,0">
+                                <TextBlock Text="Nm" Foreground="White" FontSize="14" FontWeight="Black" FontStyle="Italic"
+                                           FontFamily="{StaticResource FontButtonLabels}" HorizontalAlignment="Center"/>
+                                <Border BorderBrush="#FF2222" BorderThickness="2" CornerRadius="7" Background="#0C0202" Height="42">
+                                    <TextBlock Text="{Binding Text, ElementName=TxtMaxNm}" Foreground="White" FontSize="25" FontStyle="Italic"
+                                               FontFamily="{StaticResource FontSecondaryReadings}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                </Border>
+                            </StackPanel>
+                        </StackPanel>
+                    </StackPanel>
 
                     <!-- Row 1: DUAL AFR METERS (AFR 1 & AFR 2) -->
                     <Grid Grid.Row="1" VerticalAlignment="Center">
@@ -1645,7 +1706,7 @@
                         <Grid Grid.Row="0" Margin="0,0,0,8">
                             <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                                 <Path x:Name="IconCalHeader" Data="M 0 0 L 10 9 L 0 18 Z" Fill="{DynamicResource ThemeModalHeaderFg}" Width="10" Height="14" Margin="0,0,8,0" Stretch="Fill"/>
-                                <TextBlock x:Name="TxtCalHeaderTitle" Text="Dynamometer &amp; Vehicle Calibrations" Foreground="{DynamicResource ThemeModalHeaderFg}"
+                                <TextBlock x:Name="TxtCalHeaderTitle" FontFamily="{StaticResource FontButtonLabels}" FontStyle="Italic" Text="DYNAMOMETER &amp; VEHICLE CALIBRATIONS" Foreground="{DynamicResource ThemeModalHeaderFg}"
                                            FontSize="15" FontWeight="Black" VerticalAlignment="Center"/>
                             </StackPanel>
                             <Button x:Name="BtnCloseModal" Style="{StaticResource CloseXButton}" HorizontalAlignment="Right"
@@ -1715,11 +1776,11 @@
                                     <!-- Roller Diam -->
                                     <StackPanel Grid.Row="1" Orientation="Horizontal" Margin="0,0,0,4">
                                         <TextBlock Text="Roller Diam (m)" Style="{StaticResource CalLabel}" Width="120"/>
-                                        <TextBox x:Name="TxtCalRollerDiam" Width="85" Height="28" Style="{StaticResource CalInputBox}" TextAlignment="Center"/>
+                                        <TextBox x:Name="TxtCalRollerDiam" Width="105" Height="28" Style="{StaticResource CalInputBox}" TextAlignment="Center"/>
                                     </StackPanel>
 
                                     <!-- Friction Group with Curly Brace and Auto button -->
-                                    <Grid Grid.Row="2" Margin="0,1">
+                                    <Grid Grid.Row="2" Margin="0">
                                         <Grid.ColumnDefinitions>
                                             <ColumnDefinition Width="Auto"/>
                                             <ColumnDefinition Width="Auto"/>
@@ -1729,11 +1790,11 @@
                                         <StackPanel Grid.Column="0">
                                             <StackPanel Orientation="Horizontal" Margin="0,2">
                                                 <TextBlock Text="Frict. Offset (Nm)" Style="{StaticResource CalLabel}" Width="120"/>
-                                                <TextBox x:Name="TxtCalFrictOfs" Width="85" Height="28" Style="{StaticResource CalInputBox}" TextAlignment="Center"/>
+                                                <TextBox x:Name="TxtCalFrictOfs" Width="105" Height="28" Style="{StaticResource CalInputBox}" TextAlignment="Center"/>
                                             </StackPanel>
                                             <StackPanel Orientation="Horizontal" Margin="0,2">
                                                 <TextBlock Text="Factor (Nm/rpm)" Style="{StaticResource CalLabel}" Width="120"/>
-                                                <TextBox x:Name="TxtCalFrictFact" Width="85" Height="28" Style="{StaticResource CalInputBox}" TextAlignment="Center"/>
+                                                <TextBox x:Name="TxtCalFrictFact" Width="105" Height="28" Style="{StaticResource CalInputBox}" TextAlignment="Center"/>
                                             </StackPanel>
                                             <StackPanel Orientation="Horizontal" Margin="0,2">
                                                 <TextBlock Text="Quad (Nm/rpm&#178;)" Style="{StaticResource CalLabel}" Width="120"/>
@@ -1746,14 +1807,14 @@
                                                    VerticalAlignment="Center" Margin="4,-6,4,0"/>
 
                                         <!-- Auto Button -->
-                                        <Button x:Name="BtnAutoFrictWpf" Grid.Column="2" Content="Auto" Width="52" Height="30"
+                                        <Button x:Name="BtnAutoFrictWpf" Grid.Column="2" Content="AUTO" Width="72" Height="30" Padding="2,0"
                                                 Style="{StaticResource YellowBorderButton}" VerticalAlignment="Center"
                                                 Click="BtnAutoFrictWpf_Click" ToolTip="Automated coast-down friction calculation"/>
                                     </Grid>
 
                                     <!-- DT and Km -->
                                     <StackPanel Grid.Row="3" Orientation="Horizontal" Margin="120,4,0,0">
-                                        <TextBlock Text="DT:" Foreground="{DynamicResource ThemeModalNotesFg}" FontWeight="Bold" FontSize="11" VerticalAlignment="Center" Margin="0,0,10,0"/>
+                                        <TextBlock x:Name="TxtCalDt" Text="DT: -" Foreground="{DynamicResource ThemeModalNotesFg}" FontWeight="Bold" FontSize="11" VerticalAlignment="Center" Margin="0,0,10,0"/>
                                         <TextBlock x:Name="TxtCalKm" Text="Km: 0.0" Foreground="{DynamicResource ThemeModalHeaderFg}" FontWeight="Bold" FontSize="12.5" VerticalAlignment="Center"/>
                                     </StackPanel>
                                 </Grid>
@@ -1764,19 +1825,19 @@
 
                                     <StackPanel Orientation="Horizontal" Margin="0,0,0,4">
                                         <TextBlock Text="Dyno Type" Style="{StaticResource CalLabel}" Width="150"/>
-                                        <TextBox x:Name="TxtCalDynoType" Width="110" Height="28" Style="{StaticResource CalInputBox}" TextAlignment="Center"/>
+                                        <TextBox x:Name="TxtCalDynoType" Width="105" Height="28" Style="{StaticResource CalInputBox}" TextAlignment="Center"/>
                                     </StackPanel>
                                     <StackPanel Orientation="Horizontal" Margin="0,2">
                                         <TextBlock Text="Max RPM" Style="{StaticResource CalLabel}" Width="150"/>
-                                        <TextBox x:Name="TxtCalMaxRpm" Width="85" Height="28" Style="{StaticResource CalInputBox}" TextAlignment="Center"/>
+                                        <TextBox x:Name="TxtCalMaxRpm" Width="105" Height="28" Style="{StaticResource CalInputBox}" TextAlignment="Center"/>
                                     </StackPanel>
                                     <StackPanel Orientation="Horizontal" Margin="0,2">
                                         <TextBlock Text="Max Torque (Nm)" Style="{StaticResource CalLabel}" Width="150"/>
-                                        <TextBox x:Name="TxtCalMaxTorq" Width="85" Height="28" Style="{StaticResource CalInputBox}" TextAlignment="Center"/>
+                                        <TextBox x:Name="TxtCalMaxTorq" Width="105" Height="28" Style="{StaticResource CalInputBox}" TextAlignment="Center"/>
                                     </StackPanel>
                                     <StackPanel Orientation="Horizontal" Margin="0,2">
                                         <TextBlock Text="Acceleration Control (%/s)" Style="{StaticResource CalLabel}" Width="150"/>
-                                        <TextBox x:Name="TxtCalAcelCtrl" Width="85" Height="28" Style="{StaticResource CalInputBox}" TextAlignment="Center"/>
+                                        <TextBox x:Name="TxtCalAcelCtrl" Width="105" Height="28" Style="{StaticResource CalInputBox}" TextAlignment="Center"/>
                                     </StackPanel>
                                 </StackPanel>
 
@@ -1786,24 +1847,24 @@
 
                                     <StackPanel Orientation="Horizontal" Margin="0,0,0,4">
                                         <TextBlock Text="Dynamometer Inertia (kg m&#178;)" Style="{StaticResource CalLabel}" Width="180"/>
-                                        <TextBox x:Name="TxtCalDynoInert" Width="85" Height="28" Style="{StaticResource CalInputBox}" TextAlignment="Center"/>
+                                        <TextBox x:Name="TxtCalDynoInert" Width="105" Height="28" Style="{StaticResource CalInputBox}" TextAlignment="Center"/>
                                     </StackPanel>
                                     <StackPanel Orientation="Horizontal" Margin="0,2">
-                                        <TextBlock Text="Equiv Engine Inertia:" Style="{StaticResource CalLabel}" Width="180"/>
+                                        <TextBlock Text="Equiv Engine Inertia" Style="{StaticResource CalLabel}" Width="180"/>
                                         <Border x:Name="BadgeCalInertia" BorderBrush="{DynamicResource ThemeYellowBoxBorder}" BorderThickness="1.2" CornerRadius="4" Background="{DynamicResource ThemeYellowBoxBg}"
-                                                Padding="4,2" Width="85" Height="28">
+                                                Padding="4,2" Width="105" Height="28">
                                             <TextBlock x:Name="TxtCalEquivInert" Text="0.000" Foreground="{DynamicResource ThemeYellowBtnFg}" FontWeight="Black"
                                                        FontSize="12.5" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                                         </Border>
                                     </StackPanel>
                                     <StackPanel Orientation="Horizontal" Margin="0,2">
                                         <TextBlock Text="Engine Inertia (kg m&#178;)" Style="{StaticResource CalLabel}" Width="180"/>
-                                        <TextBox x:Name="TxtCalEngInert" Width="85" Height="28" Style="{StaticResource CalInputBox}" TextAlignment="Center"
+                                        <TextBox x:Name="TxtCalEngInert" Width="105" Height="28" Style="{StaticResource CalInputBox}" TextAlignment="Center"
                                                  TextChanged="TxtCalEngInert_TextChanged"/>
                                     </StackPanel>
                                     <StackPanel Orientation="Horizontal" Margin="0,2">
                                         <TextBlock Text="Gear Ratio" Style="{StaticResource CalLabel}" Width="180"/>
-                                        <TextBox x:Name="TxtCalGearRatio" Width="85" Height="28" Style="{StaticResource CalInputBox}" TextAlignment="Center"
+                                        <TextBox x:Name="TxtCalGearRatio" Width="105" Height="28" Style="{StaticResource CalInputBox}" TextAlignment="Center"
                                                  TextChanged="TxtCalGearRatio_TextChanged"/>
                                     </StackPanel>
                                 </StackPanel>
@@ -1821,11 +1882,11 @@
                                 </Grid.ColumnDefinitions>
 
                                 <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
-                                    <CheckBox x:Name="ChkUseSae" Content="Use SAE Correction:" Foreground="{DynamicResource ThemeModalLabelFg}"
+                                    <CheckBox Style="{StaticResource CyberpunkCheckBox}" x:Name="ChkUseSae" Content="Use SAE Correction:" Foreground="{DynamicResource ThemeModalLabelFg}"
                                               FontSize="12" FontWeight="Bold" VerticalAlignment="Center" Click="ChkUseSae_Click"/>
-                                    <Border x:Name="BadgeCalSaeCf" BorderBrush="#00FF88" BorderThickness="1.2" Background="#02150B" CornerRadius="4"
+                                    <Border x:Name="BadgeCalSaeCf" BorderBrush="{DynamicResource ThemeYellowBoxBorder}" BorderThickness="1.2" Background="{DynamicResource ThemeYellowBoxBg}" CornerRadius="4"
                                             Padding="8,2" Margin="10,0,20,0" VerticalAlignment="Center" Height="28">
-                                        <TextBlock x:Name="TxtSaeCf" Text="100%" Foreground="#00FF88" FontWeight="Black" FontSize="13"
+                                        <TextBlock x:Name="TxtSaeCf" Text="100%" Foreground="{DynamicResource ThemeYellowBtnFg}" FontWeight="Black" FontSize="13"
                                                    VerticalAlignment="Center" HorizontalAlignment="Center"/>
                                     </Border>
                                 </StackPanel>
@@ -1841,7 +1902,7 @@
                                     <TextBox x:Name="TxtSaeRh" Width="65" Height="28" Style="{StaticResource CalInputBox}" Margin="0,0,12,0" TextAlignment="Center"/>
                                 </StackPanel>
 
-                                <CheckBox Grid.Column="2" x:Name="ChkSaeAuto" Content="Get Data from Weather Station" Foreground="{DynamicResource ThemeModalLabelFg}"
+                                <CheckBox Style="{StaticResource CyberpunkCheckBox}" Grid.Column="2" x:Name="ChkSaeAuto" Content="Get Data from Weather Station" Foreground="{DynamicResource ThemeModalLabelFg}"
                                           FontSize="12" FontWeight="SemiBold" VerticalAlignment="Center"/>
                             </Grid>
                         </Border>
@@ -1868,24 +1929,26 @@
                                 <!-- Center: Braking Settings -->
                                 <StackPanel Grid.Column="2" VerticalAlignment="Center">
                                     <StackPanel Orientation="Horizontal" Margin="0,0,0,5">
-                                        <CheckBox x:Name="ChkRemoteBrake" Content="Remote Brake/Load on Analog Channel:" Foreground="{DynamicResource ThemeModalLabelFg}"
+                                        <CheckBox Style="{StaticResource CyberpunkCheckBox}" x:Name="ChkRemoteBrake" Content="Remote Brake/Load on Analog Channel:" Foreground="{DynamicResource ThemeModalLabelFg}"
                                                   FontSize="12" FontWeight="Bold" VerticalAlignment="Center"/>
                                         <TextBox x:Name="TxtRemoteChannel" Width="50" Height="28" Style="{StaticResource CalInputBox}" Margin="8,0,0,0" TextAlignment="Center"/>
                                     </StackPanel>
 
                                     <StackPanel Orientation="Horizontal" Margin="0,2">
-                                        <RadioButton x:Name="RadBrakeLoad" Content="Load:" Foreground="{DynamicResource ThemeModalLabelFg}" FontSize="12"
+                                        <StackPanel Orientation="Horizontal" Width="150">
+                                        <RadioButton Style="{StaticResource CyberpunkRadioButton}" GroupName="CalBrakeMode" Margin="0" x:Name="RadBrakeLoad" Content="Load:" Foreground="{DynamicResource ThemeModalLabelFg}" FontSize="12"
                                                      FontWeight="SemiBold" VerticalAlignment="Center"/>
                                         <TextBox x:Name="TxtBrakeLoadVal" Width="50" Height="28" Style="{StaticResource CalInputBox}" Margin="6,0,4,0" TextAlignment="Center"/>
-                                        <TextBlock Text="%" Foreground="{DynamicResource ThemeModalLabelFg}" FontSize="12" FontWeight="SemiBold" VerticalAlignment="Center" Margin="0,0,18,0"/>
-                                        <CheckBox x:Name="ChkRampDown" Content="Ramp Down" Foreground="{DynamicResource ThemeModalLabelFg}" FontSize="12"
+                                        <TextBlock Text="%" Foreground="{DynamicResource ThemeModalLabelFg}" FontSize="12" FontWeight="SemiBold" VerticalAlignment="Center" Margin="0"/>
+                                        </StackPanel>
+                                        <CheckBox Style="{StaticResource CyberpunkCheckBox}" x:Name="ChkRampDown" Content="Ramp Down" Foreground="{DynamicResource ThemeModalLabelFg}" FontSize="12"
                                                   FontWeight="SemiBold" VerticalAlignment="Center"/>
                                     </StackPanel>
 
                                     <StackPanel Orientation="Horizontal" Margin="0,4,0,0">
-                                        <RadioButton x:Name="RadBrake2Point" Content="Use Stop Load %" Foreground="{DynamicResource ThemeModalLabelFg}" FontSize="12"
-                                                     FontWeight="SemiBold" VerticalAlignment="Center" Width="140"/>
-                                        <CheckBox x:Name="ChkCutoffStart" Content="Cutoff at Start RPM" Foreground="{DynamicResource ThemeModalLabelFg}" FontSize="12"
+                                        <RadioButton Style="{StaticResource CyberpunkRadioButton}" GroupName="CalBrakeMode" Margin="0" x:Name="RadBrake2Point" Content="Use Stop Load %" Foreground="{DynamicResource ThemeModalLabelFg}" FontSize="12"
+                                                     FontWeight="SemiBold" VerticalAlignment="Center" Width="150"/>
+                                        <CheckBox Style="{StaticResource CyberpunkCheckBox}" x:Name="ChkCutoffStart" Content="Cutoff at Start RPM" Foreground="{DynamicResource ThemeModalLabelFg}" FontSize="12"
                                                   FontWeight="SemiBold" VerticalAlignment="Center"/>
                                     </StackPanel>
                                 </StackPanel>
@@ -1893,8 +1956,8 @@
                                 <!-- Right: Controller Cals -->
                                 <Border x:Name="BoxCalContInfo" Grid.Column="4" Background="{DynamicResource ThemeModalInputBg}" BorderBrush="{DynamicResource ThemeModalCardBorder}" BorderThickness="1" CornerRadius="4" Padding="10,6" VerticalAlignment="Center">
                                     <StackPanel HorizontalAlignment="Center">
-                                        <Button x:Name="BtnContCalsWpf" Content="Controller Cals" Style="{StaticResource DynoButton}"
-                                                Width="150" Height="28" Click="BtnContCalsWpf_Click"/>
+                                        <Button x:Name="BtnContCalsWpf" Content="CONTROLLER CALS" Style="{StaticResource DynoButton}"
+                                                Width="215" Height="28" Click="BtnContCalsWpf_Click"/>
                                         <TextBlock Foreground="{DynamicResource ThemeModalNotesFg}" FontSize="10" Margin="0,4,0,0" TextAlignment="Center" LineHeight="13"
                                                    Text="Change hardware calibrations like&#x0a;Torque Calibration, Speed Pulses&#x0a;per Rev, PID and Alarm Limits."/>
                                     </StackPanel>
@@ -1923,8 +1986,7 @@
                                               SelectionChanged="CmbChannels_SelectionChanged"/>
 
                                     <StackPanel Grid.Column="1" HorizontalAlignment="Right" VerticalAlignment="Center">
-                                        <TextBlock Text="Channel Names, Scaling, Alarms, Filtering, Gage Ticks &amp; Decimal Points"
-                                                   Foreground="{DynamicResource ThemeModalHeaderFg}" FontWeight="Bold" FontSize="12" HorizontalAlignment="Right"/>
+                                        <TextBlock Text="CHANNEL NAMES, SCALING, ALARMS, FILTERING, GAUGE TICKS &amp; DECIMALS" FontFamily="{StaticResource FontButtonLabels}" FontStyle="Italic" Foreground="{DynamicResource ThemeModalHeaderFg}" FontWeight="Bold" FontSize="11" HorizontalAlignment="Right"/>
                                         <TextBlock Text="Configures Min, Max, Alarm Level 1 &amp; 2 and Digital Display Format" Foreground="{DynamicResource ThemeModalNotesFg}"
                                                    FontSize="10" FontWeight="SemiBold" HorizontalAlignment="Right" Margin="0,1,0,0"/>
                                     </StackPanel>
@@ -1955,8 +2017,8 @@
                                     <TextBlock Grid.Column="6" Text="Alarm 2" Style="{StaticResource CalLabel}" HorizontalAlignment="Center" FontWeight="Bold"/>
                                     <TextBlock Grid.Column="7" Text="Max" Style="{StaticResource CalLabel}" HorizontalAlignment="Center" FontWeight="Bold"/>
                                     <TextBlock Grid.Column="8" Text="Filter" Style="{StaticResource CalLabel}" HorizontalAlignment="Center" FontWeight="Bold"/>
-                                    <TextBlock Grid.Column="9" Text="Major Tix" Style="{StaticResource CalLabel}" HorizontalAlignment="Center" FontWeight="Bold"/>
-                                    <TextBlock Grid.Column="10" Text="Minor Tix" Style="{StaticResource CalLabel}" HorizontalAlignment="Center" FontWeight="Bold"/>
+                                    <TextBlock Grid.Column="9" Text="Major Ticks" Style="{StaticResource CalLabel}" HorizontalAlignment="Center" FontWeight="Bold"/>
+                                    <TextBlock Grid.Column="10" Text="Minor Ticks" Style="{StaticResource CalLabel}" HorizontalAlignment="Center" FontWeight="Bold"/>
                                     <TextBlock Grid.Column="11" Text="Decimal" Style="{StaticResource CalLabel}" HorizontalAlignment="Center" FontWeight="Bold"/>
                                 </Grid>
 
@@ -1976,7 +2038,7 @@
                                         <ColumnDefinition Width="1.0*"/>
                                         <ColumnDefinition Width="0.9*"/>
                                     </Grid.ColumnDefinitions>
-                                    <TextBox x:Name="TxtChName" Grid.Column="0" Style="{StaticResource CalInputBox}" Margin="3,0" Height="28" Padding="6,1" FontSize="12" FontWeight="Bold"/>
+                                    <TextBox x:Name="TxtChName" TextAlignment="Center" Grid.Column="0" Style="{StaticResource CalInputBox}" Margin="3,0" Height="28" Padding="6,1" FontSize="12" FontWeight="Bold"/>
                                     <TextBox x:Name="TxtChUnits" Grid.Column="1" Style="{StaticResource CalInputBox}" Margin="3,0" Height="28" Padding="2,1" FontSize="12" TextAlignment="Center"/>
                                     <TextBox x:Name="TxtChOffset" Grid.Column="2" Style="{StaticResource CalInputBox}" Margin="3,0" Height="28" Padding="2,1" FontSize="12" TextAlignment="Center"/>
                                     <TextBox x:Name="TxtChFactor" Grid.Column="3" Style="{StaticResource CalInputBox}" Margin="3,0" Height="28" Padding="2,1" FontSize="12" TextAlignment="Center"/>
@@ -2002,11 +2064,11 @@
 
                         <!-- 6: Footer Actions -->
                         <Grid Grid.Row="6" Margin="0,8,0,0">
-                            <Button x:Name="BtnSaveCal" Content="Set Calibrations" Style="{StaticResource ActiveCyanButton}"
-                                    Width="160" Height="34" HorizontalAlignment="Left" Click="BtnSaveCal_Click"/>
+                            <Button x:Name="BtnSaveCal" Content="SET CALIBRATIONS" Style="{StaticResource ActiveCyanButton}"
+                                    Width="215" Height="34" HorizontalAlignment="Left" Click="BtnSaveCal_Click"/>
 
-                            <Button x:Name="BtnCancelCal" Content="Cancel" Style="{StaticResource RedBorderButton}"
-                                    Width="110" Height="34" HorizontalAlignment="Right" Click="BtnCancelCal_Click"/>
+                            <Button x:Name="BtnCancelCal" Content="CANCEL" Style="{StaticResource RedBorderButton}"
+                                    Width="130" Height="34" HorizontalAlignment="Right" Click="BtnCancelCal_Click"/>
                         </Grid>
                     </Grid>
                 </Border>
