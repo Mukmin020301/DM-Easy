@@ -366,6 +366,7 @@
     <Content Include="Resources\Gage_4.png" />
     <None Include="Resources\Indicator-Gageb.bmp" />
     <Resource Include="Resources\kzr_logo_dash.png" />
+    <Resource Include="Resources\dynomas_logo_gauge.png" />
     <Resource Include="Resources\kzr logo 2024.png" />
     <Resource Include="Resources\Uni.ico" />
     <Resource Include="Fonts\Orbitron.ttf" />

@@ -1,0 +1,32 @@
+# Build & Visual Studio cache
+[Bb]in/
+[Oo]bj/
+[Pp]ublish/
+UniDyn/UniDyn/publish/
+.vs/
+*.user
+*.suo
+
+# Fail WinForms resource (Form1.resx sahaja ~2.8 MB)
+*.resx
+
+# Backup lama (elak Claude baca kod lama & membazir token)
+Backups/
+Backup Form1.Designer.vb
+*.bak
+*.tmp
+
+# Binary, gambar, dokumen & archive
+*.png
+*.PNG
+*.jpg
+*.jpeg
+*.bmp
+*.ico
+*.rar
+*.doc
+*.pfx
+Resources/
+
+# Graphify HTML visual
+graphify-out/*.html

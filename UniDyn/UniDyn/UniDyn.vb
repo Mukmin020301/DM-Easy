@@ -137,7 +137,8 @@ Public Class UniDyn
     Dim OBDcmd(20), OBDos, OBDis As String                                  'Out and In Strings
     Dim OBDtime, OBDLast As Single                                          'Refresh rate and time of last OBD ping
     Dim OBDCB(20) As CheckBox
-    Dim OBDECU, OBDREP As Boolean                                           'ECU/OBD, Repeate Init Seq?
+    Friend OBDECU As Boolean                                                'ECU/OBD (window graf perlu tahu)
+    Dim OBDREP As Boolean                                                   'Repeate Init Seq?
     Dim OBDiT, OBDiB, OBDpT, OBDpB, obdsends, OBDp As String                'Text Initialization, Byte Init String, Ping Text, Ping Byte, , Send and Parity "N", "E", or "O"                                              '
     Public OBDisLab(20) As Label
 
@@ -1077,6 +1078,7 @@ Public Class UniDyn
                             Case 1 : Call ButtManDn(Nothing, Nothing)               'MAN
                             Case 2 : Call SpeedDn(Nothing, Nothing)                 'RPM 
                             Case 3, 4, 5                                            '2-point or Acell
+                                If wpfInertia Then Exit Select              'Run inertia: remote tak ubah load
                                 TBLoad1.Text = Val(TBLoad1.Text) - 0.5
                                 If Val(TBLoad1.Text) < 0 Then TBLoad1.Text = "0"
                                 Call TBLoad1_TextChanged(Nothing, Nothing)
@@ -1094,6 +1096,7 @@ Public Class UniDyn
                             Case 1 : Call ButTManup(Nothing, Nothing)               'MAN
                             Case 2 : Call Speedup(Nothing, Nothing)                 'RPM
                             Case 3, 4, 5                                            '2-point, Timed
+                                If wpfInertia Then Exit Select              'Run inertia: remote tak ubah load
                                 TBLoad1.Text = Val(TBLoad1.Text) + 0.5
                                 If Val(TBLoad1.Text) > 100 Then TBLoad1.Text = "100"
                                 Call TBLoad1_TextChanged(Nothing, Nothing)
@@ -1160,7 +1163,7 @@ Public Class UniDyn
         Call gagemove()
 
         If brekon = True Then                                               'BREK   BREK    BREK   BREK   BREK    BREK   BREK   BREK    BREK   
-            If brek2p = True Then
+            If brek2p = True AndAlso Not wpfInertia Then
                 LB1 = load2                                               'Break using 2-point Load (Stop % Load)
             Else
                 LB1 = BREKload                                            'Break using Breaking Cal Load
@@ -1313,6 +1316,7 @@ Public Class UniDyn
                             fgraf.Chart2.Series(2 * dic - 2).Color = Color.DarkGreen
                         End If
                     End If
+                    If wpfInertia Then pload = 0            'Run inertia: tiada load brek
                     sendcmd = "M" + Str(Int(10 * pload)).Replace(" ", "")
                     Call SendPullLoad()                     'If compt <> 0 Then COMport.WriteLine(sendcmd) 'Send Ramp Loading
                 Case 3                                                                   'MAIN PULL EVENT  WOT!
@@ -1324,6 +1328,8 @@ Public Class UniDyn
                     For i = 1 To 27
                         pulldata(dic, dataindex, i + 1) = a(i)                           '2-15 are Analogs
                     Next
+                    pulldata(dic, dataindex, 29) = a(28)                                 'OBD Lambda
+                    pulldata(dic, dataindex, 30) = CSng(If(OBDECU, a(20), a(29)))        'Voltan bateri (ECU Kozi / OBD PID 42)
 
                     If (instgraf = True Or play = True) AndAlso scrnref = True Then
                         'MsgBox("Mode 3 - Adding Points")
@@ -1367,7 +1373,7 @@ Public Class UniDyn
                             INSTHeight = fgraf.Height
                             fgraf.Hide() 'Close Instant Graf
                         End If
-                        If autoload = True And timelaps > 2 Then                'Automatic Load Correction (if pull <5 sec, or >20 sec), if < 2 sec was a bad launch
+                        If autoload = True And timelaps > 2 AndAlso Not wpfInertia Then'Automatic Load Correction (if pull <5 sec, or >20 sec), if < 2 sec was a bad launch
                             If loadMode = 3 Then                                '2-Point
                                 If timelaps > 25 Then                           '2-Point Too Slow
                                     load1 = Int(10 * load1 * 20 / timelaps) / 10
@@ -1400,7 +1406,7 @@ Public Class UniDyn
 
 
                         For i = dataindex + 1 To 2000                                   'Set any old data to zeros
-                            For j = 1 To chan
+                            For j = 1 To 30
                                 pulldata(dic, i, j) = 0
                             Next
                         Next
@@ -1427,6 +1433,7 @@ Public Class UniDyn
                     End If
                     If pload < 0 Then pload = 0
                     If pload > 1000 Then pload = 1000
+                    If wpfInertia Then pload = 0            'Run inertia: tiada load brek
                     sendcmd = "M" + Str(Int(10 * pload)).Replace(" ", "")
                     ann = sendcmd
                     Call SendPullLoad()             'If compt <> 0 Then COMport.WriteLine(sendcmd) '.RunSynchronously()
@@ -1470,12 +1477,13 @@ Public Class UniDyn
                                     PrintLine(4, "Pull Data File: " + rundatafile + ",   Run #: " + Str(run) + ",    Points: " + Str(dataindex) + ",    Time: " + timelaps.ToString("N2"))
                                     PrintLine(4, " ")
                                     Print(4, "Time")
-                                    For i = 1 To chan
-                                        Print(4, "," + alab(i))
+                                    For i = 1 To 27
+                                        Print(4, "," + If(i <= chan, alab(i), "CH" & i.ToString()))
                                     Next
+                                    Print(4, ",OBD Lambda," + If(OBDECU, "VOLT ECU", "VOLT OBD"))
                                     PrintLine(4, " ")
                                     For i = 1 To dataindex
-                                        For j = 1 To chan + 1                                 'Max # of Channels plus 1
+                                        For j = 1 To 30                                       'Time + 27 channel + Lambda + VOLT
                                             Print(4, Str(pulldata(dic, i, j)) + ", ")
                                         Next
                                         PrintLine(4, " ")
@@ -1491,7 +1499,7 @@ Public Class UniDyn
                         End With
                         'AUTO GRAF was formerly HERE
                     End If
-                    If brek2p = True Then
+                    If brek2p = True AndAlso Not wpfInertia Then
                         pload = load2                                               'Break using 2-point Load (Stop % Load)
                     Else
                         pload = BREKload                                            'Break using Breaking Cal Load
@@ -1680,13 +1688,22 @@ Public Class UniDyn
 
                         End If
                     Next
+                    If OBDtot > 0 Then                              'Slot tambahan: voltan bateri (PID 42)
+                        OBDtot += 1
+                        If OBDcmds = OBDtot Then
+                            OBDL = 2
+                            obdsends = obdsends + "42"
+                        End If
+                    End If
                     If OBDcmds >= OBDtot Then OBDcmds = 0 'Reset to 0 for next increment
                 Else
                     For ib = 1 To 12
                         If OBDchon(ib) Then
+                            OBDtot += 1
                             obdsends = obdsends + OBDcmd(ib)                    'Add code for each requested data
                         End If
                     Next
+                    If OBDtot >= 1 AndAlso OBDtot <= 5 Then obdsends = obdsends + "42" 'ELM327 had 6 PID satu request
 
                 End If
                 If Len(obdsends) > 2 Then                                   'Only send if got requests 
@@ -1958,6 +1975,10 @@ Public Class UniDyn
                                 '   obdat(25)   '10 Enrich?
                                 '   obdat(26)   '11 Temp2 or Enrichment?
                                 '   obdat(27)   '12 Map?
+                                If IndDAT >= OBDHex.Length OrElse IndCMD > obdat.GetUpperBound(0) Then Exit Do
+                                Dim rawByte As Integer
+                                If Not Integer.TryParse(OBDHex(IndDAT), Globalization.NumberStyles.HexNumber, Globalization.CultureInfo.InvariantCulture, rawByte) Then Exit Do
+                                obdat(IndCMD) = rawByte                     'Byte data pertama untuk PID ni
                                 Select Case OBDHex(IndCMD)
                                     Case "04"
                                         a(17) = obdat(IndCMD) / 2.55           'Engine Load %
@@ -1995,6 +2016,11 @@ Public Class UniDyn
                                     Case "44"
                                         obdat(IndCMD) = obdat(IndCMD) * 256 + CInt("&H" & OBDHex(IndDAT + 1))
                                         a(28) = 0.079 * obdat(IndCMD)       'Lambda
+                                        IndDAT += 1                                 'Go to next Data point
+                                        IndCMD += 1
+                                    Case "42"
+                                        obdat(IndCMD) = obdat(IndCMD) * 256 + CInt("&H" & OBDHex(IndDAT + 1))
+                                        a(29) = obdat(IndCMD) / 1000        'Voltan modul kawalan (V) (2)
                                         IndDAT += 1                                 'Go to next Data point
                                         IndCMD += 1
                                     Case Else
@@ -4451,6 +4477,7 @@ Public Class UniDyn
                     Next
                     gagemax = 0
                     Call loadcals()
+                    viewLoaded = True
                     'Put back name to orig cal file name
                 End If
             End If
@@ -4800,7 +4827,10 @@ Public Class UniDyn
     Public Function GetLoadValueFromWpf(ByVal field As String) As String
         Dim box As System.Windows.Forms.Control = WpfLoadBox(field)
         If box Is Nothing Then Return ""
-        Return box.Text.Trim()
+        Dim text As String = box.Text.Trim()
+        ' Textbox lama guna Str(), yang tulis nombor besar sebagai 1.18E+07. Paparkan RPM sebagai nombor penuh.
+        If field.StartsWith("rpm") AndAlso text <> "" Then Return Val(text).ToString("0", System.Globalization.CultureInfo.InvariantCulture)
+        Return text
     End Function
 
     Private Sub RunLoadAction(ByVal work As Action)
@@ -4820,6 +4850,45 @@ Public Class UniDyn
                               Case 3 : CB2Point.Checked = True
                               Case 4 : CBAcel.Checked = True
                           End Select
+                      End Sub)
+    End Sub
+
+    ' ===== DISPLAY: INERTIA pada dashboard WPF =====
+    ' Run inertia guna urutan 2-point (log dari START ke STOP RPM) tetapi load brek sentiasa 0.
+    ' Nilai LOAD 1 / LOAD 2 untuk mode LOADED tidak diubah.
+    Private wpfInertia As Boolean = False
+
+    Public ReadOnly Property WpfInertiaMode As Boolean
+        Get
+            Return wpfInertia
+        End Get
+    End Property
+
+    Public Sub SetInertiaModeFromWpf(ByVal inertiaOn As Boolean)
+        If wpfInertia = inertiaOn Then Return
+        wpfInertia = inertiaOn
+        DisarmLoadFromWpf()                 ' tukar paparan = semua load mode dimatikan dahulu
+    End Sub
+
+    Public Sub ToggleInertiaArmFromWpf()
+        If Not wpfInertia OrElse brekon Then Return
+        If CB2Point.Checked Then
+            DisarmLoadFromWpf()
+        Else
+            RunLoadAction(Sub() CB2Point.Checked = True)
+        End If
+    End Sub
+
+    Private Sub DisarmLoadFromWpf()
+        RunLoadAction(Sub()
+                          CBMan.Checked = False
+                          CBRPM.Checked = False
+                          CB2Point.Checked = False
+                          CBAcel.Checked = False
+                          loadMode = 0 : LastLMode = 0 : prevmode = ""    ' supaya lepas BRAKE tak hidupkan balik mode lama
+                          pullmode = 1
+                          TBMode.Text = ""
+                          sendcmd = "M0" : If COMport IsNot Nothing AndAlso COMport.IsOpen Then COMport.WriteLine(sendcmd)
                       End Sub)
     End Sub
 
@@ -4866,6 +4935,35 @@ Public Class UniDyn
 
     Public Sub ZeroManualLoadFromWpf()
         RunLoadAction(Sub() ButZeroMan_Click(Nothing, Nothing))
+    End Sub
+
+    ' ===== Menu SETTING dashboard WPF: LOAD / SAVE guna handler lama =====
+    Private viewLoaded As Boolean = False
+
+    Public Function LoadViewFromWpf() As Boolean
+        Dim keep As String = calfile
+        viewLoaded = False
+        Try
+            LoadView(Nothing, EventArgs.Empty)
+        Catch ex As Exception
+            MessageBox.Show("Load failed: " & ex.Message, "Load Settings")
+        Finally
+            calfile = keep              ' fail calibration utama kekal, termasuk bila load gagal
+        End Try
+        ' Fail setting mungkin simpan load mode aktif; jangan hidupkan load tanpa user tekan
+        If viewLoaded Then DisarmLoadFromWpf()
+        Return viewLoaded
+    End Function
+
+    Public Sub SaveViewFromWpf()
+        Dim keep As String = calfile
+        Try
+            SaveView(Nothing, EventArgs.Empty)
+        Catch ex As Exception
+            MessageBox.Show("Save failed: " & ex.Message, "Save Settings")
+        Finally
+            calfile = keep
+        End Try
     End Sub
 
     Public Sub ToggleBrakeFromWpf()

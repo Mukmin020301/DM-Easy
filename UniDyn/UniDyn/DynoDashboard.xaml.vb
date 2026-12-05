@@ -33,6 +33,8 @@ Partial Public Class DynoDashboard
         Public Torq As Double
     End Structure
     Private ReadOnly _chartSamples As New List(Of ChartSample)
+    ' BASELINE overlay: run rujukan (cth: air filter stock) yang kekal di graf bila pull / replay baru bermula
+    Private ReadOnly _refSamples As New List(Of ChartSample)
     Private _liveRunShown As Integer = Integer.MinValue   ' run number whose live curve is on the chart
 
     Private _fontGaugeNumbers As New FontFamily(New Uri("pack://application:,,,/"), "./Fonts/#Orbitron, Orbitron, Consolas, Segoe UI")
@@ -135,7 +137,7 @@ Partial Public Class DynoDashboard
         InitThemeBrushes()
 
         If BtnTheme IsNot Nothing Then
-            BtnTheme.Content = If(isLight, ChrW(&H263E) & " DARK", ChrW(&H2600) & " LIGHT")
+            BtnTheme.Content = If(isLight, "DARK", "LIGHT")
             BtnTheme.ToolTip = If(isLight, "Switch to Dark Motorsport Theme", "Switch to Classic DYNOMAS Teal Light Theme")
         End If
 
@@ -237,6 +239,7 @@ Partial Public Class DynoDashboard
             End If
             If PolylineHp IsNot Nothing Then PolylineHp.Stroke = New SolidColorBrush(Color.FromRgb(0, 102, 204))
             If PolylineTorque IsNot Nothing Then PolylineTorque.Stroke = New SolidColorBrush(Color.FromRgb(204, 0, 0))
+            ApplyBaselineTheme(True)
 
             ' Bottom Deck & Cards
             If BorderLoadModeCard IsNot Nothing Then
@@ -407,6 +410,7 @@ Partial Public Class DynoDashboard
             End If
             If PolylineHp IsNot Nothing Then PolylineHp.Stroke = New SolidColorBrush(Color.FromRgb(0, 240, 255))
             If PolylineTorque IsNot Nothing Then PolylineTorque.Stroke = New SolidColorBrush(Color.FromRgb(255, 60, 60))
+            ApplyBaselineTheme(False)
 
             If BorderLoadModeCard IsNot Nothing Then
                 BorderLoadModeCard.Background = New SolidColorBrush(Color.FromRgb(2, 14, 19))
@@ -566,12 +570,25 @@ Partial Public Class DynoDashboard
         Next
         PolylineHp.Points = hpPts
         PolylineTorque.Points = nmPts
+
+        If PolylineHpRef IsNot Nothing AndAlso PolylineTorqueRef IsNot Nothing Then
+            Dim hpRef As New PointCollection(_refSamples.Count)
+            Dim nmRef As New PointCollection(_refSamples.Count)
+            For Each s As ChartSample In _refSamples
+                hpRef.Add(ChartPoint(s, s.Hp, _chartMaxHp))
+                nmRef.Add(ChartPoint(s, s.Torq, _chartMaxNm))
+            Next
+            PolylineHpRef.Points = hpRef
+            PolylineTorqueRef.Points = nmRef
+        End If
     End Sub
 
+    ' Kosongkan curve semasa sahaja. BASELINE (_refSamples) sengaja dikekalkan untuk perbandingan.
     Private Sub ClearChartCurves()
         _chartSamples.Clear()
         If PolylineHp IsNot Nothing Then PolylineHp.Points.Clear()
         If PolylineTorque IsNot Nothing Then PolylineTorque.Points.Clear()
+        UpdateBaselineDelta()
     End Sub
 
     ' Adds one valid pull reading. Grows the HP / Nm / RPM scale (and redraws) when a reading goes past it.
@@ -592,6 +609,7 @@ Partial Public Class DynoDashboard
             PolylineHp.Points.Add(ChartPoint(s, s.Hp, _chartMaxHp))
             PolylineTorque.Points.Add(ChartPoint(s, s.Torq, _chartMaxNm))
         End If
+        If _refSamples.Count > 0 Then UpdateBaselineDelta()
     End Sub
 
     ' Live pull from the controller: a new run number while UniDyn is in its pull phase (pullmode 3)
@@ -607,10 +625,184 @@ Partial Public Class DynoDashboard
             _chartMaxHp = 60.0
             _chartMaxNm = 50.0
             _chartMaxRpm = UniDyn.Instance.WpfLiveRpmAxisMax
+            FitScaleToBaseline()
             BuildChartScale()
+            RedrawChartCurves()
         End If
         AddChartSample(rpm, hp, torq)
     End Sub
+
+    ' ================= BASELINE OVERLAY (perbandingan cepat: stock vs aftermarket) =================
+
+    ' Besarkan skala HP / Nm / RPM supaya BASELINE muat (langkah sama seperti AddChartSample).
+    Private Sub FitScaleToBaseline()
+        For Each s As ChartSample In _refSamples
+            If s.Hp > _chartMaxHp Then _chartMaxHp = Math.Ceiling(s.Hp / 60.0) * 60.0
+            If s.Torq > _chartMaxNm Then _chartMaxNm = Math.Ceiling(s.Torq / 50.0) * 50.0
+            If s.Rpm > _chartMaxRpm Then _chartMaxRpm = Math.Ceiling(s.Rpm / 1000.0) * 1000.0
+        Next
+    End Sub
+
+    Private Shared Function PeakOf(ByVal list As List(Of ChartSample), ByVal useHp As Boolean) As Double
+        Dim peak As Double = 0
+        For Each s As ChartSample In list
+            Dim v As Double = If(useHp, s.Hp, s.Torq)
+            If v > peak Then peak = v
+        Next
+        Return peak
+    End Function
+
+    Private Shared Function FormatDelta(ByVal tag As String, ByVal baseVal As Double, ByVal curVal As Double, ByVal hasCur As Boolean) As String
+        Dim ci As Globalization.CultureInfo = Globalization.CultureInfo.InvariantCulture
+        If Not hasCur Then Return String.Format(ci, "{0} {1,5:0.0} -> -", tag, baseVal)
+        Dim d As Double = curVal - baseVal
+        Dim pct As Double = If(baseVal > 0.01, d / baseVal * 100.0, 0.0)
+        Return String.Format(ci, "{0} {1,5:0.0} -> {2,5:0.0}  {3}{4:0.0} ({3}{5:0.0}%)",
+                             tag, baseVal, curVal, If(d >= 0, "+", "-"), Math.Abs(d), Math.Abs(pct))
+    End Function
+
+    ' Kemas kini legend: puncak HP / Nm BASELINE berbanding run semasa, hijau = naik, merah = turun.
+    Private Sub UpdateBaselineDelta()
+        If BorderBaseLegend Is Nothing Then Return
+        If _refSamples.Count = 0 Then
+            BorderBaseLegend.Visibility = Visibility.Collapsed
+            Return
+        End If
+        BorderBaseLegend.Visibility = Visibility.Visible
+
+        Dim hasCur As Boolean = _chartSamples.Count > 0
+        Dim baseHp As Double = PeakOf(_refSamples, True)
+        Dim baseNm As Double = PeakOf(_refSamples, False)
+        Dim curHp As Double = PeakOf(_chartSamples, True)
+        Dim curNm As Double = PeakOf(_chartSamples, False)
+
+        TxtDeltaHp.Text = FormatDelta("HP", baseHp, curHp, hasCur)
+        TxtDeltaNm.Text = FormatDelta("Nm", baseNm, curNm, hasCur)
+        TxtDeltaHp.Foreground = DeltaBrush(curHp - baseHp, hasCur)
+        TxtDeltaNm.Foreground = DeltaBrush(curNm - baseNm, hasCur)
+    End Sub
+
+    Private Function DeltaBrush(ByVal d As Double, ByVal hasCur As Boolean) As Brush
+        Dim isLight As Boolean = ThemeManager.IsLightMode
+        If Not hasCur OrElse Math.Abs(d) < 0.05 Then
+            Return If(isLight, New SolidColorBrush(Color.FromRgb(15, 23, 42)), Brushes.White)
+        End If
+        If d > 0 Then
+            Return If(isLight, New SolidColorBrush(Color.FromRgb(0, 140, 60)), New SolidColorBrush(Color.FromRgb(60, 255, 120)))
+        End If
+        Return If(isLight, New SolidColorBrush(Color.FromRgb(204, 0, 0)), New SolidColorBrush(Color.FromRgb(255, 80, 80)))
+    End Function
+
+    ' Warna BASELINE ikut tema: warna sama dengan curve semasa, tetapi putus-putus & malap (Opacity dari XAML).
+    Private Sub ApplyBaselineTheme(ByVal isLight As Boolean)
+        Dim hpCol As Color = If(isLight, Color.FromRgb(0, 102, 204), Color.FromRgb(0, 240, 255))
+        Dim nmCol As Color = If(isLight, Color.FromRgb(204, 0, 0), Color.FromRgb(255, 60, 60))
+        Dim textBrush As Brush = If(isLight, New SolidColorBrush(Color.FromRgb(15, 23, 42)), Brushes.White)
+        Dim edgeBrush As Brush = If(isLight, New SolidColorBrush(Color.FromArgb(110, 0, 140, 140)), New SolidColorBrush(Color.FromArgb(85, 0, 240, 255)))
+
+        If PolylineHpRef IsNot Nothing Then PolylineHpRef.Stroke = New SolidColorBrush(hpCol)
+        If PolylineTorqueRef IsNot Nothing Then PolylineTorqueRef.Stroke = New SolidColorBrush(nmCol)
+        If LineLegendBase IsNot Nothing Then LineLegendBase.Stroke = New SolidColorBrush(hpCol)
+        If LineLegendRun IsNot Nothing Then LineLegendRun.Stroke = New SolidColorBrush(hpCol)
+        If BorderBaseLegend IsNot Nothing Then
+            BorderBaseLegend.Background = If(isLight, New SolidColorBrush(Color.FromArgb(220, 255, 255, 255)), New SolidColorBrush(Color.FromArgb(204, 2, 20, 23)))
+            BorderBaseLegend.BorderBrush = edgeBrush
+        End If
+        For Each tb As TextBox In {TxtBaseName, TxtRunName}
+            If tb Is Nothing Then Continue For
+            tb.Foreground = textBrush
+            tb.CaretBrush = textBrush
+            tb.BorderBrush = edgeBrush
+        Next
+        UpdateBaselineDelta()
+    End Sub
+
+    Private Sub SetBaseline(ByVal samples As IEnumerable(Of ChartSample))
+        _refSamples.Clear()
+        _refSamples.AddRange(samples)
+        FitScaleToBaseline()
+        BuildChartScale()
+        RedrawChartCurves()
+        UpdateBaselineDelta()
+    End Sub
+
+    ' SET BASE: curve yang sedang dipaparkan (pull terakhir / replay) menjadi BASELINE.
+    Private Sub BtnSetBase_Click(ByVal sender As Object, ByVal e As RoutedEventArgs)
+        If _chartSamples.Count < 5 Then
+            MessageBox.Show("No run on the graph yet. Do a pull or RUN PULL a CSV file first, then press SET BASE.",
+                            "Baseline", MessageBoxButton.OK, MessageBoxImage.Information)
+            Return
+        End If
+        SetBaseline(New List(Of ChartSample)(_chartSamples))
+        ' Curve semasa kini = BASELINE, jadi kosongkan supaya pull seterusnya dibandingkan dengannya
+        ClearChartCurves()
+        _liveRunShown = Integer.MinValue
+        If TxtRunName IsNot Nothing AndAlso TxtBaseName IsNot Nothing Then TxtRunName.Focus()
+    End Sub
+
+    ' LOAD BASE: fail run CSV (format sama seperti RUN PULL) dijadikan BASELINE.
+    Private Sub BtnLoadBase_Click(ByVal sender As Object, ByVal e As RoutedEventArgs)
+        Dim ofd As New Microsoft.Win32.OpenFileDialog()
+        ofd.Filter = "Dyno Run CSV (*.csv)|*.csv|All Files (*.*)|*.*"
+        ofd.Title = "Select Baseline Run File (CSV)"
+        Dim cur As String = If(TxtFilePath IsNot Nothing, TxtFilePath.Text, "")
+        If Not String.IsNullOrWhiteSpace(cur) AndAlso IO.File.Exists(cur) Then
+            ofd.InitialDirectory = IO.Path.GetDirectoryName(cur)
+        ElseIf IO.Directory.Exists("C:\Dynomas") Then
+            ofd.InitialDirectory = "C:\Dynomas"
+        End If
+        If ofd.ShowDialog() <> True Then Return
+
+        Try
+            Dim samples As List(Of ChartSample) = ReadCsvChartSamples(ofd.FileName)
+            If samples.Count < 5 Then
+                MessageBox.Show("No usable pull data (RPM / HP / Torque) found in this CSV file.",
+                                "Baseline", MessageBoxButton.OK, MessageBoxImage.Information)
+                Return
+            End If
+            SetBaseline(samples)
+            If TxtBaseName IsNot Nothing Then
+                Dim nm As String = IO.Path.GetFileNameWithoutExtension(ofd.FileName).ToUpperInvariant()
+                TxtBaseName.Text = If(nm.Length > 16, nm.Substring(0, 16), nm)
+            End If
+        Catch ex As Exception
+            MessageBox.Show("Error opening file: " & ex.Message, "Error", MessageBoxButton.OK, MessageBoxImage.Error)
+        End Try
+    End Sub
+
+    Private Sub BtnClearBase_Click(ByVal sender As Object, ByVal e As RoutedEventArgs)
+        _refSamples.Clear()
+        If PolylineHpRef IsNot Nothing Then PolylineHpRef.Points.Clear()
+        If PolylineTorqueRef IsNot Nothing Then PolylineTorqueRef.Points.Clear()
+        UpdateBaselineDelta()
+    End Sub
+
+    ' Baca fail run CSV DYNOMAS kepada sampel carta (lajur & penapis sama seperti PlaybackTimer_Tick + AddChartSample).
+    Private Function ReadCsvChartSamples(ByVal filePath As String) As List(Of ChartSample)
+        Dim result As New List(Of ChartSample)
+        Dim ci As Globalization.CultureInfo = Globalization.CultureInfo.InvariantCulture
+        Dim ns As Globalization.NumberStyles = Globalization.NumberStyles.Any
+        Dim headerFound As Boolean = False
+        For Each line As String In IO.File.ReadAllLines(filePath)
+            Dim trimmed As String = line.Trim()
+            If trimmed.Length = 0 Then Continue For
+            If Not headerFound Then
+                headerFound = trimmed.StartsWith("Time,", StringComparison.OrdinalIgnoreCase)
+                Continue For
+            End If
+            Dim cols As String() = trimmed.Split(","c)
+            If cols.Length < 7 Then Continue For
+            Dim rpm, torq, hp As Double
+            Double.TryParse(cols(3).Trim(), ns, ci, rpm)
+            If rpm <= 0 Then Double.TryParse(cols(2).Trim(), ns, ci, rpm)
+            If rpm <= 0 Then Double.TryParse(cols(1).Trim(), ns, ci, rpm)
+            Double.TryParse(cols(6).Trim(), ns, ci, torq)
+            If cols.Length > 8 Then Double.TryParse(cols(8).Trim(), ns, ci, hp)
+            If rpm < 500 OrElse rpm > 30000 OrElse (hp <= 0 AndAlso torq <= 0) Then Continue For
+            result.Add(New ChartSample With {.Rpm = rpm, .Hp = Math.Max(0.0, hp), .Torq = Math.Max(0.0, torq)})
+        Next
+        Return result
+    End Function
 
     ''' <summary>
     ''' Membina semula semua tolok (Kiri & Kanan) berasaskan konfigurasi saluran terkini
@@ -664,6 +856,8 @@ Partial Public Class DynoDashboard
             If Not String.IsNullOrWhiteSpace(UniDyn.Instance.adec(ch)) Then chDec = UniDyn.Instance.adec(ch)
         End If
 
+        ' Semua gauge mula dari sifar di sudut yang sama, walaupun channel ada minimum negatif.
+        If minVal < 0 Then minVal = 0.0
         If maxVal <= minVal Then maxVal = minVal + 100.0
         If majorTicks <= 0 Then majorTicks = 10
         If minorTicks < 1 Then minorTicks = 1
@@ -988,7 +1182,13 @@ Partial Public Class DynoDashboard
 
     Private Sub DynoDashboard_KeyDown(ByVal sender As Object, ByVal e As KeyEventArgs)
         If e.Key = Key.Escape Then
-            If ModalObdOverlay.Visibility = Visibility.Visible Then
+            If GaugeMenuOverlay.Visibility = Visibility.Visible Then
+                CloseGaugeMenu()
+                e.Handled = True
+            ElseIf SettingMenuOverlay.Visibility = Visibility.Visible Then
+                CloseSettingMenu()
+                e.Handled = True
+            ElseIf ModalObdOverlay.Visibility = Visibility.Visible Then
                 CloseObdModal()
                 e.Handled = True
             ElseIf ModalGearRatioOverlay.Visibility = Visibility.Visible Then
@@ -1019,8 +1219,48 @@ Partial Public Class DynoDashboard
     Private _isSwitchingChannel As Boolean = False
     Private _currentChannelIndex As Integer = -1
 
+    ' ===== Menu SETTING: LOAD / SAVE / CALIBRATION / LOG OUT =====
     Private Sub BtnSetting_Click(ByVal sender As Object, ByVal e As RoutedEventArgs)
+        SettingMenuOverlay.Visibility = Visibility.Visible
+        BtnSetting.Visibility = Visibility.Hidden
+    End Sub
+
+    Private Sub CloseSettingMenu()
+        SettingMenuOverlay.Visibility = Visibility.Collapsed
+        BtnSetting.Visibility = Visibility.Visible
+    End Sub
+
+    Private Sub SettingMenuBackdrop_Click(ByVal sender As Object, ByVal e As MouseButtonEventArgs)
+        CloseSettingMenu()
+        e.Handled = True
+    End Sub
+
+    Private Sub BtnMenuLoad_Click(ByVal sender As Object, ByVal e As RoutedEventArgs)
+        CloseSettingMenu()
+        If UniDyn.Instance Is Nothing Then Return
+        If Not UniDyn.Instance.LoadViewFromWpf() Then Return
+
+        ' Skala dial, banner, nisbah gear dan panel load ikut setting yang baru dimuatkan
+        RebuildAllDials()
+        RefreshBanner()
+        If UniDyn.Instance.ActiveGearRatio > 0 Then BtnRatio.Content = "RATIO: " & UniDyn.Instance.ActiveGearRatio.ToString("0.00")
+        RefreshLoadPanel()
+    End Sub
+
+    Private Sub BtnMenuSave_Click(ByVal sender As Object, ByVal e As RoutedEventArgs)
+        CloseSettingMenu()
+        If UniDyn.Instance IsNot Nothing Then UniDyn.Instance.SaveViewFromWpf()
+    End Sub
+
+    Private Sub BtnMenuCalibration_Click(ByVal sender As Object, ByVal e As RoutedEventArgs)
+        CloseSettingMenu()
         ShowCalibrationModal()
+    End Sub
+
+    ' Sama macam Exit software lama: OnClosed -> ExitFromWpf (load 0, simpan calibration, tutup)
+    Private Sub BtnMenuLogOut_Click(ByVal sender As Object, ByVal e As RoutedEventArgs)
+        CloseSettingMenu()
+        Me.Close()
     End Sub
 
     Private Sub ShowCalibrationModal()
@@ -1546,6 +1786,7 @@ Partial Public Class DynoDashboard
             BtnBrake.ClearValue(Control.BackgroundProperty)
             BtnBrake.ClearValue(Control.ForegroundProperty)
         End If
+        RefreshInertiaPanel()
 
         Dim status As String = UniDyn.Instance.WpfLoadStatus
         If String.IsNullOrWhiteSpace(status) Then status = "SELECT LOAD MODE"
@@ -1553,12 +1794,70 @@ Partial Public Class DynoDashboard
         If HeaderLoadMode.Text <> status Then HeaderLoadMode.Text = status
 
         _refreshingLoad = True
-        For Each box As TextBox In New TextBox() {TxtManLoad, TxtTargetRpm, TxtAccRpm1, TxtAccRpm2, TxtAccTime, TxtAccLoad, Txt2pRpm1, Txt2pRpm2, Txt2pLoad1, Txt2pLoad2}
+        For Each box As TextBox In New TextBox() {TxtManLoad, TxtTargetRpm, TxtAccRpm1, TxtAccRpm2, TxtAccTime, TxtAccLoad, Txt2pRpm1, Txt2pRpm2, Txt2pLoad1, Txt2pLoad2, TxtInertiaRpm1, TxtInertiaRpm2}
             If _editedLoadBoxes.Contains(box) Then Continue For      ' jangan tindih nilai yang sedang ditaip
             Dim value As String = UniDyn.Instance.GetLoadValueFromWpf(CStr(box.Tag))
             If box.Text <> value Then box.Text = value
         Next
         _refreshingLoad = False
+    End Sub
+
+    ' ================= DISPLAY: INERTIA / LOADED =================
+    Private Const INERTIA_RPM_STEP As Double = 500.0
+
+    ' INERTIA: tunjuk panel 2-point ringkas sahaja. LOADED: 4 load mode + BRAKE macam biasa.
+    Private Sub RefreshInertiaPanel()
+        Dim inertia As Boolean = UniDyn.Instance.WpfInertiaMode
+        PanelInertia.Visibility = If(inertia, Visibility.Visible, Visibility.Collapsed)
+        GridModeButtons.Visibility = If(inertia, Visibility.Collapsed, Visibility.Visible)
+        GridModeValues.Visibility = If(inertia, Visibility.Collapsed, Visibility.Visible)
+        SetActiveStyle(BtnDisplayInertia, inertia)
+        SetActiveStyle(BtnDisplayLoaded, Not inertia)
+        If Not inertia Then Return
+
+        Dim armed As Boolean = (UniDyn.Instance.WpfLoadMode = 3)
+        BtnInertiaOn.Content = If(armed, "ON", "OFF")
+        SetLoadModeStyle(BtnInertiaOn, armed)
+        TxtInertiaRpmLabel.Text = If(UniDyn.Instance.WpfRpmMode = 1, "DYNO RPM", "ENGINE RPM")
+        ' BRAKE hanya muncul kalau brek sedang aktif (cth: dari remote), supaya boleh dilepaskan
+        BtnBrakeInertia.Visibility = If(UniDyn.Instance.WpfBrakeOn, Visibility.Visible, Visibility.Collapsed)
+    End Sub
+
+    Private Sub BtnDisplayInertia_Click(ByVal sender As Object, ByVal e As RoutedEventArgs)
+        If UniDyn.Instance Is Nothing Then Return
+        UniDyn.Instance.SetInertiaModeFromWpf(True)
+        RefreshLoadPanel()
+    End Sub
+
+    Private Sub BtnDisplayLoaded_Click(ByVal sender As Object, ByVal e As RoutedEventArgs)
+        If UniDyn.Instance Is Nothing Then Return
+        UniDyn.Instance.SetInertiaModeFromWpf(False)
+        RefreshLoadPanel()
+    End Sub
+
+    Private Sub BtnInertiaOn_Click(ByVal sender As Object, ByVal e As RoutedEventArgs)
+        If UniDyn.Instance Is Nothing Then Return
+        If UniDyn.Instance.WpfLoadMode <> 3 Then
+            Dim startRpm, stopRpm As Double
+            Double.TryParse(UniDyn.Instance.GetLoadValueFromWpf("rpm1"), Globalization.NumberStyles.Float, Globalization.CultureInfo.InvariantCulture, startRpm)
+            Double.TryParse(UniDyn.Instance.GetLoadValueFromWpf("rpm2"), Globalization.NumberStyles.Float, Globalization.CultureInfo.InvariantCulture, stopRpm)
+            If startRpm <= 0 OrElse stopRpm <= startRpm Then
+                MessageBox.Show("Set START and STOP RPM first. STOP must be higher than START.", "Inertia Run")
+                Return
+            End If
+        End If
+        UniDyn.Instance.ToggleInertiaArmFromWpf()
+        RefreshLoadPanel()
+    End Sub
+
+    ' Butang - / + pada START / STOP. Tag = "rpm1:-1", "rpm2:1" dan seterusnya.
+    Private Sub BtnInertiaStep_Click(ByVal sender As Object, ByVal e As RoutedEventArgs)
+        If UniDyn.Instance Is Nothing Then Return
+        Dim parts As String() = CStr(CType(sender, Button).Tag).Split(":"c)
+        Dim cur As Double
+        Double.TryParse(UniDyn.Instance.GetLoadValueFromWpf(parts(0)), Globalization.NumberStyles.Float, Globalization.CultureInfo.InvariantCulture, cur)
+        UniDyn.Instance.SetLoadValueFromWpf(parts(0), Math.Max(0.0, cur + Integer.Parse(parts(1)) * INERTIA_RPM_STEP))
+        RefreshLoadPanel()
     End Sub
 
     Private Sub SetLoadModeStyle(ByVal btn As Button, ByVal active As Boolean)
@@ -1636,9 +1935,9 @@ Partial Public Class DynoDashboard
         If UniDyn.Instance IsNot Nothing Then
             UniDyn.Instance.TriggerTare()
         End If
-        BtnTare.Content = "TARED ✓"
+        BtnTare.Content = "TARED"
         Dim t As New System.Threading.Timer(Sub()
-                                                Dispatcher.Invoke(Sub() BtnTare.Content = "TARE ⚖")
+                                                Dispatcher.Invoke(Sub() BtnTare.Content = "TARE")
                                             End Sub, Nothing, 1200, System.Threading.Timeout.Infinite)
     End Sub
 
@@ -1814,8 +2113,9 @@ Partial Public Class DynoDashboard
 
         ' 1. Needle Dial 1 (Left)
         Dim val1 As Double = GetLiveChannelValue(Dial1Channel, rpm, speedKmh, hp, torq, loadPct)
-        Dim min1 As Double = GetChannelMin(Dial1Channel, 0.0)
+        Dim min1 As Double = Math.Max(0.0, GetChannelMin(Dial1Channel, 0.0))     ' sama dengan BuildDial: nilai negatif kekal di permulaan
         Dim max1 As Double = GetChannelMax(Dial1Channel, 15000.0)
+        If max1 <= min1 Then max1 = min1 + 100.0
         Dim range1 As Double = Math.Max(1.0, max1 - min1)
         Dim frac1 As Double = Math.Min(Math.Max((val1 - min1) / range1, 0.0), 1.0)
         Dim angle1 As Double = -135.0 + (frac1 * 270.0)
@@ -1825,8 +2125,9 @@ Partial Public Class DynoDashboard
 
         ' 2. Needle Dial 2 (Right)
         Dim val2 As Double = GetLiveChannelValue(Dial2Channel, rpm, speedKmh, hp, torq, loadPct)
-        Dim min2 As Double = GetChannelMin(Dial2Channel, 0.0)
+        Dim min2 As Double = Math.Max(0.0, GetChannelMin(Dial2Channel, 0.0))
         Dim max2 As Double = GetChannelMax(Dial2Channel, 240.0)
+        If max2 <= min2 Then max2 = min2 + 100.0
         Dim range2 As Double = Math.Max(1.0, max2 - min2)
         Dim frac2 As Double = Math.Min(Math.Max((val2 - min2) / range2, 0.0), 1.0)
         Dim angle2 As Double = -135.0 + (frac2 * 270.0)
@@ -1968,17 +2269,11 @@ Partial Public Class DynoDashboard
     End Function
 
     Private Sub Dial1_Click(ByVal sender As Object, ByVal e As MouseButtonEventArgs)
-        If MenuDial1 IsNot Nothing Then
-            PopulateDialMenu(MenuDial1, True)
-            MenuDial1.IsOpen = True
-        End If
+        ShowGaugeMenu(True, e.GetPosition(CType(GaugeMenuOverlay.Parent, UIElement)))
     End Sub
 
     Private Sub Dial2_Click(ByVal sender As Object, ByVal e As MouseButtonEventArgs)
-        If MenuDial2 IsNot Nothing Then
-            PopulateDialMenu(MenuDial2, False)
-            MenuDial2.IsOpen = True
-        End If
+        ShowGaugeMenu(False, e.GetPosition(CType(GaugeMenuOverlay.Parent, UIElement)))
     End Sub
 
     ' Saluran mod pantas Tolok Kanan: Speed (KM/H) vs Total Torque (NM)
@@ -2004,46 +2299,54 @@ Partial Public Class DynoDashboard
         SetRightGaugeChannel(If(Dial2Channel = RightGaugeSpeedChannel, RightGaugeTorqueChannel, RightGaugeSpeedChannel))
     End Sub
 
-    Private Sub AddRightGaugeQuickModes(ByVal menu As ContextMenu)
-        Dim quickHeader As New MenuItem() With {
-            .Header = "--- QUICK MODE ---",
-            .IsEnabled = False,
+    Private Sub AddGaugeHeading(ByVal text As String)
+        If ListGaugeMenu.Children.Count > 0 Then AddGaugeLine()
+        Dim lbl As New TextBlock() With {
+            .Text = text,
+            .FontFamily = CType(FindResource("FontButtonLabels"), FontFamily),
+            .FontSize = 11,
             .FontWeight = FontWeights.Bold,
-            .Foreground = New SolidColorBrush(Color.FromRgb(255, 230, 0))
+            .FontStyle = FontStyles.Normal,
+            .Margin = New Thickness(8, 4, 0, 4)
         }
-        menu.Items.Add(quickHeader)
-
-        For Each mode As Tuple(Of Integer, String) In {
-                Tuple.Create(RightGaugeSpeedChannel, "SPEED  (KM/H)"),
-                Tuple.Create(RightGaugeTorqueChannel, "TOTAL TORQUE  (NM)")}
-            Dim chIdx As Integer = mode.Item1
-            Dim isActive As Boolean = (Dial2Channel = chIdx)
-            Dim item As New MenuItem() With {
-                .Header = If(isActive, "✓  ", "    ") & mode.Item2,
-                .FontWeight = If(isActive, FontWeights.Bold, FontWeights.Normal),
-                .Foreground = If(isActive, New SolidColorBrush(Color.FromRgb(0, 240, 255)), New SolidColorBrush(Colors.White)),
-                .Background = New SolidColorBrush(Color.FromRgb(10, 21, 28))
-            }
-            AddHandler item.Click, Sub() SetRightGaugeChannel(chIdx)
-            menu.Items.Add(item)
-        Next
-
-        menu.Items.Add(New Separator() With {.Background = New SolidColorBrush(Color.FromRgb(36, 52, 61))})
+        lbl.SetResourceReference(TextBlock.ForegroundProperty, "ThemeModalHeaderFg")
+        ListGaugeMenu.Children.Add(lbl)
     End Sub
 
-    Private Sub PopulateDialMenu(ByVal menu As ContextMenu, ByVal isLeftDial As Boolean)
-        menu.Items.Clear()
+    Private Sub AddGaugeLine()
+        Dim line As New Border() With {.Height = 1, .Margin = New Thickness(4, 5, 4, 3)}
+        line.SetResourceReference(Border.BackgroundProperty, "ThemeModalCardBorder")
+        ListGaugeMenu.Children.Add(line)
+    End Sub
 
-        If Not isLeftDial Then AddRightGaugeQuickModes(menu)
-
-        Dim header As New MenuItem() With {
-            .Header = If(isLeftDial, "--- SELECT LEFT GAUGE CHANNEL ---", "--- SELECT RIGHT GAUGE CHANNEL ---"),
-            .IsEnabled = False,
-            .FontWeight = FontWeights.Bold,
-            .Foreground = New SolidColorBrush(Color.FromRgb(0, 240, 255))
+    Private Sub AddGaugeRow(ByVal label As String, ByVal isActive As Boolean, ByVal onPick As Action,
+                            Optional ByVal styleKey As String = Nothing)
+        ' Viewbox: nama saluran yang panjang dikecilkan, bukan dipotong
+        Dim btn As New Button() With {
+            .Content = New Viewbox() With {
+                .StretchDirection = StretchDirection.DownOnly,
+                .Child = New TextBlock() With {.Text = label}},
+            .Style = CType(FindResource(If(styleKey, If(isActive, "GaugeRowActiveButton", "GaugeRowButton"))), Style)
         }
-        menu.Items.Add(header)
-        menu.Items.Add(New Separator() With {.Background = New SolidColorBrush(Color.FromRgb(36, 52, 61))})
+        AddHandler btn.Click, Sub()
+                                  CloseGaugeMenu()
+                                  onPick()
+                              End Sub
+        ListGaugeMenu.Children.Add(btn)
+    End Sub
+
+    Private Sub ShowGaugeMenu(ByVal isLeftDial As Boolean, ByVal clickPos As Point)
+        ListGaugeMenu.Children.Clear()
+
+        If Not isLeftDial Then
+            AddGaugeHeading("QUICK MODE")
+            AddGaugeRow("SPEED  (KM/H)", Dial2Channel = RightGaugeSpeedChannel,
+                        Sub() SetRightGaugeChannel(RightGaugeSpeedChannel))
+            AddGaugeRow("TOTAL TORQUE  (NM)", Dial2Channel = RightGaugeTorqueChannel,
+                        Sub() SetRightGaugeChannel(RightGaugeTorqueChannel))
+        End If
+
+        AddGaugeHeading(If(isLeftDial, "SELECT LEFT GAUGE CHANNEL", "SELECT RIGHT GAUGE CHANNEL"))
 
         Dim activeCh As Integer = If(isLeftDial, Dial1Channel, Dial2Channel)
         Dim channelCount As Integer = 15
@@ -2061,38 +2364,44 @@ Partial Public Class DynoDashboard
                 chUnit = UniDyn.Instance.auni(chIdx)
             End If
 
-            Dim displayTitle As String = String.Format("CH{0}: {1}{2}", chIdx, chName, If(String.IsNullOrWhiteSpace(chUnit), "", " (" & chUnit & ")"))
-            Dim item As New MenuItem() With {
-                .Header = If(chIdx = activeCh, "✓  " & displayTitle, "    " & displayTitle),
-                .FontWeight = If(chIdx = activeCh, FontWeights.Bold, FontWeights.Normal),
-                .Foreground = If(chIdx = activeCh, New SolidColorBrush(Color.FromRgb(0, 240, 255)), New SolidColorBrush(Colors.White)),
-                .Background = New SolidColorBrush(Color.FromRgb(10, 21, 28))
-            }
+            Dim title As String = String.Format("CH{0}: {1}{2}", chIdx, chName.Trim(),
+                                                If(String.IsNullOrWhiteSpace(chUnit), "", " (" & chUnit.Trim() & ")"))
 
-            AddHandler item.Click, Sub()
-                If isLeftDial Then
-                    Dial1Channel = chIdx
-                    SaveDialChannel("Dial1Channel", chIdx)
-                    If UniDyn.Instance IsNot Nothing Then UniDyn.Instance.Gch(1) = Dial1Channel
-                    BuildRpmDial()
-                    UpdateTelemetry(0)
-                Else
-                    SetRightGaugeChannel(chIdx)
-                End If
-            End Sub
-
-            menu.Items.Add(item)
+            AddGaugeRow(title, chIdx = activeCh,
+                Sub()
+                    If isLeftDial Then
+                        Dial1Channel = chIdx
+                        SaveDialChannel("Dial1Channel", chIdx)
+                        If UniDyn.Instance IsNot Nothing Then UniDyn.Instance.Gch(1) = Dial1Channel
+                        BuildRpmDial()
+                        UpdateTelemetry(0)
+                    Else
+                        SetRightGaugeChannel(chIdx)
+                    End If
+                End Sub)
         Next
 
-        menu.Items.Add(New Separator() With {.Background = New SolidColorBrush(Color.FromRgb(36, 52, 61))})
-        Dim calItem As New MenuItem() With {
-            .Header = "⚙  Open Full Calibrations...",
-            .Foreground = New SolidColorBrush(Color.FromRgb(255, 230, 0))
-        }
-        AddHandler calItem.Click, Sub()
-            ShowCalibrationModal()
-        End Sub
-        menu.Items.Add(calItem)
+        AddGaugeLine()
+        AddGaugeRow("OPEN FULL CALIBRATIONS...", False, Sub() ShowCalibrationModal(), "GaugeRowActionButton")
+
+        ' Muncul di tempat klik, tapi sentiasa kekal dalam bingkai dashboard
+        Dim host As FrameworkElement = CType(GaugeMenuOverlay.Parent, FrameworkElement)
+        GaugeMenuOverlay.Visibility = Visibility.Visible
+        CardGaugeMenu.Margin = New Thickness(0) ' margin lama jangan masuk dalam ukuran
+        CardGaugeMenu.Measure(New Size(CardGaugeMenu.Width, Double.PositiveInfinity))
+        Dim left As Double = Math.Max(8, Math.Min(clickPos.X, host.ActualWidth - CardGaugeMenu.Width - 8))
+        Dim top As Double = Math.Max(8, Math.Min(clickPos.Y, host.ActualHeight - CardGaugeMenu.DesiredSize.Height - 8))
+        CardGaugeMenu.Margin = New Thickness(left, top, 0, 0)
+        ScrollGaugeMenu.ScrollToTop()
+    End Sub
+
+    Private Sub CloseGaugeMenu()
+        GaugeMenuOverlay.Visibility = Visibility.Collapsed
+    End Sub
+
+    Private Sub GaugeMenuClose_Click(ByVal sender As Object, ByVal e As RoutedEventArgs)
+        CloseGaugeMenu()
+        e.Handled = True
     End Sub
 
     Private Function GetDefaultChannelName(ByVal ch As Integer) As String
@@ -2215,7 +2524,9 @@ Partial Public Class DynoDashboard
                 _chartMaxNm = 50.0
             End If
 
+            FitScaleToBaseline()
             BuildChartScale()
+            RedrawChartCurves()
 
             ' Kosongkan garisan graf terdahulu dan reset rekod bacaan tertinggi
             ClearChartCurves()

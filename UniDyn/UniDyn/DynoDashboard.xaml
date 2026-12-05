@@ -287,6 +287,136 @@
             </Setter>
         </Style>
 
+        <!-- Butang tutup (X) untuk modal: icon dilukis sebagai vektor supaya betul-betul center -->
+        <Style x:Key="CloseXButton" TargetType="Button" BasedOn="{StaticResource RedBorderButton}">
+            <Setter Property="Width" Value="28"/>
+            <Setter Property="Height" Value="28"/>
+            <Setter Property="Padding" Value="0"/>
+            <Setter Property="ContentTemplate">
+                <Setter.Value>
+                    <DataTemplate>
+                        <Path Data="M1.5,1.5 L10.5,10.5 M10.5,1.5 L1.5,10.5" Width="12" Height="12"
+                              Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
+                              StrokeThickness="2" StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
+                    </DataTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- Slider FAN CONTROL: track tebal berisi teal, pemegang kotak berbingkai merah (mesra sentuh) -->
+        <Style x:Key="FanSliderFill" TargetType="RepeatButton">
+            <Setter Property="Focusable" Value="False"/>
+            <Setter Property="IsTabStop" Value="False"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="RepeatButton">
+                        <Grid Background="Transparent">
+                            <Border Height="10" Margin="1,0,-11,0" CornerRadius="5,0,0,5" Background="{DynamicResource ThemeDynoBtnBorder}"/>
+                        </Grid>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <Style x:Key="FanSliderEmpty" TargetType="RepeatButton">
+            <Setter Property="Focusable" Value="False"/>
+            <Setter Property="IsTabStop" Value="False"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="RepeatButton">
+                        <Border Background="Transparent"/>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <Style x:Key="FanSliderThumb" TargetType="Thumb">
+            <Setter Property="Width" Value="22"/>
+            <Setter Property="Height" Value="28"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Thumb">
+                        <Border x:Name="knob" CornerRadius="5" BorderThickness="2"
+                                Background="{DynamicResource ThemeDynoBtnBg}" BorderBrush="{DynamicResource ThemeRedBtnBorder}">
+                            <Rectangle Width="2.5" Height="13" RadiusX="1" RadiusY="1" Fill="{DynamicResource ThemeRedBtnBorder}"
+                                       HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="knob" Property="BorderThickness" Value="3"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <Style x:Key="FanSlider" TargetType="Slider">
+            <Setter Property="Height" Value="30"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Slider">
+                        <Grid Background="Transparent">
+                            <Border Height="12" CornerRadius="6" BorderThickness="1.2" Background="#26008888"
+                                    BorderBrush="{DynamicResource ThemeDynoBtnBorder}" VerticalAlignment="Center"/>
+                            <Track x:Name="PART_Track">
+                                <Track.DecreaseRepeatButton>
+                                    <RepeatButton Command="Slider.DecreaseLarge" Style="{StaticResource FanSliderFill}"/>
+                                </Track.DecreaseRepeatButton>
+                                <Track.Thumb>
+                                    <Thumb Style="{StaticResource FanSliderThumb}"/>
+                                </Track.Thumb>
+                                <Track.IncreaseRepeatButton>
+                                    <RepeatButton Command="Slider.IncreaseLarge" Style="{StaticResource FanSliderEmpty}"/>
+                                </Track.IncreaseRepeatButton>
+                            </Track>
+                        </Grid>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- Baris dalam dropdown pilihan gauge: teks rapat kiri, gaya ikut butang dashboard -->
+        <Style x:Key="GaugeRowButton" TargetType="Button" BasedOn="{StaticResource DynoButton}">
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="BorderBrush" Value="Transparent"/>
+            <Setter Property="Foreground" Value="{DynamicResource ThemeModalLabelFg}"/>
+            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="FontStyle" Value="Normal"/>
+            <Setter Property="FontWeight" Value="Normal"/>
+            <Setter Property="Height" Value="32"/>
+            <Setter Property="Margin" Value="0,1"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="row" CornerRadius="5" BorderThickness="1.4" Padding="12,0,6,0"
+                                Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}">
+                            <ContentPresenter HorizontalAlignment="Left" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="row" Property="BorderBrush" Value="{DynamicResource ThemeDynoBtnBorder}"/>
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="row" Property="Background" Value="#40008888"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <Style x:Key="GaugeRowActiveButton" TargetType="Button" BasedOn="{StaticResource GaugeRowButton}">
+            <Setter Property="Background" Value="{DynamicResource ThemeActiveBtnBg}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource ThemeActiveBtnBorder}"/>
+            <Setter Property="Foreground" Value="{DynamicResource ThemeActiveBtnFg}"/>
+        </Style>
+
+        <!-- Baris tindakan dalam dropdown gauge (bukan saluran): kuning supaya nampak beza -->
+        <Style x:Key="GaugeRowActionButton" TargetType="Button" BasedOn="{StaticResource YellowBorderButton}">
+            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="FontStyle" Value="Normal"/>
+            <Setter Property="FontWeight" Value="Normal"/>
+            <Setter Property="Height" Value="36"/>
+            <Setter Property="Margin" Value="0,3,0,2"/>
+        </Style>
+
         <!-- Sub Compact Button Style -->
         <Style x:Key="SubCompactButton" TargetType="Button" BasedOn="{StaticResource DynoButton}">
             <Setter Property="FontSize" Value="10"/>
@@ -668,7 +798,7 @@
                 <!-- Left SETTING Button -->
                 <Button x:Name="BtnSetting" Grid.Column="0" Content="SETTING" Style="{StaticResource DynoButton}"
                         Height="32" Width="98" HorizontalAlignment="Left" VerticalAlignment="Center"
-                        Click="BtnSetting_Click" ToolTip="Toggle Calibration and Hardware Settings"/>
+                        Click="BtnSetting_Click" ToolTip="Load, Save, Calibration, Log Out"/>
 
                 <!-- Center: Flanked ENG HP, LOGO, RPM DYNO -->
                 <Grid Grid.Column="1" HorizontalAlignment="Center" VerticalAlignment="Center">
@@ -713,7 +843,7 @@
 
                 <!-- Right Action Buttons: Theme Toggle, Fullscreen & ON-LINE -->
                 <StackPanel Grid.Column="2" Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
-                    <Button x:Name="BtnTheme" Content="☀ LIGHT" Style="{StaticResource DynoButton}"
+                    <Button x:Name="BtnTheme" Content="LIGHT" Style="{StaticResource DynoButton}"
                             Height="32" Width="96" Margin="0,0,6,0" Click="BtnTheme_Click"
                             ToolTip="Switch between Dark Mode and Classic Teal Light Mode"/>
                     <Button x:Name="BtnFullscreen" Content="⛶ FULL" Style="{StaticResource DynoButton}"
@@ -763,18 +893,19 @@
                     <!-- Vector Needles & Canvas for Ticks and Numbers -->
                     <Canvas x:Name="CanvasRpmDial" Width="400" Height="400" HorizontalAlignment="Center" VerticalAlignment="Center"/>
 
-                    <!-- Tachometer Needle -->
-                    <Canvas Width="400" Height="400" HorizontalAlignment="Center" VerticalAlignment="Center">
-                        <Path x:Name="NeedleLeftPath" Data="M 197,200 L 199,28 L 201,28 L 203,200 Z" Fill="#FFE600"
+
+                    <!-- White halo ring between the teal face and the red hub (mockup) -->
+                    <Ellipse x:Name="DialLeftHalo" Width="230" Height="230" Stroke="#F2FFFFFF" StrokeThickness="3" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+
+                    <!-- Tachometer Needle (atas ring putih dan tick, tapi di belakang hub merah) -->
+                    <Canvas Width="400" Height="400" IsHitTestVisible="False" HorizontalAlignment="Center" VerticalAlignment="Center">
+                        <Path x:Name="NeedleLeftPath" Data="M 192.5,104 L 198.8,22 L 201.2,22 L 207.5,104 Z" Fill="#FFE600" Stroke="#8A7000" StrokeThickness="0.8" Opacity="0.7"
                               Effect="{StaticResource YellowGlow}">
                             <Path.RenderTransform>
                                 <RotateTransform x:Name="RpmNeedleTransform" Angle="-135" CenterX="200" CenterY="200"/>
                             </Path.RenderTransform>
                         </Path>
                     </Canvas>
-
-                    <!-- White halo ring between the teal face and the red hub (mockup) -->
-                    <Ellipse x:Name="DialLeftHalo" Width="230" Height="230" Stroke="#F2FFFFFF" StrokeThickness="3" HorizontalAlignment="Center" VerticalAlignment="Center"/>
 
                     <!-- Center Red Carbon Fiber Hub (Layered ON TOP) -->
                     <Grid Width="214" Height="214" HorizontalAlignment="Center" VerticalAlignment="Center">
@@ -792,8 +923,7 @@
                         <!-- Digital Readout & Subtitle -->
                         <StackPanel x:Name="StackDial1Center" VerticalAlignment="Center" HorizontalAlignment="Center"
                                     Cursor="Hand" ForceCursor="True" MouseLeftButtonUp="Dial1_Click" ToolTip="Click to select Left Gauge channel">
-                            <TextBlock x:Name="TxtDial1DynomasHeader" Text="DYNOMAS" Foreground="#FF2222" FontSize="14" FontWeight="Black"
-                                       FontStyle="Italic" FontFamily="{StaticResource FontButtonLabels}" HorizontalAlignment="Center" Effect="{StaticResource RedGlow}"/>
+                            <Image x:Name="ImgDial1Logo" Source="Resources/dynomas_logo_gauge.png" Width="128" HorizontalAlignment="Center" RenderOptions.BitmapScalingMode="HighQuality"/>
                             <Rectangle Width="132" Height="1" Fill="#66FFFFFF" Margin="0,4,0,0" HorizontalAlignment="Center"/>
                             <TextBlock x:Name="TxtDigitalRpm" Text="0" Foreground="White" FontSize="56"
                                        FontWeight="Bold" FontFamily="{StaticResource FontMainReading}" HorizontalAlignment="Center" Margin="0,2,0,2"/>
@@ -802,11 +932,9 @@
                                        FontStyle="Italic" FontFamily="{StaticResource FontButtonLabels}" HorizontalAlignment="Center"/>
                             <TextBlock x:Name="TxtDial1Unit" Text="- RPM -" Foreground="#DDDDDD" FontSize="11" FontWeight="Bold"
                                        FontFamily="{StaticResource FontButtonLabels}" HorizontalAlignment="Center"/>
-                            <StackPanel.ContextMenu>
-                                <ContextMenu x:Name="MenuDial1" Background="#0A151C" BorderBrush="#00F0FF" BorderThickness="1.5"/>
-                            </StackPanel.ContextMenu>
                         </StackPanel>
                     </Grid>
+
                 </Grid>
 
                 <!-- ================= CENTER STACK ================= -->
@@ -990,8 +1118,43 @@
                             Background="#001418" Margin="0,3,0,1">
                         <Grid x:Name="ChartGrid" ClipToBounds="True">
                             <Canvas x:Name="CanvasChartScale"/>
+                            <!-- BASELINE overlay (run rujukan, cth: air filter STOCK) - garis putus-putus di belakang run semasa -->
+                            <Polyline x:Name="PolylineHpRef" Stroke="#00F0FF" StrokeThickness="1.8" StrokeDashArray="4,3" Opacity="0.55" IsHitTestVisible="False"/>
+                            <Polyline x:Name="PolylineTorqueRef" Stroke="#FF2525" StrokeThickness="1.8" StrokeDashArray="4,3" Opacity="0.55" IsHitTestVisible="False"/>
                             <Polyline x:Name="PolylineHp" Stroke="#00F0FF" StrokeThickness="2.2"/>
                             <Polyline x:Name="PolylineTorque" Stroke="#FF2525" StrokeThickness="2.2"/>
+
+                            <!-- Butang BASELINE (jalur atas carta) -->
+                            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,2,36,0">
+                                <Button x:Name="BtnSetBase" Content="SET BASE" Style="{StaticResource SubCompactButton}" Height="19" FontSize="9" Margin="0,0,3,0"
+                                        Click="BtnSetBase_Click" ToolTip="Jadikan curve semasa sebagai BASELINE (cth: run air filter stock)"/>
+                                <Button x:Name="BtnLoadBase" Content="LOAD BASE" Style="{StaticResource SubCompactButton}" Height="19" FontSize="9" Margin="0,0,3,0"
+                                        Click="BtnLoadBase_Click" ToolTip="Muat fail run CSV sebagai BASELINE"/>
+                                <Button x:Name="BtnClearBase" Content="CLEAR BASE" Style="{StaticResource SubCompactButton}" Height="19" FontSize="9"
+                                        Click="BtnClearBase_Click" ToolTip="Buang BASELINE dari graf"/>
+                            </StackPanel>
+
+                            <!-- Legend + delta puncak (kiri atas kawasan plot, kawasan RPM rendah biasanya kosong) -->
+                            <Border x:Name="BorderBaseLegend" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="40,27,0,0"
+                                    Padding="5,2" CornerRadius="3" BorderThickness="1" Visibility="Collapsed"
+                                    Background="#CC021417" BorderBrush="#5500F0FF">
+                                <StackPanel>
+                                    <StackPanel Orientation="Horizontal" Margin="0,0,0,1">
+                                        <Line x:Name="LineLegendBase" X1="0" Y1="6" X2="18" Y2="6" StrokeThickness="2" StrokeDashArray="2,1.5" Stroke="#00F0FF" Opacity="0.7" VerticalAlignment="Center" Margin="0,0,4,0"/>
+                                        <TextBox x:Name="TxtBaseName" Text="STOCK" Width="96" FontSize="9.5" FontWeight="Bold" Padding="0"
+                                                 Background="Transparent" BorderThickness="0,0,0,1" BorderBrush="#5500F0FF" Foreground="White"
+                                                 CaretBrush="White" ToolTip="Klik untuk tukar nama BASELINE"/>
+                                    </StackPanel>
+                                    <StackPanel Orientation="Horizontal" Margin="0,0,0,2">
+                                        <Line x:Name="LineLegendRun" X1="0" Y1="6" X2="18" Y2="6" StrokeThickness="2.2" Stroke="#00F0FF" VerticalAlignment="Center" Margin="0,0,4,0"/>
+                                        <TextBox x:Name="TxtRunName" Text="AFTERMARKET" Width="96" FontSize="9.5" FontWeight="Bold" Padding="0"
+                                                 Background="Transparent" BorderThickness="0,0,0,1" BorderBrush="#5500F0FF" Foreground="White"
+                                                 CaretBrush="White" ToolTip="Klik untuk tukar nama run semasa"/>
+                                    </StackPanel>
+                                    <TextBlock x:Name="TxtDeltaHp" Text="HP  -" FontSize="9.5" FontWeight="Bold" Foreground="White" FontFamily="Consolas"/>
+                                    <TextBlock x:Name="TxtDeltaNm" Text="Nm  -" FontSize="9.5" FontWeight="Bold" Foreground="White" FontFamily="Consolas"/>
+                                </StackPanel>
+                            </Border>
                         </Grid>
                     </Border>
 
@@ -1032,18 +1195,19 @@
                     <!-- Vector Needles & Canvas for Ticks and Numbers -->
                     <Canvas x:Name="CanvasSpeedDial" Width="400" Height="400" HorizontalAlignment="Center" VerticalAlignment="Center"/>
 
-                    <!-- Speedometer Needle -->
-                    <Canvas Width="400" Height="400" HorizontalAlignment="Center" VerticalAlignment="Center">
-                        <Path x:Name="NeedleRightPath" Data="M 197,200 L 199,28 L 201,28 L 203,200 Z" Fill="#FFE600"
+
+                    <!-- White halo ring between the teal face and the red hub (mockup) -->
+                    <Ellipse x:Name="DialRightHalo" Width="230" Height="230" Stroke="#F2FFFFFF" StrokeThickness="3" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+
+                    <!-- Speedometer Needle (atas ring putih dan tick, tapi di belakang hub merah) -->
+                    <Canvas Width="400" Height="400" IsHitTestVisible="False" HorizontalAlignment="Center" VerticalAlignment="Center">
+                        <Path x:Name="NeedleRightPath" Data="M 192.5,104 L 198.8,22 L 201.2,22 L 207.5,104 Z" Fill="#FFE600" Stroke="#8A7000" StrokeThickness="0.8" Opacity="0.7"
                               Effect="{StaticResource YellowGlow}">
                             <Path.RenderTransform>
                                 <RotateTransform x:Name="SpeedNeedleTransform" Angle="-135" CenterX="200" CenterY="200"/>
                             </Path.RenderTransform>
                         </Path>
                     </Canvas>
-
-                    <!-- White halo ring between the teal face and the red hub (mockup) -->
-                    <Ellipse x:Name="DialRightHalo" Width="230" Height="230" Stroke="#F2FFFFFF" StrokeThickness="3" HorizontalAlignment="Center" VerticalAlignment="Center"/>
 
                     <!-- Center Red Carbon Fiber Hub (Layered ON TOP) -->
                     <Grid Width="214" Height="214" HorizontalAlignment="Center" VerticalAlignment="Center">
@@ -1061,8 +1225,7 @@
                         <!-- Digital Readout & Subtitle -->
                         <StackPanel x:Name="StackDial2Center" VerticalAlignment="Center" HorizontalAlignment="Center"
                                     Cursor="Hand" ForceCursor="True" MouseLeftButtonUp="Dial2_Click" ToolTip="Click to select Right Gauge channel">
-                            <TextBlock x:Name="TxtDial2DynomasHeader" Text="DYNOMAS" Foreground="#FF2222" FontSize="14" FontWeight="Black"
-                                       FontStyle="Italic" FontFamily="{StaticResource FontButtonLabels}" HorizontalAlignment="Center" Effect="{StaticResource RedGlow}"/>
+                            <Image x:Name="ImgDial2Logo" Source="Resources/dynomas_logo_gauge.png" Width="128" HorizontalAlignment="Center" RenderOptions.BitmapScalingMode="HighQuality"/>
                             <Rectangle Width="132" Height="1" Fill="#66FFFFFF" Margin="0,4,0,0" HorizontalAlignment="Center"/>
                             <TextBlock x:Name="TxtDigitalSpeed" Text="0" Foreground="White" FontSize="56"
                                        FontWeight="Bold" FontFamily="{StaticResource FontMainReading}" HorizontalAlignment="Center" Margin="0,2,0,2"/>
@@ -1071,11 +1234,9 @@
                                        FontStyle="Italic" FontFamily="{StaticResource FontButtonLabels}" HorizontalAlignment="Center"/>
                             <TextBlock x:Name="TxtDial2Unit" Text="- KM/H -" Foreground="#DDDDDD" FontSize="11" FontWeight="Bold"
                                        FontFamily="{StaticResource FontButtonLabels}" HorizontalAlignment="Center"/>
-                            <StackPanel.ContextMenu>
-                                <ContextMenu x:Name="MenuDial2" Background="#0A151C" BorderBrush="#00F0FF" BorderThickness="1.5"/>
-                            </StackPanel.ContextMenu>
                         </StackPanel>
                     </Grid>
+
                 </Grid>
             </Grid>
 
@@ -1094,8 +1255,8 @@
                     <StackPanel Margin="2,0,14,0">
                         <TextBlock Text="DISPLAY" Foreground="White" FontSize="11" FontWeight="Black"
                                    FontStyle="Italic" FontFamily="{StaticResource FontButtonLabels}" HorizontalAlignment="Center" Margin="0,0,0,6"/>
-                        <Button Content="INERTIA" Style="{StaticResource DynoButton}" Height="34" Margin="0,2"/>
-                        <Button Content="LOADED" Style="{StaticResource ActiveCyanButton}" Height="34" Margin="0,2"/>
+                        <Button x:Name="BtnDisplayInertia" Content="INERTIA" Style="{StaticResource DynoButton}" Height="34" Margin="0,2" Click="BtnDisplayInertia_Click"/>
+                        <Button x:Name="BtnDisplayLoaded" Content="LOADED" Style="{StaticResource ActiveCyanButton}" Height="34" Margin="0,2" Click="BtnDisplayLoaded_Click"/>
                     </StackPanel>
                     <Border Width="1.5" Background="#FF2222" HorizontalAlignment="Right" Margin="0,4,0,4"/>
                 </Grid>
@@ -1146,15 +1307,66 @@
                             </Grid.RowDefinitions>
 
                             <!-- 4 Load Mode Buttons -->
-                            <UniformGrid Grid.Row="0" Columns="4">
+                            <UniformGrid x:Name="GridModeButtons" Grid.Row="0" Columns="4">
                                 <Button x:Name="BtnModeManual" Content="MANUAL" Tag="1" Style="{StaticResource YellowBorderButton}" Margin="3,2" Click="BtnLoadMode_Click"/>
                                 <Button x:Name="BtnModeSpeed" Content="SPEED" Tag="2" Style="{StaticResource YellowBorderButton}" Margin="3,2" Click="BtnLoadMode_Click"/>
                                 <Button x:Name="BtnModeAccel" Content="ACELLERATION" Tag="4" Style="{StaticResource YellowBorderButton}" Margin="3,2" Click="BtnLoadMode_Click"/>
                                 <Button x:Name="BtnMode2Point" Content="2-POINT" Tag="3" Style="{StaticResource YellowBorderButton}" Margin="3,2" Click="BtnLoadMode_Click"/>
                             </UniformGrid>
 
+                            <!-- DISPLAY: INERTIA - 2-point sahaja (ON, START RPM, STOP RPM), tanpa load -->
+                            <Grid x:Name="PanelInertia" Grid.Row="0" Grid.RowSpan="2" Visibility="Collapsed">
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto"/>
+                                    <RowDefinition Height="*"/>
+                                </Grid.RowDefinitions>
+                                <Button x:Name="BtnInertiaOn" Grid.Row="0" Content="OFF" Style="{StaticResource YellowBorderButton}" Width="72" Height="28" FontSize="13"
+                                        HorizontalAlignment="Center" Margin="0,2,0,0" Click="BtnInertiaOn_Click"
+                                        ToolTip="Hidupkan / matikan log run inertia antara START dan STOP RPM"/>
+                                <Button x:Name="BtnBrakeInertia" Grid.Row="0" Content="BRAKE" Style="{StaticResource RedBorderButton}" Width="72" Height="28"
+                                        HorizontalAlignment="Right" Margin="0,2,2,0" Click="BtnBrake_Click" Visibility="Collapsed"/>
+                                <StackPanel Grid.Row="1" Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center">
+                                    <StackPanel>
+                                        <TextBlock Text="START" Foreground="{Binding Foreground, ElementName=TxtTargetRpmLabel}" FontSize="12" FontWeight="Black" FontStyle="Italic"
+                                                   FontFamily="{StaticResource FontButtonLabels}" HorizontalAlignment="Center" Margin="0,0,0,2"/>
+                                        <StackPanel Orientation="Horizontal">
+                                            <Button Content="−" Tag="rpm1:-1" Style="{StaticResource RedBorderButton}" Background="Transparent" BorderThickness="0"
+                                                    Foreground="{Binding Foreground, ElementName=TxtTargetRpmLabel}" Width="32" Height="38" FontSize="24" Padding="0" Click="BtnInertiaStep_Click"/>
+                                            <Border BorderBrush="{Binding BorderBrush, ElementName=BorderTargetRpm}" Background="{Binding Background, ElementName=BorderTargetRpm}"
+                                                    BorderThickness="1.5" CornerRadius="5" Padding="4,2" Margin="2,0">
+                                                <TextBox x:Name="TxtInertiaRpm1" Tag="rpm1" Width="132" Background="Transparent" BorderThickness="0"
+                                                         Foreground="{Binding Foreground, ElementName=TxtTargetRpm}" CaretBrush="{Binding Foreground, RelativeSource={RelativeSource Self}}"
+                                                         FontSize="22" FontFamily="{StaticResource FontSecondaryReadings}" TextAlignment="Center" VerticalAlignment="Center"
+                                                         TextChanged="LoadBox_TextChanged" LostKeyboardFocus="LoadBox_LostFocus" KeyDown="LoadBox_KeyDown"/>
+                                            </Border>
+                                            <Button Content="+" Tag="rpm1:1" Style="{StaticResource RedBorderButton}" Background="Transparent" BorderThickness="0"
+                                                    Foreground="{Binding Foreground, ElementName=TxtTargetRpmLabel}" Width="32" Height="38" FontSize="24" Padding="0" Click="BtnInertiaStep_Click"/>
+                                        </StackPanel>
+                                    </StackPanel>
+                                    <TextBlock x:Name="TxtInertiaRpmLabel" Text="ENGINE RPM" Foreground="{Binding Foreground, ElementName=TxtTargetRpmLabel}" FontSize="16" FontWeight="Black"
+                                               FontStyle="Italic" FontFamily="{StaticResource FontButtonLabels}" VerticalAlignment="Bottom" Margin="8,0,8,10"/>
+                                    <StackPanel>
+                                        <TextBlock Text="STOP" Foreground="{Binding Foreground, ElementName=TxtTargetRpmLabel}" FontSize="12" FontWeight="Black" FontStyle="Italic"
+                                                   FontFamily="{StaticResource FontButtonLabels}" HorizontalAlignment="Center" Margin="0,0,0,2"/>
+                                        <StackPanel Orientation="Horizontal">
+                                            <Button Content="−" Tag="rpm2:-1" Style="{StaticResource RedBorderButton}" Background="Transparent" BorderThickness="0"
+                                                    Foreground="{Binding Foreground, ElementName=TxtTargetRpmLabel}" Width="32" Height="38" FontSize="24" Padding="0" Click="BtnInertiaStep_Click"/>
+                                            <Border BorderBrush="{Binding BorderBrush, ElementName=BorderTargetRpm}" Background="{Binding Background, ElementName=BorderTargetRpm}"
+                                                    BorderThickness="1.5" CornerRadius="5" Padding="4,2" Margin="2,0">
+                                                <TextBox x:Name="TxtInertiaRpm2" Tag="rpm2" Width="132" Background="Transparent" BorderThickness="0"
+                                                         Foreground="{Binding Foreground, ElementName=TxtTargetRpm}" CaretBrush="{Binding Foreground, RelativeSource={RelativeSource Self}}"
+                                                         FontSize="22" FontFamily="{StaticResource FontSecondaryReadings}" TextAlignment="Center" VerticalAlignment="Center"
+                                                         TextChanged="LoadBox_TextChanged" LostKeyboardFocus="LoadBox_LostFocus" KeyDown="LoadBox_KeyDown"/>
+                                            </Border>
+                                            <Button Content="+" Tag="rpm2:1" Style="{StaticResource RedBorderButton}" Background="Transparent" BorderThickness="0"
+                                                    Foreground="{Binding Foreground, ElementName=TxtTargetRpmLabel}" Width="32" Height="38" FontSize="24" Padding="0" Click="BtnInertiaStep_Click"/>
+                                        </StackPanel>
+                                    </StackPanel>
+                                </StackPanel>
+                            </Grid>
+
                             <!-- Nilai ikut mode dipilih + BRAKE -->
-                            <Grid Grid.Row="1">
+                            <Grid x:Name="GridModeValues" Grid.Row="1">
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="*"/>
                                     <ColumnDefinition Width="Auto"/>
@@ -1168,7 +1380,7 @@
                                                 Width="38" Height="38" FontSize="20" Padding="0" Click="BtnRpmMinus_Click"/>
                                     <Border x:Name="BorderTargetRpm" BorderBrush="#FF2222" BorderThickness="1.5" CornerRadius="5"
                                             Background="#0A0202" Padding="8,4" Margin="6,0">
-                                        <TextBox x:Name="TxtTargetRpm" Tag="rpm" Text="" Width="90" Background="Transparent" BorderThickness="0"
+                                        <TextBox x:Name="TxtTargetRpm" Tag="rpm" Text="" Width="132" Background="Transparent" BorderThickness="0"
                                                  Foreground="White" CaretBrush="{Binding Foreground, RelativeSource={RelativeSource Self}}" FontSize="22"
                                                  FontWeight="Bold" FontFamily="{StaticResource FontSecondaryReadings}" TextAlignment="Center" VerticalAlignment="Center"
                                                  TextChanged="LoadBox_TextChanged" LostKeyboardFocus="LoadBox_LostFocus" KeyDown="LoadBox_KeyDown"/>
@@ -1295,63 +1507,122 @@
                         <Button x:Name="BtnRunNo" Click="BtnRunNo_Click" Grid.Row="2" Grid.Column="0" Content="RUN: 1" Style="{StaticResource DynoButton}" Margin="3,2"/>
                         <Button x:Name="BtnFan" Grid.Row="2" Grid.Column="1" Content="FAN CONTROL"
                                 Style="{StaticResource DynoButton}" Margin="3,2" Click="BtnFan_Click"/>
-                        <Button x:Name="BtnCalibrationsBottom" Grid.Row="2" Grid.Column="2" Content="CALIBRATIONS"
-                                Style="{StaticResource DynoButton}" FontSize="9.5" Padding="1,2" Margin="3,2" Click="BtnSetting_Click"/>
                     </Grid>
                 </Grid>
             </Grid>
 
             <!-- ================= 3. FAN CONTROL (ATPS) ================= -->
-            <Border x:Name="BorderAtpsControl" Visibility="Hidden" Grid.Row="3" Background="#03080A" BorderBrush="#00F0FF" BorderThickness="1.2"
-                    CornerRadius="5" Padding="8,2" Margin="0,6,0,0">
+            <!-- Padat dan rapat kanan, bawah butang FAN CONTROL -->
+            <Border x:Name="BorderAtpsControl" Visibility="Hidden" Grid.Row="3" Background="#03080A" BorderBrush="#00F0FF" BorderThickness="1.4"
+                    CornerRadius="6" Padding="10,1,4,1" Margin="0,4,0,0" Width="908" HorizontalAlignment="Right">
                 <Grid>
                     <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="200"/>
-                        <ColumnDefinition Width="90"/>
-                        <ColumnDefinition Width="55"/>
+                        <ColumnDefinition Width="94"/>
+                        <ColumnDefinition Width="64"/>
+                        <ColumnDefinition Width="46"/>
                         <ColumnDefinition Width="*"/>
-                        <ColumnDefinition Width="55"/>
-                        <ColumnDefinition Width="135"/>
-                        <ColumnDefinition Width="230"/>
+                        <ColumnDefinition Width="46"/>
+                        <ColumnDefinition Width="152"/>
+                        <ColumnDefinition Width="262"/>
                     </Grid.ColumnDefinitions>
 
-                    <StackPanel Grid.Column="0" VerticalAlignment="Center">
-                        <TextBlock Text="FAN CONTROL" Foreground="#00F0FF" FontSize="11" FontWeight="Black"/>
-                        <TextBlock Text="ANALOG OUTPUT / ATPS (0 - 5V)" Foreground="#88A0A8" FontSize="9"/>
-                    </StackPanel>
+                    <TextBlock Grid.Column="0" Text="FAN %" Foreground="{Binding Foreground, ElementName=TxtTargetRpmLabel}" FontSize="14" FontWeight="Black"
+                               FontStyle="Italic" FontFamily="{StaticResource FontButtonLabels}" VerticalAlignment="Center"
+                               ToolTip="Fan control: analog output / ATPS (0 - 5V)"/>
 
-                    <Button x:Name="BtnAtpsZero" Grid.Column="1" Content="0% STOP"
-                            Background="#260404" Foreground="#FF3333" BorderBrush="#FF2222"
-                            BorderThickness="1.4" FontWeight="Black" FontSize="11" Margin="2"
-                            Click="BtnAtpsZero_Click" Cursor="Hand" ForceCursor="True"/>
+                    <Button x:Name="BtnAtpsZero" Grid.Column="1" Content="STOP" Style="{StaticResource RedBorderButton}"
+                            Padding="0" Margin="0,1,6,1" Click="BtnAtpsZero_Click" ToolTip="Fan output 0%"/>
 
-                    <Button x:Name="BtnAtpsMinus" Grid.Column="2" Content="-2%"
-                            Style="{StaticResource DynoButton}" Margin="2" Click="BtnAtpsMinus_Click"/>
+                    <Button x:Name="BtnAtpsMinus" Grid.Column="2" Content="&#x2212;" Style="{StaticResource RedBorderButton}"
+                            FontSize="18" Padding="0" Margin="2,1" Click="BtnAtpsMinus_Click" ToolTip="-2%"/>
 
                     <Slider x:Name="SliderAtps" Grid.Column="3" Minimum="0" Maximum="100" Value="0"
-                            SmallChange="1" LargeChange="5" Height="22" VerticalAlignment="Center"
+                            SmallChange="1" LargeChange="5" Style="{StaticResource FanSlider}" VerticalAlignment="Center"
                             Margin="8,0" ValueChanged="SliderAtps_ValueChanged"
                             PreviewMouseUp="SliderAtps_MouseUp" Cursor="Hand" ForceCursor="True"/>
 
-                    <Button x:Name="BtnAtpsPlus" Grid.Column="4" Content="+2%"
-                            Style="{StaticResource DynoButton}" Margin="2" Click="BtnAtpsPlus_Click"/>
+                    <Button x:Name="BtnAtpsPlus" Grid.Column="4" Content="+" Style="{StaticResource RedBorderButton}"
+                            FontSize="18" Padding="0" Margin="2,1" Click="BtnAtpsPlus_Click" ToolTip="+2%"/>
 
-                    <Border Grid.Column="5" BorderBrush="#00FF88" BorderThickness="1.2"
-                            Background="#02140A" CornerRadius="4" Padding="6,2" Margin="3">
-                        <TextBlock x:Name="TxtAtpsVal" Text="0.0% (0.00V)" Foreground="#00FF88"
-                                   FontWeight="Black" FontSize="12" VerticalAlignment="Center"
-                                   HorizontalAlignment="Center"/>
+                    <Border Grid.Column="5" Background="{DynamicResource ThemeRedBoxBg}" BorderBrush="{DynamicResource ThemeRedBoxBorder}"
+                            BorderThickness="1.4" CornerRadius="5" Margin="5,1">
+                        <Viewbox StretchDirection="DownOnly" Margin="6,0">
+                            <TextBlock x:Name="TxtAtpsVal" Text="0.0% (0.00V)" Foreground="{DynamicResource ThemeDynoBtnFg}"
+                                   FontFamily="{StaticResource FontSecondaryReadings}" FontWeight="Bold" FontSize="12"
+                                   VerticalAlignment="Center" HorizontalAlignment="Center"/>
+                        </Viewbox>
                     </Border>
 
                     <UniformGrid Grid.Column="6" Columns="5">
-                        <Button Content="20%" Tag="20" Style="{StaticResource DynoButton}" FontSize="9" Padding="0" Margin="1" Click="BtnAtpsPreset_Click" Cursor="Hand"/>
-                        <Button Content="40%" Tag="40" Style="{StaticResource DynoButton}" FontSize="9" Padding="0" Margin="1" Click="BtnAtpsPreset_Click" Cursor="Hand"/>
-                        <Button Content="60%" Tag="60" Style="{StaticResource DynoButton}" FontSize="9" Padding="0" Margin="1" Click="BtnAtpsPreset_Click" Cursor="Hand"/>
-                        <Button Content="80%" Tag="80" Style="{StaticResource DynoButton}" FontSize="9" Padding="0" Margin="1" Click="BtnAtpsPreset_Click" Cursor="Hand"/>
-                        <Button Content="100%" Tag="100" Style="{StaticResource DynoButton}" FontSize="9" Padding="0" Margin="1" Click="BtnAtpsPreset_Click" Cursor="Hand"/>
+                        <Button Content="20%" Tag="20" Style="{StaticResource DynoButton}" FontSize="9" Padding="0" Margin="2,1" Click="BtnAtpsPreset_Click"/>
+                        <Button Content="40%" Tag="40" Style="{StaticResource DynoButton}" FontSize="9" Padding="0" Margin="2,1" Click="BtnAtpsPreset_Click"/>
+                        <Button Content="60%" Tag="60" Style="{StaticResource DynoButton}" FontSize="9" Padding="0" Margin="2,1" Click="BtnAtpsPreset_Click"/>
+                        <Button Content="80%" Tag="80" Style="{StaticResource DynoButton}" FontSize="9" Padding="0" Margin="2,1" Click="BtnAtpsPreset_Click"/>
+                        <Button Content="100%" Tag="100" Style="{StaticResource DynoButton}" FontSize="9" Padding="0" Margin="2,1" Click="BtnAtpsPreset_Click"/>
                     </UniformGrid>
                 </Grid>
             </Border>
+            <!-- ================= SETTING MENU (mockup KZR: LOAD / SAVE / CALIBRATION / LOG OUT) ================= -->
+            <Grid x:Name="SettingMenuOverlay" Grid.Row="0" Grid.RowSpan="4" Visibility="Collapsed" Panel.ZIndex="900">
+                <!-- Klik mana-mana di luar menu = tutup -->
+                <Rectangle Fill="Transparent" MouseLeftButtonDown="SettingMenuBackdrop_Click"/>
+                <!-- Menu ambil tempat butang SETTING; warna ikut butang dashboard (kedua-dua tema) -->
+                <StackPanel HorizontalAlignment="Left" VerticalAlignment="Top" Margin="0,12,0,0" Width="150">
+                    <Button Content="LOAD" Style="{StaticResource DynoButton}" Height="32" Margin="0,0,0,8" Click="BtnMenuLoad_Click" ToolTip="Load settings file (.CSV)"/>
+                    <Button Content="SAVE" Style="{StaticResource DynoButton}" Height="32" Margin="0,0,0,8" Click="BtnMenuSave_Click" ToolTip="Save settings to file (.CSV)"/>
+                    <Button Content="CALIBRATION" Style="{StaticResource DynoButton}" Height="32" Margin="0,0,0,8" Click="BtnMenuCalibration_Click" ToolTip="Calibration and Hardware Settings"/>
+                    <Button Content="LOG OUT" Style="{StaticResource RedBorderButton}" Height="32" Click="BtnMenuLogOut_Click" ToolTip="Save calibration and close the application"/>
+                </StackPanel>
+            </Grid>
+
+            <!-- ================= PILIHAN SALURAN GAUGE (dropdown boleh scroll, klik pada gauge) ================= -->
+            <Grid x:Name="GaugeMenuOverlay" Grid.Row="0" Grid.RowSpan="4" Visibility="Collapsed" Panel.ZIndex="950">
+                <!-- Klik di luar menu = tutup -->
+                <Rectangle Fill="Transparent" MouseLeftButtonDown="GaugeMenuClose_Click" MouseRightButtonDown="GaugeMenuClose_Click"/>
+                <Grid x:Name="CardGaugeMenu" Width="340" MaxHeight="640" HorizontalAlignment="Left" VerticalAlignment="Top">
+                    <!-- Glow di lapisan belakang sahaja, supaya teks senarai kekal tajam -->
+                    <Border CornerRadius="8" Background="{DynamicResource ThemeModalBg}" Effect="{StaticResource CyanGlow}"/>
+                    <Border BorderBrush="{DynamicResource ThemeModalBorder}" BorderThickness="1.8" CornerRadius="8" Padding="4,6">
+                    <ScrollViewer x:Name="ScrollGaugeMenu" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled"
+                                  PanningMode="VerticalOnly">
+                        <ScrollViewer.Resources>
+                            <Style TargetType="ScrollBar">
+                                <Setter Property="Width" Value="12"/>
+                                <Setter Property="MinWidth" Value="12"/>
+                                <Setter Property="Template">
+                                    <Setter.Value>
+                                        <ControlTemplate TargetType="ScrollBar">
+                                            <Grid Background="Transparent">
+                                                <Border Width="8" CornerRadius="4" Background="#26008888"/>
+                                                <Track x:Name="PART_Track" IsDirectionReversed="True">
+                                                    <Track.DecreaseRepeatButton>
+                                                        <RepeatButton Command="ScrollBar.PageUpCommand" Style="{StaticResource FanSliderEmpty}"/>
+                                                    </Track.DecreaseRepeatButton>
+                                                    <Track.Thumb>
+                                                        <Thumb>
+                                                            <Thumb.Template>
+                                                                <ControlTemplate TargetType="Thumb">
+                                                                    <Border Width="8" CornerRadius="4" Background="{DynamicResource ThemeDynoBtnBorder}"/>
+                                                                </ControlTemplate>
+                                                            </Thumb.Template>
+                                                        </Thumb>
+                                                    </Track.Thumb>
+                                                    <Track.IncreaseRepeatButton>
+                                                        <RepeatButton Command="ScrollBar.PageDownCommand" Style="{StaticResource FanSliderEmpty}"/>
+                                                    </Track.IncreaseRepeatButton>
+                                                </Track>
+                                            </Grid>
+                                        </ControlTemplate>
+                                    </Setter.Value>
+                                </Setter>
+                            </Style>
+                        </ScrollViewer.Resources>
+                        <StackPanel x:Name="ListGaugeMenu" Margin="2,0,4,0"/>
+                    </ScrollViewer>
+                </Border>
+                </Grid>
+            </Grid>
+
             <!-- ================= CALIBRATION MODAL OVERLAY (High Readability Modern Card Layout) ================= -->
             <Grid x:Name="ModalCalOverlay" Grid.Row="0" Grid.RowSpan="4" Visibility="Collapsed" Panel.ZIndex="1000">
                 <!-- Semi-transparent Backdrop: Clicking anywhere outside dialog closes it -->
@@ -1377,8 +1648,7 @@
                                 <TextBlock x:Name="TxtCalHeaderTitle" Text="Dynamometer &amp; Vehicle Calibrations" Foreground="{DynamicResource ThemeModalHeaderFg}"
                                            FontSize="15" FontWeight="Black" VerticalAlignment="Center"/>
                             </StackPanel>
-                            <Button x:Name="BtnCloseModal" Content="&#x2715;" Style="{StaticResource RedBorderButton}"
-                                    Width="26" Height="26" FontSize="13" Padding="0" HorizontalAlignment="Right"
+                            <Button x:Name="BtnCloseModal" Style="{StaticResource CloseXButton}" HorizontalAlignment="Right"
                                     VerticalAlignment="Center" Click="BtnCloseModal_Click" ToolTip="Close without saving"/>
                         </Grid>
 
@@ -1754,7 +2024,7 @@
                                 <Path Data="M 0 0 L 10 9 L 0 18 Z" Fill="{DynamicResource ThemeModalHeaderFg}" Width="10" Height="14" Margin="0,0,8,0" Stretch="Fill"/>
                                 <TextBlock Text="ECU / OBD Communications" Foreground="{DynamicResource ThemeModalHeaderFg}" FontSize="15" FontWeight="Black" VerticalAlignment="Center"/>
                             </StackPanel>
-                            <Button Content="&#x2715;" Style="{StaticResource RedBorderButton}" Width="26" Height="26" FontSize="13" Padding="0"
+                            <Button Style="{StaticResource CloseXButton}"
                                     HorizontalAlignment="Right" Click="BtnObdExit_Click" ToolTip="Close"/>
                         </Grid>
 
@@ -1903,8 +2173,7 @@
                                 <Border Width="4" Height="16" Background="{DynamicResource ThemeModalHeaderFg}" CornerRadius="2" Margin="0,0,8,0"/>
                                 <TextBlock Text="SET GEAR RATIO" Foreground="{DynamicResource ThemeModalHeaderFg}" FontSize="15" FontWeight="Black" FontFamily="Consolas, Segoe UI"/>
                             </StackPanel>
-                            <Button Content="&#x2715;" Style="{StaticResource RedBorderButton}"
-                                    Width="26" Height="26" FontSize="13" Padding="0" HorizontalAlignment="Right"
+                            <Button Style="{StaticResource CloseXButton}" HorizontalAlignment="Right"
                                     VerticalAlignment="Center" Cursor="Hand" Click="BtnCloseGearRatio_Click" ToolTip="Close"/>
                         </Grid>
 
